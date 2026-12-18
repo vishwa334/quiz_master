@@ -156,3 +156,16 @@ All MISSING → Phase 12: categories/subcategories (admin), tutorials (all field
 | Contact form enable | Phase 10 |
 | Payment gateway re-check (Stripe vs UPI requirement) | Before Phase 11 (owner decision) |
 | Functionality checklist refresh each phase | Every phase close |
+
+## Key principles check (owner, 2026-12-18)
+| # | Principle | Status | Evidence / plan |
+|---|---|---|---|
+| 1 | One user, multiple roles | FULFILLED | One `users` row + `membership` per org/role (Phase 3); teacher can also become a creator, avatar switcher + workspace chooser (Phase 5); tested in CreatorIntegrationTest |
+| 2 | College isolation | FULFILLED for built data (students, members, departments, imports, emails, audit) | TenantContext + org-scoped queries, other-college ids → 404, isolation tests (Phases 3–4). Results and private quizzes are still legacy (not org-owned) → isolation extends to them in Phase 6 (quiz owner org) and 8–9 (attempts/results) |
+| 3 | Individual independence | FULFILLED | Creator = own INDIVIDUAL workspace, no college/department (Phase 5) |
+| 4 | Financial accuracy (separate payments, commissions, earnings, refunds, payouts) | PLANNED | Phase 11: separate `payment`, `refund`, `creator_earning`, `commission_config`, `settlement` tables; demo payments flagged and excluded from earnings |
+| 5 | Result integrity (cards from verified, finalised records) | PLANNED | Phase 8 attempt state machine (SUBMITTED → EVALUATED → PUBLISHED); Phase 9 cards only from PUBLISHED results + verification id. Today's legacy scoring is server-side and owner-bound (Phase 1) but has no finalise step |
+| 6 | Content ownership (teacher notes) | PARTIALLY | Ownership model exists for media (owner organisation, creators isolated, Phase 5); notes ownership + visibility rules in Phase 12 |
+| 7 | Email reliability | FULFILLED | Background scheduler, retries with backoff, backup provider, dedupe, never blocks the action (Phase 4) |
+| 8 | Public access rules for quizzes and learning materials | PARTIALLY | Public read APIs only return published content (site content, creator profiles); quiz visibility in Phases 6–7, learning materials in 12 |
+| B | Payments go to the platform's gateway first; commissions/payouts from verified transactions; settlement per gateway model and law | AGREED, PLANNED | Phase 11 design: platform-owned gateway account, webhook-verified payments only, earnings computed from verified records, payouts via the gateway's supported marketplace product (Stripe Connect, or Razorpay Route if the gateway changes) after KYC/tax sign-off |
