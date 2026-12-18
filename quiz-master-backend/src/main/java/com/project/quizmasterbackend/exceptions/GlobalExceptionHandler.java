@@ -75,7 +75,7 @@ public class GlobalExceptionHandler {
     }
 
     private static boolean isCsvUpload(jakarta.servlet.http.HttpServletRequest request) {
-        return request != null && request.getRequestURI() != null && request.getRequestURI().startsWith("/api/org/imports");
+        return request != null && request.getRequestURI() != null && (request.getRequestURI().startsWith("/api/org/imports") || request.getRequestURI().startsWith("/api/org/questions/import"));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -107,6 +107,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiError> forbidden(AccessDeniedException e) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiError.of("FORBIDDEN", "Access denied"));
+    }
+
+    @ExceptionHandler(org.springframework.dao.OptimisticLockingFailureException.class)
+    public ResponseEntity<ApiError> staleWrite(Exception e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiError.of("CONFLICT", "Someone else changed this at the same time. Reload it and try again."));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

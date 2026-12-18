@@ -1,26 +1,24 @@
 package com.project.quizmasterbackend.controllers;
 
-import com.project.quizmasterbackend.models.Quiz;
-import com.project.quizmasterbackend.services.CategoryService;
+import com.project.quizmasterbackend.dto.LegacyQuizRequest;
 import com.project.quizmasterbackend.services.QuizService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+/** The old quiz endpoints for the platform catalogue (unchanged JSON). New quizzes of colleges and creators use /api/org/quizzes. */
 @RestController
 @RequestMapping("/api/quiz")
 public class QuizController {
 
     private final QuizService quizService;
-    private final CategoryService categoryService;
 
-    public QuizController(QuizService quizService, CategoryService categoryService) {
+    public QuizController(QuizService quizService) {
         this.quizService = quizService;
-        this.categoryService = categoryService;
     }
 
     @PostMapping("/")
-    public ResponseEntity<?> addQuiz(@Valid @RequestBody Quiz quiz) {
+    public ResponseEntity<?> addQuiz(@Valid @RequestBody LegacyQuizRequest quiz) {
         return ResponseEntity.ok(quizService.addQuiz(quiz));
     }
 
@@ -36,11 +34,11 @@ public class QuizController {
 
     @GetMapping(value = "/", params = "catId")
     public ResponseEntity<?> getQuizByCategory(@RequestParam Long catId) {
-        return ResponseEntity.ok(quizService.getQuizByCategory(categoryService.getCategory(catId)));
+        return ResponseEntity.ok(quizService.getQuizByCategory(catId));
     }
 
     @PutMapping("/{quizId}")
-    public ResponseEntity<?> updateQuiz(@PathVariable Long quizId, @Valid @RequestBody Quiz quiz) {
+    public ResponseEntity<?> updateQuiz(@PathVariable Long quizId, @Valid @RequestBody LegacyQuizRequest quiz) {
         return ResponseEntity.ok(quizService.updateQuiz(quizId, quiz));
     }
 
