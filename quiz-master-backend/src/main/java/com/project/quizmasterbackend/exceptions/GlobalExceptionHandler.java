@@ -98,6 +98,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(ApiError.of("BAD_REQUEST", "Malformed request"));
     }
 
+    /** A required query parameter that is missing or empty (for example ?quizId=) is the caller's mistake, not a server error. */
+    @ExceptionHandler(org.springframework.web.bind.MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiError> missingParameter(org.springframework.web.bind.MissingServletRequestParameterException e) {
+        return ResponseEntity.badRequest().body(ApiError.of("VALIDATION", e.getParameterName() + " is required"));
+    }
+
     @ExceptionHandler({BadCredentialsException.class, DisabledException.class})
     public ResponseEntity<ApiError> badLogin(Exception e) {
         // Same message for wrong password, unknown user and disabled account: no account enumeration.

@@ -40,7 +40,7 @@ const StaffQuizList = ({ fetcher, storageKey = "staff-quizzes", readOnly = false
   const categories = useCategoryOptions();
   const list = useCursorList(fetcher, { status, visibility: readOnly ? "" : visibility, categoryId: readOnly ? "" : categoryId, q, mine: mine ? "true" : "" }, { limit: 20 });
 
-  const { itemsFor, dialogs } = useQuizActions({
+  const { itemsFor, dialogs, feedback } = useQuizActions({
     onEdit: (quiz) => navigate(`/manage/quizzes/${quiz.id}`),
     onChanged: (updated, action) => (action === "duplicate" ? navigate(`/manage/quizzes/${updated.id}`) : list.reload()),
   });
@@ -61,6 +61,7 @@ const StaffQuizList = ({ fetcher, storageKey = "staff-quizzes", readOnly = false
 
   return (
     <div>
+      {feedback}
       <FilterBar label="Filter quizzes">
         <FormField className="!mb-0" label="Search" type="search" placeholder="Title" value={search} onChange={(e) => setSearch(e.target.value)} />
         <FormField as="select" className="!mb-0" label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>

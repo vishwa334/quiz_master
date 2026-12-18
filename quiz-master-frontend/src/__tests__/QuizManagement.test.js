@@ -102,6 +102,17 @@ describe("quizzes list", () => {
     await waitFor(() => expect(svc.listQuizzes).toHaveBeenCalledTimes(2));
   });
 
+  test("the quizzes list shows the server's refusal when a quiz with attempts is unpublished", async () => {
+    svc.listQuizzes.mockResolvedValue(page([quiz({ status: "PUBLISHED" })]));
+    svc.unpublish.mockRejectedValue({ api: { status: 409, code: "QUIZ_HAS_ATTEMPTS", message: "x" } });
+    renderAt(<QuizzesPage />, "/manage/quizzes");
+    await screen.findByText("Algebra Test");
+    fireEvent.click(screen.getByRole("button", { name: "Actions for Algebra Test" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Unpublish Algebra Test" }));
+    await act(async () => { fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Unpublish" })); });
+    expect(await screen.findByRole("alert")).toHaveTextContent("Students have already attempted this quiz");
+  });
+
   test("publishing a quiz that fails the checks lists every failed check with a link to fix it", async () => {
     svc.listQuizzes.mockResolvedValue(page([quiz()]));
     svc.publish.mockRejectedValue({ api: { status: 422, code: "QUIZ_NOT_PUBLISHABLE", message: "x", data: { questions: "Add at least one question", durationMinutes: "Set how many minutes the exam lasts" } } });
@@ -158,6 +169,27 @@ describe("quiz builder", () => {
     expect(svc.createQuiz).toHaveBeenCalledWith(expect.objectContaining({ title: "Fresh quiz", visibility: "ORGANISATION" }));
     await waitFor(() => expect(screen.getByTestId("where")).toHaveTextContent("/manage/quizzes/9?tab=questions"));
     expect(await screen.findByRole("button", { name: "Add from question bank" })).toBeInTheDocument();
+  });
+
+  test("unpublishing a quiz that has attempts shows the server's reason on the page (409 QUIZ_HAS_ATTEMPTS)", async () => {
+    svc.getQuiz.mockResolvedValue(quiz({ status: "PUBLISHED" }));
+    svc.listQuizQuestions.mockResolvedValue([]);
+    svc.unpublish.mockRejectedValue({ api: { status: 409, code: "QUIZ_HAS_ATTEMPTS", message: "Students have already attempted this quiz, so it cannot go back to draft. Archive it instead." } });
+    renderBuilder("/manage/quizzes/5");
+    const unpublish = await screen.findByRole("button", { name: "Unpublish" });
+    await act(async () => { fireEvent.click(unpublish); });
+    expect(await screen.findByRole("alert")).toHaveTextContent("Students have already attempted this quiz");
+    expect(screen.getByText("Published", { selector: "span" })).toBeInTheDocument();
+  });
+
+  test("a successful state change shows a success message on the page", async () => {
+    svc.getQuiz.mockResolvedValue(quiz({ status: "PUBLISHED" }));
+    svc.listQuizQuestions.mockResolvedValue([]);
+    svc.unpublish.mockResolvedValue(quiz({ status: "DRAFT" }));
+    renderBuilder("/manage/quizzes/5");
+    const unpublish = await screen.findByRole("button", { name: "Unpublish" });
+    await act(async () => { fireEvent.click(unpublish); });
+    expect(await screen.findByRole("status")).toHaveTextContent("Quiz unpublished.");
   });
 
   test("a too-short title is flagged and nothing is sent", async () => {

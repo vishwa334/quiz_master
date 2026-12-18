@@ -41,18 +41,22 @@ const CONFIRM = {
 /**
  * Per-state actions of a quiz (the quiz state machine), with the confirm dialogs and the publish-problems dialog.
  * `onChanged(updatedQuiz, action)` gets the quiz the server returned. `onEdit(quiz)` opens the builder.
- * Returns {itemsFor(quiz) -> ActionMenu items, dialogs}.
+ * Returns {itemsFor(quiz) -> ActionMenu items, dialogs, feedback (render it near the top of the page), busy, run}.
  */
 export default function useQuizActions({ onChanged, onEdit, onPublishFailed }) {
   const [confirm, setConfirm] = useState(null); // {quiz, action}
   const [problems, setProblems] = useState(null); // {quiz, failures}
   const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState(null); // {tone: "success"|"error", text}: stays on the page until dismissed or the next action
 
   const run = useCallback(async (action, quiz) => {
     setBusy(true);
+    setMessage(null);
     try {
       const updated = action === "duplicate" ? await quizManageServices.duplicate(quiz.id) : await quizManageServices[action](quiz.id);
-      toast.success(action === "duplicate" ? "Copy created as a draft." : `Quiz ${action === "publish" ? "published" : action === "unpublish" ? "unpublished" : action === "archive" ? "archived" : "restored"}.`, { position: "top-center" });
+      const done = action === "duplicate" ? "Copy created as a draft." : `Quiz ${action === "publish" ? "published" : action === "unpublish" ? "unpublished" : action === "archive" ? "archived" : "restored"}.`;
+      toast.success(done, { position: "top-center" });
+      setMessage({ tone: "success", text: done });
       if (onChanged) onChanged(updated, action);
     } catch (e) {
       const api = e.api || {};
@@ -60,7 +64,9 @@ export default function useQuizActions({ onChanged, onEdit, onPublishFailed }) {
         setProblems({ quiz, failures: api.data || {} });
         if (onPublishFailed) onPublishFailed(api.data || {}, quiz);
       } else {
-        toast.error(apiMessage(api), { position: "top-center" });
+        const text = apiMessage(api);
+        toast.error(text, { position: "top-center" });
+        setMessage({ tone: "error", text });
       }
     } finally {
       setBusy(false);
@@ -84,6 +90,14 @@ export default function useQuizActions({ onChanged, onEdit, onPublishFailed }) {
       onClick: () => choose(a, quiz),
     }));
 
+  // Shown at the top of the page by the caller, so the outcome (including a refusal such as QUIZ_HAS_ATTEMPTS) is never missed.
+  const feedback = message ? (
+    <div role={message.tone === "error" ? "alert" : "status"} className={`mb-qm-4 flex items-start justify-between gap-qm-3 rounded-qm border p-qm-3 text-sm font-semibold ${message.tone === "error" ? "border-red-200 bg-red-50 text-red-900" : "border-green-200 bg-green-50 text-green-900"}`}>
+      <span>{message.text}</span>
+      <button type="button" className="underline" onClick={() => setMessage(null)}>Dismiss</button>
+    </div>
+  ) : null;
+
   const c = confirm && CONFIRM[confirm.action];
   const dialogs = (
     <>
@@ -100,5 +114,5 @@ export default function useQuizActions({ onChanged, onEdit, onPublishFailed }) {
       {problems && !onPublishFailed && <PublishProblems failures={problems.failures} quizId={problems.quiz.id} onClose={() => setProblems(null)} />}
     </>
   );
-  return { itemsFor, dialogs, busy, run };
+  return { itemsFor, dialogs, feedback, busy, run };
 }

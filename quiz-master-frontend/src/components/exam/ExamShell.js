@@ -32,15 +32,16 @@ const ExamShell = ({ title, timer, answered, total, palette, children, banner })
 
       {banner}
       <div className="mx-auto grid max-w-6xl gap-qm-6 px-qm-4 py-qm-6 pb-28 lg:grid-cols-[minmax(0,1fr)_20rem] lg:pb-qm-6">
-        <main id="qm-main" className="min-w-0">{children}</main>
+        <main id="qm-main" className="min-w-0 scroll-mt-32">{children}</main>
 
         {sheet && <button type="button" aria-label="Close question palette" className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden" onClick={() => setSheet(false)} />}
         <aside
           aria-label="Question palette"
           className={cx(
             "fixed inset-x-0 bottom-0 z-40 max-h-[75vh] overflow-y-auto rounded-t-2xl border border-qm-border bg-qm-surface p-qm-4 shadow-qm-md transition-transform duration-300",
-            "lg:visible lg:static lg:max-h-none lg:translate-y-0 lg:self-start lg:rounded-qm lg:shadow-qm-sm lg:sticky lg:top-36",
-            sheet ? "visible translate-y-0" : "invisible translate-y-full"
+            "lg:static lg:max-h-none lg:translate-y-0 lg:self-start lg:rounded-qm lg:shadow-qm-sm lg:sticky lg:top-36",
+            // max-lg: because Bootstrap's own .invisible / .visible are !important and would otherwise hide the panel on desktop too
+            sheet ? "translate-y-0" : "max-lg:invisible max-lg:translate-y-full"
           )}
         >
           <div className="mb-qm-2 flex justify-end lg:hidden">

@@ -45,6 +45,26 @@ export const PaletteLegend = ({ state, review }) => {
   );
 };
 
+const MEANING = {
+  ANSWERED: "You chose an answer.",
+  OPENED: "You are looking at it, or opened it and left it empty.",
+  SKIPPED: "You moved on without answering.",
+  MARKED: "You flagged it to come back to; a green dot means it is also answered.",
+  UNVISITED: "You have not reached it yet.",
+};
+
+/** The palette colours and what each means, for the instructions page (same colours and icons as the live palette). */
+export const PaletteGuide = () => (
+  <ul aria-label="How the palette works" className="space-y-qm-2 text-sm">
+    {PALETTE_ORDER.map((key) => (
+      <li key={key} className="flex items-center gap-qm-3" data-testid={`guide-${key}`}>
+        <span className={cx("inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border", STYLE[key])}><StateIcon name={PALETTE[key].icon} className="h-4 w-4" /></span>
+        <span><strong className="text-qm-text">{PALETTE[key].label}</strong><span className="text-qm-muted-text">: {MEANING[key]}</span></span>
+      </li>
+    ))}
+  </ul>
+);
+
 /**
  * One numbered button per question, coloured by state (see lib/examPalette). Click to jump.
  * `state` is the examReducer state; `review` shows every unanswered question red (the submit review screen).

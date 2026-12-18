@@ -17,6 +17,8 @@ import com.project.quizmasterbackend.repository.QuizRepository;
 import com.project.quizmasterbackend.repository.QuizResultRepository;
 import com.project.quizmasterbackend.services.AuditService;
 import com.project.quizmasterbackend.services.LegacyQuizAccess;
+import com.project.quizmasterbackend.exceptions.ApiException;
+import org.springframework.http.HttpStatus;
 import com.project.quizmasterbackend.services.LegacyViews;
 import com.project.quizmasterbackend.services.QuizService;
 import com.project.quizmasterbackend.support.QuizSlugs;
@@ -111,6 +113,11 @@ public class QuizServiceImpl implements QuizService {
         QuizStatus before = existing.getStatus();
         existing.setTitle(changes.title());
         existing.setDescription(changes.description());
+        if (!changes.isActive() && existing.getStatus() == QuizStatus.PUBLISHED && quizResultRepository.existsByQuiz(existing)) {
+            // Same rule as the new quiz builder: a quiz students have attempted cannot go back to draft.
+            throw new ApiException(HttpStatus.CONFLICT, "QUIZ_HAS_ATTEMPTS",
+                    "Students have already attempted this quiz, so it cannot go back to draft. Archive it instead.");
+        }
         applyActive(existing, changes.isActive());
         existing.setCategory(resolveCategory(changes.category()));
         quizRepository.save(existing);

@@ -86,6 +86,12 @@ const ExamWindow = ({ title, questions, durationSeconds, onSubmit }) => {
     return () => document.removeEventListener("keydown", onKey);
   }, [view, done, questions, select]);
 
+  // Switching between the question and the review screen starts at the top of the content, never behind the sticky bar.
+  useEffect(() => {
+    const main = document.getElementById("qm-main");
+    if (main && typeof main.scrollIntoView === "function") main.scrollIntoView({ block: "start" });
+  }, [view]);
+
   const counts = paletteCounts(state);
   const jump = (i) => { dispatch({ type: "GO", index: i }); setView("QUESTION"); };
 

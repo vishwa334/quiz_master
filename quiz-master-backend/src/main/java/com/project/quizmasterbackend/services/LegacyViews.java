@@ -3,8 +3,10 @@ package com.project.quizmasterbackend.services;
 import com.project.quizmasterbackend.dto.LegacyQuizView;
 import com.project.quizmasterbackend.models.Quiz;
 import com.project.quizmasterbackend.repository.QuizQuestionRepository;
+import com.project.quizmasterbackend.repository.QuizResultRepository;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,17 +16,31 @@ import java.util.Map;
 public class LegacyViews {
 
     private final QuizQuestionRepository links;
+    private final QuizResultRepository results;
+    private final QuizAccessService access;
 
-    public LegacyViews(QuizQuestionRepository links) {
+    public LegacyViews(QuizQuestionRepository links, QuizResultRepository results, QuizAccessService access) {
         this.links = links;
+        this.results = results;
+        this.access = access;
     }
 
     public List<LegacyQuizView> quizzes(List<Quiz> list) {
         if (list.isEmpty()) return List.of();
+        List<Long> ids = list.stream().map(Quiz::getQuizId).toList();
         Map<Long, Integer> counts = new HashMap<>();
-        for (Object[] row : links.activeStatsOf(list.stream().map(Quiz::getQuizId).toList())) counts.put((Long) row[0], ((Long) row[1]).intValue());
+        Map<Long, BigDecimal> marks = new HashMap<>();
+        for (Object[] row : links.activeStatsOf(ids)) {
+            counts.put((Long) row[0], ((Long) row[1]).intValue());
+            marks.put((Long) row[0], (BigDecimal) row[2]);
+        }
+        var viewer = access.viewer();
+        Map<Long, Long> attempts = new HashMap<>();
+        if (viewer != null) for (Object[] row : results.attemptsOf(viewer.userId(), ids)) attempts.put((Long) row[0], (Long) row[1]);
         return list.stream().map(q -> new LegacyQuizView(q.getQuizId(), q.getTitle(), q.getDescription(), q.isActive(),
-                counts.getOrDefault(q.getQuizId(), 0), q.getCategory())).toList();
+                counts.getOrDefault(q.getQuizId(), 0), q.getCategory(), marks.getOrDefault(q.getQuizId(), BigDecimal.ZERO),
+                q.getDurationMinutes(), q.getInstructions(), q.getMaxAttempts(), q.getPassMarks(), q.getStartsAt(), q.getEndsAt(),
+                viewer == null ? null : attempts.getOrDefault(q.getQuizId(), 0L))).toList();
     }
 
     public LegacyQuizView quiz(Quiz q) {

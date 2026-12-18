@@ -194,6 +194,7 @@ const QuizBuilder = () => {
         }
       />
 
+      {lifecycle.feedback}
       {Object.keys(failures).length > 0 && (
         <div role="alert" className="mb-qm-4 rounded-qm border border-red-200 bg-red-50 p-qm-4 text-red-900">
           <p className="font-semibold">This quiz cannot be published yet. Fix these and publish again:</p>

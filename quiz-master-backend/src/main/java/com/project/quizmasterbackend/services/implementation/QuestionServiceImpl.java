@@ -108,7 +108,7 @@ public class QuestionServiceImpl implements QuestionService {
         for (QuizQuestion l : ls) {
             Question q = byId.get(l.getQuestionId());
             if (q == null || out.containsKey(q.getQuesId()) || !LegacyShapes.compatible(q)) continue;
-            out.put(q.getQuesId(), shapeWith(q, quizViews.get(l.getQuizId())));
+            out.put(q.getQuesId(), shapeWith(q, quizViews.get(l.getQuizId()), l.getMarksOverride()));
         }
         return out.values().stream().sorted(Comparator.comparing(QuestionResponse::getQuesId)).toList();
     }
@@ -185,6 +185,7 @@ public class QuestionServiceImpl implements QuestionService {
     @Transactional(readOnly = true)
     public List<QuestionResponse> getQuestionsByQuiz(Long quizId) {
         // This is the start of an exam for a student: window, attempt limit and exam-engine checks apply (staff are exempt).
+        if (quizId == null || quizId <= 0) throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION", "quizId is required");
         Quiz quiz = quizRepository.findById(quizId).orElse(null);
         access.require(quiz, quizId);
         access.service().requireCanTake(quiz, access.accessOf(quiz), false);
@@ -195,7 +196,7 @@ public class QuestionServiceImpl implements QuestionService {
         List<QuestionResponse> out = new ArrayList<>();
         for (QuizQuestion l : ls) {
             Question q = byId.get(l.getQuestionId());
-            if (q != null && LegacyShapes.compatible(q)) out.add(shapeWith(q, view));
+            if (q != null && LegacyShapes.compatible(q)) out.add(shapeWith(q, view, l.getMarksOverride()));
         }
         return out;
     }
@@ -210,6 +211,10 @@ public class QuestionServiceImpl implements QuestionService {
 
     /** Admins get the answer, everyone else the question without it. */
     private QuestionResponse shapeWith(Question q, LegacyQuizView quiz) {
-        return access.isAdmin() ? QuestionResponse.forAdmin(q, quiz) : QuestionResponse.forStudent(q, quiz);
+        return shapeWith(q, quiz, null);
+    }
+
+    private QuestionResponse shapeWith(Question q, LegacyQuizView quiz, java.math.BigDecimal marks) {
+        return access.isAdmin() ? QuestionResponse.forAdmin(q, quiz, marks) : QuestionResponse.forStudent(q, quiz, marks);
     }
 }

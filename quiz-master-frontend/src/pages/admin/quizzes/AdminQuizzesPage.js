@@ -66,6 +66,7 @@ const AdminQuizzesPage = () => {
 
   const actionsFor = (quiz) => [
     { key: "questions", label: "Questions", ariaLabel: `Questions of ${quiz.title}`, onClick: () => navigate(`/adminQuestions/?quizId=${quiz.quizId}&quizTitle=${quiz.title}`) },
+    { key: "builder", label: "Open in the new quiz builder", ariaLabel: `Open ${quiz.title} in the new quiz builder`, onClick: () => navigate(`/manage/quizzes/${quiz.quizId}`) },
     { key: "update", label: "Update", ariaLabel: `Update ${quiz.title}`, onClick: () => navigate(`/adminUpdateQuiz/${quiz.quizId}`) },
     { key: "delete", label: "Delete", danger: true, ariaLabel: `Delete ${quiz.title}`, onClick: () => deleteQuizHandler(quiz) },
   ];

@@ -675,14 +675,15 @@ class QuizCatalogIntegrationTest {
         long cat = post(adminToken, "/api/category/", Map.of("title", uniq("Legacy cat")), 200).get("catId").asLong();
         JsonNode quiz = post(adminToken, "/api/quiz/", Map.of("title", "Legacy quiz " + uniq("q"), "description", "d", "isActive", true, "category", Map.of("catId", cat)), 200);
         long quizId = quiz.get("quizId").asLong();
-        assertThat(quiz.fieldNames()).toIterable().containsExactlyInAnyOrder("quizId", "title", "description", "isActive", "numOfQuestions", "category");
+        // the original six fields, plus (6e) maxMarks and the caller's attemptsUsed; unset optional figures (duration, instructions, limits, window) are omitted
+        assertThat(quiz.fieldNames()).toIterable().containsExactlyInAnyOrder("quizId", "title", "description", "isActive", "numOfQuestions", "category", "maxMarks", "attemptsUsed");
         assertThat(quiz.get("isActive").asBoolean()).isTrue();
         assertThat(quiz.get("numOfQuestions").asInt()).isZero();
         assertThat(count("select count(*) from quizzes where quiz_id = ? and status = 'PUBLISHED' and visibility = 'PLATFORM_MEMBERS' and is_active", quizId)).isEqualTo(1);
 
         JsonNode q = post(adminToken, "/api/question/", Map.of("content", "Capital?", "option1", "Rome", "option2", "Paris", "option3", "", "option4", "Oslo",
                 "answer", "option2", "quiz", Map.of("quizId", quizId)), 200);
-        assertThat(q.fieldNames()).toIterable().containsExactlyInAnyOrder("quesId", "content", "option1", "option2", "option3", "answer", "quiz");
+        assertThat(q.fieldNames()).toIterable().containsExactlyInAnyOrder("quesId", "content", "option1", "option2", "option3", "answer", "quiz", "marks");
         assertThat(q.get("answer").asText()).isEqualTo("option2");
         assertThat(q.at("/quiz/quizId").asLong()).isEqualTo(quizId);
         long quesId = q.get("quesId").asLong();
@@ -710,8 +711,19 @@ class QuizCatalogIntegrationTest {
         assertThat(result.at("/quiz/numOfQuestions").asInt()).isEqualTo(1);
         assertThat(post(student.token(), "/api/quizResult/submit?quizId=" + quizId, Map.of(String.valueOf(quesId), "option1"), 200).get("totalObtainedMarks").floatValue()).isZero();
 
-        // unpublish through the old flag: students no longer see it; a college quiz is never visible here
-        put(adminToken, "/api/quiz/" + quizId, Map.of("title", quiz.get("title").asText(), "isActive", false, "category", Map.of("catId", cat)), 200);
+        // 6e: the legacy views carry real figures (1 question x 5 marks) and the question carries its marks
+        JsonNode view = get(student.token(), "/api/quiz/" + quizId, 200);
+        assertThat(view.get("maxMarks").decimalValue()).isEqualByComparingTo("5");
+        assertThat(view.get("attemptsUsed").asLong()).isEqualTo(2);
+        assertThat(get(student.token(), "/api/question/?quizId=" + quizId, 200).get(0).get("marks").decimalValue()).isEqualByComparingTo("5");
+        // 6e: an empty or missing quizId is a 400, not a 500
+        assertThat(code(get(student.token(), "/api/question/?quizId=", 400))).isEqualTo("VALIDATION");
+
+        // 6e: the old isActive flag follows the new rule: a quiz with attempts cannot be unpublished (it used to be allowed)
+        assertThat(code(put(adminToken, "/api/quiz/" + quizId, Map.of("title", quiz.get("title").asText(), "isActive", false, "category", Map.of("catId", cat)), 409)))
+                .isEqualTo("QUIZ_HAS_ATTEMPTS");
+        // archive it instead: students no longer see it; a college quiz is never visible here
+        post(adminToken, "/api/org/quizzes/" + quizId + "/archive", null, 200);
         get(student.token(), "/api/quiz/" + quizId, 404);
         get(student.token(), "/api/question/?quizId=" + quizId, 404);
         post(student.token(), "/api/quizResult/submit?quizId=" + quizId, Map.of(), 404);
