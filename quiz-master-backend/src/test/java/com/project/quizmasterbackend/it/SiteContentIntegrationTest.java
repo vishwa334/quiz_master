@@ -66,6 +66,8 @@ class SiteContentIntegrationTest {
     @Autowired UserRepository users;
     @Autowired RoleRepository roles;
     @Autowired PasswordEncoder encoder;
+    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
+    @Autowired org.springframework.transaction.PlatformTransactionManager txManager;
 
     final String run = Long.toString(System.currentTimeMillis(), 36);
     String adminToken;
@@ -222,7 +224,7 @@ class SiteContentIntegrationTest {
     @Test
     void adminPageShowsDraftAndPublishedForEverySection() throws Exception {
         JsonNode page = get(adminToken, "/api/admin/site-content/home", 200);
-        assertThat(page.get("sections").size()).isEqualTo(6);
+        assertThat(page.get("sections").size()).isEqualTo(8);
         assertThat(page.at("/sections/0/section").asText()).isEqualTo("hero");
         assertThat(page.at("/sections/0/draft").isObject()).isTrue();
         assertThat(page.at("/sections/0/published").isObject()).isTrue();
@@ -358,6 +360,53 @@ class SiteContentIntegrationTest {
         assertThat(upload(null, "a.png", "image/png", png()).getStatus()).isEqualTo(401);
         // the public API is open
         get(null, "/api/public/site-content/home", 200);
+    }
+
+    // ------------------------------------------------------------------ V6 demo content migration
+
+    @Test
+    void demoContentMigrationUpdatesUntouchedSectionsAndLeavesEditedOnesAlone() throws Exception {
+        String script = new String(getClass().getResourceAsStream("/db/migration/postgresql/V6__demo_site_content.sql").readAllBytes(), StandardCharsets.UTF_8);
+        // new sections exist as published version 1 with a history row, and satisfy the schema
+        for (String s : new String[]{"subjects", "faq"}) {
+            assertThat(jdbc.queryForObject("select published_version from site_content where page='home' and section=?", Integer.class, s)).isEqualTo(1);
+            assertThat(jdbc.queryForObject("select count(*) from site_content_history h join site_content c on c.id=h.site_content_id where c.page='home' and c.section=?", Integer.class, s)).isEqualTo(1);
+        }
+        var tx = new org.springframework.transaction.support.TransactionTemplate(txManager);
+        tx.executeWithoutResult(status -> {
+            status.setRollbackOnly();
+            String old = "{\"visible\":true,\"headline\":\"OLD SEED\"}";
+            // simulate the pre-V6 state: hero untouched (v1, draft = published); cta edited by an admin (draft differs); about published twice
+            for (String sec : new String[]{"hero", "cta"}) {
+                jdbc.update("delete from site_content_history where version > 1 and site_content_id = (select id from site_content where page='home' and section=?)", sec);
+                jdbc.update("update site_content set published_version=1, draft_json=?, published_json=? where page='home' and section=?", old, old, sec);
+            }
+            jdbc.update("update site_content set draft_json='{\"visible\":true,\"headline\":\"ADMIN DRAFT\"}' where page='home' and section='cta'");
+            jdbc.update("delete from site_content_history where version > 1 and site_content_id = (select id from site_content where page='about' and section='main')");
+            jdbc.update("update site_content set published_version=2, draft_json=?, published_json=? where page='about' and section='main'", "{\"visible\":true,\"title\":\"ADMIN ABOUT\"}", "{\"visible\":true,\"title\":\"ADMIN ABOUT\"}");
+            jdbc.update("delete from site_content_history where site_content_id = (select id from site_content where page='home' and section='faq')");
+            jdbc.update("delete from site_content where page='home' and section='faq'");
+
+            jdbc.execute(script);
+
+            Map<String, Object> hero = jdbc.queryForMap("select published_version, draft_json, published_json from site_content where page='home' and section='hero'");
+            assertThat(hero.get("published_version")).isEqualTo(2);
+            assertThat(hero.get("draft_json").toString()).isEqualTo(hero.get("published_json").toString()).doesNotContain("OLD SEED").contains("headline");
+            assertThat(jdbc.queryForObject("select count(*) from site_content_history h join site_content c on c.id=h.site_content_id where c.page='home' and c.section='hero' and h.version=2", Integer.class)).isEqualTo(1);
+
+            Map<String, Object> cta = jdbc.queryForMap("select published_version, draft_json, published_json from site_content where page='home' and section='cta'");
+            assertThat(cta.get("published_version")).isEqualTo(1);
+            assertThat(cta.get("draft_json").toString()).contains("ADMIN DRAFT");
+            assertThat(cta.get("published_json").toString()).contains("OLD SEED");
+
+            Map<String, Object> about = jdbc.queryForMap("select published_version, published_json from site_content where page='about' and section='main'");
+            assertThat(about.get("published_version")).isEqualTo(2);
+            assertThat(about.get("published_json").toString()).contains("ADMIN ABOUT");
+
+            // a missing new section is recreated, an existing one is left alone (ON CONFLICT DO NOTHING)
+            assertThat(jdbc.queryForObject("select published_version from site_content where page='home' and section='faq'", Integer.class)).isEqualTo(1);
+            assertThat(jdbc.queryForObject("select count(*) from site_content where page='home' and section='subjects'", Integer.class)).isEqualTo(1);
+        });
     }
 
     // ------------------------------------------------------------------ util

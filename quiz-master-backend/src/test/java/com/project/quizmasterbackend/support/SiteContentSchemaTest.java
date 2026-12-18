@@ -100,9 +100,19 @@ class SiteContentSchemaTest {
     void registryListsEveryPageAndSection() {
         assertThat(SiteContentSchema.pages()).containsExactly("home", "about", "pricing", "contact", "terms", "privacy",
                 "refund", "become_creator", "college_registration");
-        assertThat(SiteContentSchema.sections("home")).containsExactly("hero", "audiences", "how_it_works", "features", "cta", "footer");
+        assertThat(SiteContentSchema.sections("home")).containsExactly("hero", "audiences", "subjects", "how_it_works", "features", "faq", "cta", "footer");
         assertThat(SiteContentSchema.sections("college_registration")).containsExactly("intro");
         assertThat(SiteContentSchema.hasSection("about", "main")).isTrue();
         assertThat(SiteContentSchema.hasPage("x")).isFalse();
+    }
+
+    @Test
+    void subjectsAndFaqSectionsAreAccepted() throws Exception {
+        assertThat(check("home", "subjects", "{\"visible\":true,\"heading\":\"H\",\"intro\":\"I\",\"items\":[{\"title\":\"Maths\",\"description\":\"d\",\"image\":\"\"}]}")).isEmpty();
+        assertThat(check("home", "subjects", "{\"visible\":true,\"items\":[{\"title\":\"M\",\"image\":\"11111111-1111-1111-1111-111111111111.png\"}]}")).isEmpty();
+        assertThat(check("home", "subjects", "{\"visible\":true,\"items\":[{\"title\":\"M\",\"image\":\"nope.png\"}]}")).containsKey("items[0].image");
+        assertThat(check("home", "faq", "{\"visible\":true,\"heading\":\"FAQ\",\"items\":[{\"question\":\"Q?\",\"answer\":\"A\"}]}")).isEmpty();
+        assertThat(check("home", "faq", "{\"visible\":true,\"items\":[{\"question\":\"Q\",\"answer\":\"<b>x</b>\"}]}")).containsKey("items[0].answer");
+        assertThat(check("home", "faq", "{\"visible\":true,\"items\":[{\"question\":\"Q\",\"extra\":\"x\"}]}")).containsKey("items[0].extra");
     }
 }

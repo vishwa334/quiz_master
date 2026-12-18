@@ -48,12 +48,18 @@ public final class SiteContentSchema {
                         text("title", 120), longtext("subtitle", 300),
                         list("items", 6, text("title", 60), longtext("text", 300), image("image"),
                                 text("linkLabel", 40), link("link"))),
+                section("subjects",
+                        text("heading", 120), longtext("intro", 300),
+                        list("items", 12, text("title", 60), longtext("description", 300), image("image"))),
                 section("how_it_works",
                         text("title", 120), longtext("subtitle", 300),
-                        list("steps", 6, text("title", 80), longtext("text", 300))),
+                        list("steps", 6, text("title", 80), longtext("text", 300), image("image"))),
                 section("features",
                         text("title", 120), longtext("subtitle", 300),
-                        list("items", 12, text("title", 80), longtext("text", 300), bool("comingSoon"))),
+                        list("items", 12, text("title", 80), longtext("text", 300), bool("comingSoon"), image("image"))),
+                section("faq",
+                        text("heading", 120),
+                        list("items", 12, text("question", 200), longtext("answer", 1000))),
                 section("cta",
                         text("headline", 120), longtext("text", 300), text("buttonLabel", 40), link("buttonLink")),
                 section("footer",
@@ -85,7 +91,8 @@ public final class SiteContentSchema {
                 text("ctaLabel", 40), link("ctaLink"), longtext("comingSoonNote", 300)));
         // ---- college registration
         page("college_registration", section("intro",
-                text("title", 120), longtext("intro", 600), longtext("notice", 300), longtext("successMessage", 300)));
+                text("title", 120), longtext("intro", 600), longtext("notice", 300), longtext("successMessage", 300),
+                image("image")));
     }
 
     private SiteContentSchema() {
