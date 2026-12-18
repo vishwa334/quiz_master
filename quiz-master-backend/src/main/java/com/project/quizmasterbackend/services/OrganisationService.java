@@ -7,7 +7,6 @@ import com.project.quizmasterbackend.dto.CreateOrganisationResponse;
 import com.project.quizmasterbackend.dto.CursorPage;
 import com.project.quizmasterbackend.dto.OrgProfileRequest;
 import com.project.quizmasterbackend.dto.OrganisationView;
-import com.project.quizmasterbackend.exceptions.ConflictException;
 import com.project.quizmasterbackend.exceptions.NotFoundException;
 import com.project.quizmasterbackend.models.AuditAction;
 import com.project.quizmasterbackend.models.DepartmentStatus;

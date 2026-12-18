@@ -49,7 +49,7 @@ public class AdminUserService {
             }
             return cb.and(p.toArray(new Predicate[0]));
         };
-        List<User> rows = CursorPaging.fetch(users, spec, cursor, limit);
+        List<User> rows = CursorPaging.fetch(users, spec, "userId", cursor, limit);
         return CursorPaging.page(rows, limit, User::getUserId, page -> page.stream().map(AdminUserView::from).toList());
     }
 
