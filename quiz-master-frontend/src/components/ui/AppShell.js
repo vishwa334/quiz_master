@@ -10,6 +10,11 @@ const QUIZ_NAV = [
   { to: "/quizzes", label: "All quizzes" },
   { to: "/quizResults", label: "Report card" },
 ];
+const STAFF_QUIZ_NAV = [
+  { to: "/manage/quizzes", label: "Manage quizzes" },
+  { to: "/manage/questions", label: "Question bank" },
+];
+const MY_EXAMS = { to: "/my-exams", label: "My exams" };
 const NAV = {
   PLATFORM_ADMIN: [
     { to: "/admin/dashboard", label: "Dashboard" },
@@ -23,7 +28,10 @@ const NAV = {
     { to: "/admin/dev-mailbox", label: "Dev mailbox" },
     { to: "/admin/website", label: "Website content" },
     { to: "/adminCategories", label: "Categories" },
+    { to: "/manage/categories", label: "Subjects tree" },
     { to: "/adminQuizzes", label: "Quizzes" },
+    ...STAFF_QUIZ_NAV,
+    { to: "/admin/all-quizzes", label: "All quizzes (read-only)" },
     { to: "/adminallResult", label: "All results" },
     { to: "/adminProfile", label: "Profile" },
   ],
@@ -35,17 +43,20 @@ const NAV = {
     { to: "/college/imports", label: "Imports" },
     { to: "/college/emails", label: "Emails" },
     { to: "/college/audit-log", label: "Audit log" },
+    ...STAFF_QUIZ_NAV,
     ...QUIZ_NAV,
     { to: "/profile", label: "My profile" },
   ],
   TEACHER: [
     { to: "/teacher/students", label: "My students" },
     { to: "/teacher/departments", label: "My departments" },
+    ...STAFF_QUIZ_NAV,
     ...QUIZ_NAV,
     { to: "/profile", label: "My profile" },
   ],
   STUDENT: [
     { to: "/student/dashboard", label: "My college" },
+    MY_EXAMS,
     ...QUIZ_NAV,
     { to: "/explore", label: "Explore" },
     { to: "/profile", label: "My profile" },
@@ -54,10 +65,12 @@ const NAV = {
     { to: "/creator/dashboard", label: "Dashboard" },
     { to: "/creator/profile", label: "Creator profile" },
     { to: "/creator/link", label: "Public link" },
+    ...STAFF_QUIZ_NAV,
     { to: "/profile", label: "My account" },
   ],
   OTHER: [
     { to: "/profile", label: "My profile" },
+    MY_EXAMS,
     ...QUIZ_NAV,
     { to: "/explore", label: "Explore" },
   ],
