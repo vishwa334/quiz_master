@@ -11,4 +11,7 @@ public interface MediaAssetRepository extends JpaRepository<MediaAsset, Long>, J
     Optional<MediaAsset> findByStorageKey(String storageKey);
 
     boolean existsByStorageKey(String storageKey);
+
+    /** True when the key is an image owned by that creator workspace. */
+    boolean existsByStorageKeyAndOrganisationId(String storageKey, Long organisationId);
 }

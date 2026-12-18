@@ -56,9 +56,13 @@ public class SecurityConfig {
                 .requestMatchers("/api/register", "/api/login", "/error").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/public/college-applications").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/public/site-content/*", "/api/public/media/*").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/public/creators/*").permitAll()
                 // Phase 3: identity, organisations. Finer rules are @PreAuthorize on the controllers.
                 .requestMatchers("/api/me/memberships").hasAuthority("USER")
                 .requestMatchers("/api/me", "/api/me/**", "/api/auth/switch-organisation").authenticated()
+                // Phase 5: individual creators. /api/creators/* helpers and /api/me/creator need only a login; /api/creator/** needs the CREATOR role of the token's workspace.
+                .requestMatchers("/api/creators/**").authenticated()
+                .requestMatchers("/api/creator/**").hasAuthority("ORG_CREATOR")
                 .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
                 .requestMatchers("/api/org/**").hasAnyAuthority("ORG_COLLEGE_ADMIN", "ORG_TEACHER", "ORG_STUDENT")
                 .requestMatchers(HttpMethod.GET, "/api/category/**", "/api/quiz/**", "/api/question/**").hasAnyAuthority("USER", "ADMIN")

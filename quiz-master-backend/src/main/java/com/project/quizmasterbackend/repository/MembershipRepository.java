@@ -44,6 +44,18 @@ public interface MembershipRepository extends JpaRepository<Membership, Long>, J
 
     boolean existsByUser_UserIdAndOrganisation_IdAndRole(long userId, long orgId, MembershipRole role);
 
+    /** True when the user already owns (or owned) a creator workspace, whatever its status. */
+    boolean existsByUser_UserIdAndRole(long userId, MembershipRole role);
+
+    /** Organisation ids of the user's creator workspace (zero or one). */
+    @Query("select m.organisation.id from Membership m where m.user.userId = :userId and m.role = com.project.quizmasterbackend.models.MembershipRole.CREATOR")
+    List<Long> findCreatorOrganisationIds(@Param("userId") long userId);
+
+    /** The CREATOR memberships of the given organisations, with their owners (admin creator list). */
+    @Query("select m from Membership m join fetch m.user where m.role = com.project.quizmasterbackend.models.MembershipRole.CREATOR "
+            + "and m.organisation.id in :orgIds")
+    List<Membership> findCreatorOwners(@Param("orgIds") Collection<Long> orgIds);
+
     @Query("select count(m) > 0 from Membership m where m.organisation.id = :orgId and lower(m.registrationNo) = lower(:regNo)")
     boolean existsRegistrationNo(@Param("orgId") long orgId, @Param("regNo") String regNo);
 

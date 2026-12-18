@@ -50,8 +50,19 @@ public class MediaService {
         this.lookup = lookup;
     }
 
+    /** Platform admin upload: belongs to the shared library (no owner organisation). */
     @Transactional
     public MediaView upload(MultipartFile file) {
+        return store(file, null);
+    }
+
+    /** Creator upload: same image rules, owned by the caller's creator workspace. */
+    @Transactional
+    public MediaView uploadForOrganisation(MultipartFile file) {
+        return store(file, lookup.organisationId());
+    }
+
+    private MediaView store(MultipartFile file, Long organisationId) {
         if (file == null || file.isEmpty()) throw new FieldValidationException("file", "Choose an image to upload");
         if (file.getSize() > MAX_BYTES) throw new FieldValidationException("file", "Image must be 2 MB or smaller");
         byte[] bytes;
@@ -83,9 +94,10 @@ public class MediaService {
             a.setSizeBytes(bytes.length);
             a.setWidth(size == null ? null : size[0]);
             a.setHeight(size == null ? null : size[1]);
+            a.setOrganisationId(organisationId);
             a.setUploadedBy(actor);
             a = assets.save(a);
-            audit.record(actor, null, AuditAction.MEDIA_UPLOADED, "MEDIA", a.getId(), key);
+            audit.record(actor, organisationId, AuditAction.MEDIA_UPLOADED, "MEDIA", a.getId(), key);
             return MediaView.from(a);
         } catch (RuntimeException e) {
             storage.delete(key);
@@ -93,10 +105,21 @@ public class MediaService {
         }
     }
 
-    /** Newest first, cursor = media id. */
+    /** The platform admin's library (images without an owner organisation). Newest first, cursor = media id. */
     @Transactional(readOnly = true)
     public CursorPage<MediaView> list(Long cursor, int limit) {
-        var rows = CursorPaging.fetch(assets, Specification.<MediaAsset>where(null), cursor, limit);
+        return page((root, query, cb) -> cb.isNull(root.get("organisationId")), cursor, limit);
+    }
+
+    /** Only the caller's own creator media. Newest first, cursor = media id. */
+    @Transactional(readOnly = true)
+    public CursorPage<MediaView> listForOrganisation(Long cursor, int limit) {
+        long orgId = lookup.organisationId();
+        return page((root, query, cb) -> cb.equal(root.get("organisationId"), orgId), cursor, limit);
+    }
+
+    private CursorPage<MediaView> page(Specification<MediaAsset> spec, Long cursor, int limit) {
+        var rows = CursorPaging.fetch(assets, spec, cursor, limit);
         return CursorPaging.page(rows, limit, MediaAsset::getId, page -> page.stream().map(MediaView::from).toList());
     }
 

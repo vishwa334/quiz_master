@@ -101,6 +101,7 @@ public class OrganisationService {
     public CursorPage<OrganisationView> list(OrganisationStatus status, String q, Long cursor, int limit) {
         Specification<Organisation> spec = (root, query, cb) -> {
             List<Predicate> p = new ArrayList<>();
+            p.add(cb.equal(root.get("type"), OrganisationType.COLLEGE)); // creator workspaces have their own admin list
             if (status != null) p.add(cb.equal(root.get("status"), status));
             if (SpecSupport.hasText(q)) p.add(SpecSupport.containsIgnoreCase(cb, root.get("name"), SpecSupport.containsPattern(q)));
             return cb.and(p.toArray(new Predicate[0]));

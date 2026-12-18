@@ -5,7 +5,7 @@ import java.util.Map;
 /**
  * What a caller hands to {@link EmailService#queue}.
  *
- * @param template       template name under templates/email/ (member-invite, import-finished, test-email)
+ * @param template       template name under templates/email/ (member-invite, import-finished, test-email, creator-welcome)
  * @param variables      values for the template's {{placeholders}}; HTML-escaped in the HTML body
  * @param toAddress      recipient address
  * @param toName         recipient display name (optional)

@@ -44,6 +44,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiError.of("CONFLICT", e.getMessage()));
     }
 
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity<ApiError> api(ApiException e) {
+        return ResponseEntity.status(e.status()).body(ApiError.withData(e.code(), e.getMessage(), e.data()));
+    }
+
     @ExceptionHandler(GoneException.class)
     public ResponseEntity<ApiError> gone(GoneException e) {
         return ResponseEntity.status(HttpStatus.GONE).body(ApiError.of(e.code(), e.getMessage()));

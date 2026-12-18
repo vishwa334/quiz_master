@@ -34,6 +34,10 @@ public class MediaAsset {
 
     private Integer height;
 
+    /** Owner workspace: null = the platform admin's library, set = uploaded by that creator. */
+    @Column(name = "organisation_id")
+    private Long organisationId;
+
     @Column(name = "uploaded_by")
     private Long uploadedBy;
 
