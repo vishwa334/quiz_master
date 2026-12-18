@@ -1,0 +1,2 @@
+# Phase 16 owner brief (received 2026-12-18)
+The owner's full 'Enterprise-Grade API Security' master prompt (sections 1–20) is the requirement for Phase 16. Summary of mandatory points is in IMPLEMENTATION_ROADMAP.md Phase 16; the full text is in the session transcript of 2026-12-18 and must be pasted here verbatim by the lead at the start of 16.0 if needed. Every section 1–20 becomes a checklist row of the Phase 16.0 audit.

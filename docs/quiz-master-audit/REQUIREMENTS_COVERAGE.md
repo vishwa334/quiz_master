@@ -174,3 +174,4 @@ All MISSING → Phase 12: categories/subcategories (admin), tutorials (all field
 | Date | Requirement | Phase |
 |---|---|---|
 | 2026-12-18 | Modern quiz window with question palette (green answered, yellow opened, red skipped, purple review, grey not opened), timer, progress, review-before-submit | 6d (window), 8 (new types, autosave, resume) |
+| 2026-12-18 | Application-level API security: RSA + AES-256-GCM hybrid encryption, RSA-PSS signatures, client key management, replay protection, docs/security (owner master prompt) | 16 (new, after all existing phases) |

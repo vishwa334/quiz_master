@@ -38,4 +38,5 @@ Last updated: 2026-12-18 17:28 IST
 | 4 | Real email sending test | Product owner adds Gmail/SES/SendGrid credentials | Optional |
 | 5 | Stripe or other gateway keys (Phase 11; demo mode works without) | Product owner | Before Phase 11 |
 | 6 | Cloudflare sending domain (Phase 11) | Product owner | Optional |
+| 8 | Phase 16 API security layer (new; after Phase 15) | Opus / low plans 16.0 audit first | Queued |
 | 7 | Push devp / MR to test | Owner decision: keep local for now | On hold |
