@@ -1,3 +1,4 @@
+import { fmtDateTime } from "../../lib/format";
 import React, { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -39,7 +40,7 @@ const AdminQuizResultPage = () => {
     { key: "category", header: "Category", render: (r) => (r.quiz.category ? r.quiz.category.title : "-") },
     { key: "obtained", header: "Obtained marks", render: (r) => r.totalObtainedMarks },
     { key: "total", header: "Total marks", render: (r) => quizFigures(r.quiz).marks },
-    { key: "date", header: "Date", render: (r) => String(r.attemptDatetime || "-").slice(0, 16) },
+    { key: "date", header: "Date", render: (r) => fmtDateTime(r.attemptDatetime) },
   ];
 
   return (
