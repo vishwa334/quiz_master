@@ -6,6 +6,7 @@ import Button from "../../components/ui/Button";
 import Badge from "../../components/ui/Badge";
 import { ILLUSTRATIONS } from "../../assets/illustrations";
 import { fmtDate } from "../../lib/format";
+import PublicQuizExplorer from "../../components/quiz/PublicQuizExplorer";
 import creatorServices from "../../services/creatorServices";
 
 const LINKS = [
@@ -99,6 +100,10 @@ const PublicCreatorPage = () => {
                 </ul>
               </section>
             )}
+            <section className="mt-qm-8" aria-labelledby="qm-quizzes">
+              <h2 id="qm-quizzes" className="mb-qm-3 text-lg font-bold">Quizzes by {creator.displayName}</h2>
+              <PublicQuizExplorer ownerSlug={creator.slug || slug} filters={false} storageKey="creator-public-quizzes" emptyText="No public quizzes yet." />
+            </section>
           </article>
         )}
       </div>

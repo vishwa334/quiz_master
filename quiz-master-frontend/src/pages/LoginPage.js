@@ -8,6 +8,7 @@ import FormField from "../components/ui/FormField";
 import PasswordField from "../components/ui/PasswordField";
 import { login } from "../actions/authActions";
 import * as authConstants from "../constants/authConstants";
+import { readReturnTo, returnToQuery } from "../lib/returnTo";
 import { dashboardPath, getActiveOrganisationId, getMemberships, getMustChangePassword, getUser, isLoggedIn, isPlatformAdmin, switchableMemberships } from "../lib/session";
 
 const LoginPage = () => {
@@ -18,7 +19,8 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const loading = useSelector((state) => state.loginReducer.loading);
-  const from = location.state && location.state.from;
+  const returnTo = readReturnTo(location.search);
+  const from = (location.state && location.state.from) || returnTo;
 
   const goAfterLogin = (user, mustChange) => {
     if (mustChange) return navigate("/change-password", { replace: true });
@@ -59,7 +61,7 @@ const LoginPage = () => {
           <Button type="submit" loading={loading} className="w-full">Log in</Button>
         </form>
         <p className="mt-qm-6 text-sm text-qm-muted-text">
-          New here? <Link to="/register" state={location.state} className="font-semibold text-qm-primary">Create an account</Link>
+          New here? <Link to={`/register${returnToQuery(returnTo)}`} state={location.state} className="font-semibold text-qm-primary">Create an account</Link>
           {" "}or <Link to="/college-registration" className="font-semibold text-qm-primary">register your college</Link>.
         </p>
       </Card>

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import PublicLayout from "./PublicLayout";
-import AppShell from "../../components/ui/AppShell";
+import PublicQuizExplorer from "../../components/quiz/PublicQuizExplorer";
 import Button from "../../components/ui/Button";
 import QuizCollection from "../../components/quiz/QuizCollection";
 import PageHeader from "../../components/ui/PageHeader";
@@ -11,18 +11,6 @@ import useSession from "../../lib/useSession";
 import { getToken } from "../../lib/session";
 import quizzesServices from "../../services/quizzesServices";
 import categoriesServices from "../../services/categoriesServices";
-
-const LoggedOutExplore = () => (
-  <PublicLayout title="Explore quizzes" description="Sign in to browse and take the quizzes available to you.">
-    <PageIntro title="Explore quizzes" intro="Quizzes are shown to signed-in members of Quiz Master, so each college and creator controls who can see their quizzes. Sign in or create a free account to browse the quizzes available to you.">
-      <div className="mt-qm-6 flex flex-wrap gap-qm-3">
-        <Button to="/login" size="lg">Log in</Button>
-        <Button to="/register" variant="secondary" size="lg">Create an account</Button>
-      </div>
-      <p className="mt-qm-6 text-sm text-qm-muted-text">Representing a college? <Link className="font-semibold text-qm-primary" to="/college-registration">Register your college</Link>.</p>
-    </PageIntro>
-  </PublicLayout>
-);
 
 export const QuizExplorer = () => {
   const [quizzes, setQuizzes] = useState(null);
@@ -66,13 +54,24 @@ export const QuizExplorer = () => {
   );
 };
 
+/** Explore: public quizzes anyone can browse (the quizzes assigned to you stay under "All quizzes"). */
 const ExplorePage = () => {
   const { loggedIn } = useSession();
-  if (!loggedIn) return <LoggedOutExplore />;
   return (
-    <AppShell>
-      <QuizExplorer />
-    </AppShell>
+    <PublicLayout title="Explore quizzes" description="Browse free public quizzes on Quiz Master: search by topic, difficulty and price.">
+      <PageIntro title="Explore quizzes" intro="Practise with public quizzes from colleges and creators. Pick one, read the instructions and start when you are ready.">
+        {loggedIn ? (
+          <p className="mt-qm-4 text-sm text-qm-muted-text">Looking for the quizzes given to you? <Link className="font-semibold text-qm-primary" to="/quizzes">Go to All quizzes</Link>.</p>
+        ) : (
+          <div className="mt-qm-4 flex flex-wrap items-center gap-qm-3">
+            <Button to="/login" size="md">Log in</Button>
+            <Button to="/register" variant="secondary" size="md">Create an account</Button>
+            <span className="text-sm text-qm-muted-text">Representing a college? <Link className="font-semibold text-qm-primary" to="/college-registration">Register your college</Link>.</span>
+          </div>
+        )}
+      </PageIntro>
+      <div className="mx-auto max-w-6xl px-qm-4 py-qm-6"><PublicQuizExplorer /></div>
+    </PublicLayout>
   );
 };
 export default ExplorePage;

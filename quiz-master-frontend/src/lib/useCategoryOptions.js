@@ -16,15 +16,16 @@ export const flattenCategories = (tree) => {
 };
 
 /** The shared subject tree as select options. */
-export default function useCategoryOptions() {
-  const [state, setState] = useState({ options: [], loading: true });
+export default function useCategoryOptions({ enabled = true } = {}) {
+  const [state, setState] = useState({ options: [], loading: enabled });
   useEffect(() => {
+    if (!enabled) return undefined;
     let live = true;
     quizManageServices
       .categoryTree()
       .then((tree) => live && setState({ options: flattenCategories(tree), loading: false }))
       .catch(() => live && setState({ options: [], loading: false }));
     return () => { live = false; };
-  }, []);
+  }, [enabled]);
   return state;
 }
