@@ -53,6 +53,7 @@ College admin CRUD of teachers/students, department assignment, bulk CSV import,
 
 ### Phase 5: Individual creators
 Self-registration as CREATOR creates personal INDIVIDUAL organisation; creator profile + public slug; payout details placeholder (no bank data stored until Phase 11 via gateway).
+**Status 2026-12-18: done.** Creator workspace (instant), profile (photo, bio, subjects, links, qualifications), public page /creator/{slug} with redirects and 30-day rule, admin suspend/reactivate, workspace switcher/chooser, payout placeholder. Also in this workload: 4f member edit/remove, 5e Grid/Table views on every collection page + new quiz card.
 
 ### Phase 6: Quiz & question management
 `quiz` gets owner org, status (DRAFT/PUBLISHED/ARCHIVED state machine), visibility, difficulty, instructions, start/end, duration, max attempts, pass marks, negative marking, shuffle flags, price; `question` (type, marks, negative marks, explanation, bank) + `question_option`; `quiz_question` link for banks/random selection; `quiz_assignment` (department/student). Data migration from option1–4 columns. CSV import/export.

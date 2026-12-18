@@ -1,6 +1,6 @@
 # Requirements coverage: Modules 1–11 vs phases
 
-Checked 2026-12-18 against the source on branch `feat/20261218-0008-phase5` (Phases 0–5 built) and IMPLEMENTATION_ROADMAP.md. Status per owner's scale: EXISTING / PARTIALLY IMPLEMENTED / MISSING / BROKEN / NEEDS IMPROVEMENT. "Phase" = where it was built or is planned. **NEW** = was not assigned to any phase before this check; now assigned.
+Last updated 2026-12-18 17:28 IST (Phase 5 close: verified in browser). Checked against the source on branch `feat/20261218-0008-phase5` (Phases 0–5 built) and IMPLEMENTATION_ROADMAP.md. Status per owner's scale: EXISTING / PARTIALLY IMPLEMENTED / MISSING / BROKEN / NEEDS IMPROVEMENT. "Phase" = where it was built or is planned. **NEW** = was not assigned to any phase before this check; now assigned.
 
 ## Module 1: Platform administration
 | # | Feature | Status | Phase | Note |

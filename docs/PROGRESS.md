@@ -1,8 +1,8 @@
 # Quiz Master: Progress
 
-Last updated: 2026-12-18 16:29 IST
+Last updated: 2026-12-18 17:28 IST
 
-**Overall status:** Phases 0–4 done, verified (real PostgreSQL 18, real build, browser) and merged to local `devp` (nothing pushed). Schema at Flyway V6. Backend 187 tests, frontend 53 tests green. Phase 5 (individual creators) in progress; piece 4f (edit/remove member, gap found against roadmap) queued.
+**Overall status:** Phases 0–5 done, verified (real PostgreSQL 18, real build, browser) and merged to local `devp` (nothing pushed). Schema at Flyway V9. Backend 222 tests, frontend 88 tests green. Master checklist: quiz-master-audit/REQUIREMENTS_COVERAGE.md. Next: Phase 6 (quiz & question management) plan.
 
 ## Phase status
 | Phase | Name | Status | Notes |
@@ -11,8 +11,8 @@ Last updated: 2026-12-18 16:29 IST
 | 1 | Critical security & stability | Done | |
 | 2 | Platform foundation (Flyway, Boot 3, standards) | Done | |
 | 3 | Identity, colleges, departments, tenancy | Done | Also delivered most of Phase 4 member management, public site, redesign, editable site content |
-| 4 | Teacher & student management | Done except 4f | Bulk CSV import, bulk actions, invites; email core (from Phase 10); demo site content (4e). **4f edit/remove member: queued** |
-| 5 | Individual creators | In progress | 5b backend building |
+| 4 | Teacher & student management | Done | Bulk CSV import, bulk actions, invites; email core (from Phase 10); demo site content (4e); edit/remove member (4f) |
+| 5 | Individual creators | Done | Plus Grid/Table views everywhere + new quiz card (5e) |
 | 6 | Quiz & question management | Not started | |
 | 7 | Public quiz pages & site | Partly done early | Site pages/editable content done; public quiz pages remain |
 | 8 | Examination engine | Not started | |
@@ -33,10 +33,9 @@ Last updated: 2026-12-18 16:29 IST
 | # | Step | Owner | Status |
 |---|---|---|---|
 | 1 | Rotate the MySQL password committed in git history | Product owner | Open (urgent) |
-| 2 | Phase 5 backend (5b) | Sonnet / high | Running |
-| 3 | Piece 4f: edit member details, remove member | Sonnet / medium | Queued after 5b |
-| 4 | Phase 5 frontend (5c), then review + browser test + merge (5d, incl. Phase 4 screens not yet clicked through) | Sonnet / medium, Opus / low | Queued |
-| 5 | Real email sending test | Product owner adds Gmail/SES/SendGrid credentials | Optional |
-| 6 | Stripe keys (Phase 11; demo mode works without) | Product owner | Before Phase 11 |
-| 7 | Cloudflare sending domain (Phase 11) | Product owner | Optional |
-| 8 | Push devp / MR to test | Owner decision: keep local for now | On hold |
+| 2 | Phase 6 plan (quiz & question management; pulls all Phase 6 rows from REQUIREMENTS_COVERAGE.md) | Opus / low | Next, needs approval |
+| 3 | Payment gateway re-check before Phase 11 (Stripe vs UPI/netbanking need) | Product owner | Open |
+| 4 | Real email sending test | Product owner adds Gmail/SES/SendGrid credentials | Optional |
+| 5 | Stripe or other gateway keys (Phase 11; demo mode works without) | Product owner | Before Phase 11 |
+| 6 | Cloudflare sending domain (Phase 11) | Product owner | Optional |
+| 7 | Push devp / MR to test | Owner decision: keep local for now | On hold |
