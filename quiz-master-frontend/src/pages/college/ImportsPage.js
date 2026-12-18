@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import PageHeader from "../../components/ui/PageHeader";
 import Button from "../../components/ui/Button";
-import DataTable from "../../components/ui/DataTable";
+import CollectionView from "../../components/ui/CollectionView";
 import StatusBadge from "../../components/ui/StatusBadge";
 import orgServices from "../../services/orgServices";
 import useCursorList from "../../lib/useCursorList";
@@ -24,7 +24,7 @@ const ImportsPage = () => {
     <div>
       <PageHeader title="Imports" subtitle="Bulk member imports from CSV, newest first." actions={<Button to="/college/imports/new">Import from CSV</Button>} />
       {list.error && <p role="alert" className="mb-qm-3 font-semibold text-qm-danger">{list.error}</p>}
-      <DataTable caption="Imports" columns={columns} rows={list.items} getRowId={(i) => i.id} loading={list.loading} hasMore={list.hasMore} onLoadMore={list.loadMore} emptyTitle="No imports yet" emptyText="Import many teachers or students at once from a CSV file." />
+      <CollectionView storageKey="imports" caption="Imports" columns={columns} items={list.items} getKey={(i) => i.id} loading={list.loading} hasMore={list.hasMore} onLoadMore={list.loadMore} emptyTitle="No imports yet" emptyText="Import many teachers or students at once from a CSV file." />
     </div>
   );
 };

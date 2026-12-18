@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import PageHeader from "../../components/ui/PageHeader";
-import DataTable from "../../components/ui/DataTable";
+import CollectionView from "../../components/ui/CollectionView";
 import FormField from "../../components/ui/FormField";
 import FilterBar from "../../components/ui/FilterBar";
 import StatusBadge from "../../components/ui/StatusBadge";
@@ -46,11 +46,11 @@ const AdminCreatorsPage = () => {
         </FormField>
       </FilterBar>
       {list.error && <p role="alert" className="mb-qm-3 font-semibold text-qm-danger">{list.error}</p>}
-      <DataTable
+      <CollectionView storageKey="admin-creators"
         caption="Creators"
         columns={columns}
-        rows={list.items}
-        getRowId={(c) => c.id}
+        items={list.items}
+        getKey={(c) => c.id}
         loading={list.loading}
         hasMore={list.hasMore}
         onLoadMore={list.loadMore}

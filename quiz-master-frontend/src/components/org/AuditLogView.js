@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import PageHeader from "../ui/PageHeader";
-import DataTable from "../ui/DataTable";
+import CollectionView from "../ui/CollectionView";
 import FormField from "../ui/FormField";
 import FilterBar from "../ui/FilterBar";
 import useCursorList from "../../lib/useCursorList";
@@ -34,7 +34,7 @@ const AuditLogView = ({ fetcher, platform = false, title = "Audit log" }) => {
         </FilterBar>
       )}
       {list.error && <p role="alert" className="mb-qm-3 font-semibold text-qm-danger">{list.error}</p>}
-      <DataTable caption={title} columns={columns} rows={list.items} getRowId={(r) => r.id} loading={list.loading} hasMore={list.hasMore} onLoadMore={list.loadMore} emptyTitle="No audit entries" emptyText="Entries appear here as things change." />
+      <CollectionView storageKey={platform ? "admin-audit" : "college-audit"} caption={title} columns={columns} items={list.items} getKey={(r) => r.id} loading={list.loading} hasMore={list.hasMore} onLoadMore={list.loadMore} emptyTitle="No audit entries" emptyText="Entries appear here as things change." />
     </div>
   );
 };

@@ -1,6 +1,6 @@
 import React from "react";
 import PageHeader from "../../components/ui/PageHeader";
-import DataTable from "../../components/ui/DataTable";
+import CollectionView from "../../components/ui/CollectionView";
 import StatusBadge from "../../components/ui/StatusBadge";
 import orgServices from "../../services/orgServices";
 import useCursorList from "../../lib/useCursorList";
@@ -24,7 +24,7 @@ const CollegeEmailsPage = () => {
     <div>
       <PageHeader title="Emails" subtitle="Emails sent to people of your college, newest first." />
       {list.error && <p role="alert" className="mb-qm-3 font-semibold text-qm-danger">{list.error}</p>}
-      <DataTable caption="Emails" columns={columns} rows={list.items} getRowId={(e) => e.id} loading={list.loading} hasMore={list.hasMore} onLoadMore={list.loadMore} emptyTitle="No emails yet" emptyText="Invitations and import notices appear here." />
+      <CollectionView storageKey="college-emails" caption="Emails" columns={columns} items={list.items} getKey={(e) => e.id} loading={list.loading} hasMore={list.hasMore} onLoadMore={list.loadMore} emptyTitle="No emails yet" emptyText="Invitations and import notices appear here." />
     </div>
   );
 };

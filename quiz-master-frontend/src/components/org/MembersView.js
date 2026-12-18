@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import PageHeader from "../ui/PageHeader";
 import Button from "../ui/Button";
-import DataTable from "../ui/DataTable";
+import CollectionView from "../ui/CollectionView";
 import FormField from "../ui/FormField";
 import FilterBar from "../ui/FilterBar";
 import StatusBadge from "../ui/StatusBadge";
@@ -174,11 +174,11 @@ const MembersView = ({ mode = "admin" }) => {
         </FormField>
       </FilterBar>
       {list.error && <p role="alert" className="mb-qm-3 font-semibold text-qm-danger">{list.error}</p>}
-      <DataTable
+      <CollectionView storageKey={admin ? "members" : "teacher-students"}
         caption={admin ? "Members" : "My students"}
         columns={columns}
-        rows={list.items}
-        getRowId={(m) => m.membershipId}
+        items={list.items}
+        getKey={(m) => m.membershipId}
         loading={list.loading}
         hasMore={list.hasMore}
         onLoadMore={list.loadMore}

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { toast } from "react-toastify";
 import PageHeader from "../../components/ui/PageHeader";
-import DataTable from "../../components/ui/DataTable";
+import CollectionView from "../../components/ui/CollectionView";
 import FormField from "../../components/ui/FormField";
 import FilterBar from "../../components/ui/FilterBar";
 import StatusBadge from "../../components/ui/StatusBadge";
@@ -72,7 +72,7 @@ const AdminUsersPage = () => {
         </FormField>
       </FilterBar>
       {list.error && <p role="alert" className="mb-qm-3 font-semibold text-qm-danger">{list.error}</p>}
-      <DataTable caption="Users" columns={columns} rows={list.items} getRowId={(u) => u.userId} loading={list.loading} hasMore={list.hasMore} onLoadMore={list.loadMore} emptyTitle="No users found" emptyText="Try a different search." />
+      <CollectionView storageKey="admin-users" caption="Users" columns={columns} items={list.items} getKey={(u) => u.userId} loading={list.loading} hasMore={list.hasMore} onLoadMore={list.loadMore} emptyTitle="No users found" emptyText="Try a different search." />
       <ConfirmModal
         open={!!pending}
         title={pending && pending.action === "suspend" ? `Suspend ${pending.user.username}?` : `Reactivate ${pending ? pending.user.username : ""}?`}

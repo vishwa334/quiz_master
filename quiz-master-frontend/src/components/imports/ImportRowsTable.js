@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import DataTable from "../ui/DataTable";
+import CollectionView from "../ui/CollectionView";
 import FormField from "../ui/FormField";
 import FilterBar from "../ui/FilterBar";
 import Badge from "../ui/Badge";
@@ -59,7 +59,7 @@ const ImportRowsTable = ({ importId, showResult = false }) => {
         </FormField>
       </FilterBar>
       {list.error && <p role="alert" className="mb-qm-3 font-semibold text-qm-danger">{list.error}</p>}
-      <DataTable caption="Rows of the import" columns={columns} rows={list.items} getRowId={(r) => r.id} loading={list.loading} hasMore={list.hasMore} onLoadMore={list.loadMore} emptyTitle="No rows" emptyText="No rows match this filter." />
+      <CollectionView storageKey="import-rows" caption="Rows of the import" columns={columns} items={list.items} getKey={(r) => r.id} loading={list.loading} hasMore={list.hasMore} onLoadMore={list.loadMore} emptyTitle="No rows" emptyText="No rows match this filter." />
     </div>
   );
 };

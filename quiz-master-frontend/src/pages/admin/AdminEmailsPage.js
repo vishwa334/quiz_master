@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import PageHeader from "../../components/ui/PageHeader";
-import DataTable from "../../components/ui/DataTable";
+import CollectionView from "../../components/ui/CollectionView";
 import StatusBadge from "../../components/ui/StatusBadge";
 import FormField from "../../components/ui/FormField";
 import FilterBar from "../../components/ui/FilterBar";
@@ -33,7 +33,7 @@ const AdminEmailsPage = () => {
     { key: "provider", header: "Provider", render: (e) => providerLabel(e.providerUsed) },
     { key: "attempts", header: "Attempts", render: (e) => e.attempts },
     { key: "created", header: "Created", render: (e) => fmtDateTime(e.createdAt) },
-    { key: "open", header: "Details", render: (e) => <Button size="sm" variant="secondary" aria-label={`Open email to ${e.toAddress}: ${e.subject}`} onClick={() => setOpenId(e.id)}>Open</Button> },
+    { key: "actions", header: "Details", render: (e) => <Button size="sm" variant="secondary" aria-label={`Open email to ${e.toAddress}: ${e.subject}`} onClick={() => setOpenId(e.id)}>Open</Button> },
   ];
 
   return (
@@ -51,7 +51,7 @@ const AdminEmailsPage = () => {
         </FormField>
       </FilterBar>
       {list.error && <p role="alert" className="mb-qm-3 font-semibold text-qm-danger">{list.error}</p>}
-      <DataTable caption="Email log" columns={columns} rows={list.items} getRowId={(e) => e.id} loading={list.loading} hasMore={list.hasMore} onLoadMore={list.loadMore} emptyTitle="No emails found" emptyText="Emails appear here once the platform sends them." />
+      <CollectionView storageKey="admin-emails" caption="Email log" columns={columns} items={list.items} getKey={(e) => e.id} loading={list.loading} hasMore={list.hasMore} onLoadMore={list.loadMore} emptyTitle="No emails found" emptyText="Emails appear here once the platform sends them." />
       <EmailDetailModal emailId={openId} onClose={() => setOpenId(null)} onChanged={(row) => list.replace(row, (x) => x.id)} />
     </div>
   );

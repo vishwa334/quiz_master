@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import PageHeader from "../../components/ui/PageHeader";
-import DataTable from "../../components/ui/DataTable";
+import CollectionView from "../../components/ui/CollectionView";
 import Button from "../../components/ui/Button";
 import Modal from "../../components/ui/Modal";
 import LoadingBlock from "../../components/ui/LoadingBlock";
@@ -60,13 +60,13 @@ const AdminDevMailboxPage = () => {
     { key: "to", header: "To", render: (m) => m.toAddress },
     { key: "subject", header: "Subject", render: (m) => m.subject },
     { key: "at", header: "Received", render: (m) => fmtDateTime(m.createdAt) },
-    { key: "open", header: "Message", render: (m) => <Button size="sm" variant="secondary" aria-label={`Open message to ${m.toAddress}: ${m.subject}`} onClick={() => setOpenId(m.id)}>View</Button> },
+    { key: "actions", header: "Message", render: (m) => <Button size="sm" variant="secondary" aria-label={`Open message to ${m.toAddress}: ${m.subject}`} onClick={() => setOpenId(m.id)}>View</Button> },
   ];
   return (
     <div>
       <PageHeader title="Dev mailbox" subtitle="Emails that were stored here instead of being sent. Used when the DEV provider is active." />
       {list.error && <p role="alert" className="mb-qm-3 font-semibold text-qm-danger">{list.error}</p>}
-      <DataTable caption="Dev mailbox" columns={columns} rows={list.items} getRowId={(m) => m.id} loading={list.loading} hasMore={list.hasMore} onLoadMore={list.loadMore} emptyTitle="The dev mailbox is empty" emptyText="Emails appear here when the DEV provider is active." />
+      <CollectionView storageKey="dev-mailbox" caption="Dev mailbox" columns={columns} items={list.items} getKey={(m) => m.id} loading={list.loading} hasMore={list.hasMore} onLoadMore={list.loadMore} emptyTitle="The dev mailbox is empty" emptyText="Emails appear here when the DEV provider is active." />
       <MessageViewer messageId={openId} onClose={() => setOpenId(null)} />
     </div>
   );
