@@ -23,8 +23,12 @@ const register = async (user) => {
 
     }
   } catch (error) {
-    console.error("authService:register() Error: ", error.response.statusText);
-    return { isRegistered: false, error: error.response.statusText };
+    // Show the server's reason (e.g. username taken, password too short) instead of a generic failure.
+    const apiError = error.response && error.response.data && error.response.data.error;
+    const fields = apiError && apiError.fields ? Object.entries(apiError.fields).map(([f, m]) => `${f} ${m}`).join(", ") : "";
+    const message = apiError ? `${apiError.message}${fields ? ": " + fields : ""}` : "User registration failed";
+    toast.error(message, { position: "top-center" });
+    return { isRegistered: false, error: message };
   }
 };
 

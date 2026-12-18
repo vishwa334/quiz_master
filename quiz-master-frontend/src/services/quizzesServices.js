@@ -47,7 +47,7 @@ const deleteQuiz = async (quizId, token) => {
     const config = {
       headers: { Authorization: `Bearer ${token}` },
     };
-    const { data } = await axios.delete(`/api/quiz/${quizId}/`, config);
+    const { data } = await axios.delete(`/api/quiz/${quizId}`, config);
     console.log("quizzesServices:deleteQuiz()  Success: ", data);
     return {
       isDeleted: true,
@@ -71,7 +71,7 @@ const updateQuiz = async (quiz, token) => {
     const config = {
       headers: { Authorization: `Bearer ${token}` },
     };
-    const { data } = await axios.put(`/api/quiz/${quiz.quizId}/`, quiz, config);
+    const { data } = await axios.put(`/api/quiz/${quiz.quizId}`, quiz, config);
     console.log("quizzesServices:updateQuiz()  Success: ", data);
     return {
       data: data,

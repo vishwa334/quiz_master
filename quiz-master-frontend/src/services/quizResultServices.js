@@ -6,7 +6,7 @@ const submitQuiz = async (userId, quizId, answers, token) => {
       headers: { Authorization: `Bearer ${token}` },
     };
     const { data } = await axios.post(
-      `/api/quizResult/submit/?userId=${userId}&quizId=${quizId}`,
+      `/api/quizResult/submit?userId=${userId}&quizId=${quizId}`,
       answers,
       config
     );

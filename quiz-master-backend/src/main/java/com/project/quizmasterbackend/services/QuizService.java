@@ -1,23 +1,16 @@
 package com.project.quizmasterbackend.services;
 
-import java.util.List;
-
 import com.project.quizmasterbackend.models.Category;
 import com.project.quizmasterbackend.models.Quiz;
 
+import java.util.List;
 
 public interface QuizService {
-
     Quiz addQuiz(Quiz quiz);
-
     List<Quiz> getQuizzes();
-
+    /** @throws com.project.quizmasterbackend.exceptions.NotFoundException if missing */
     Quiz getQuiz(Long quizId);
-
-    Quiz updateQuiz(Quiz quiz);
-
+    Quiz updateQuiz(Long quizId, Quiz changes);
     void deleteQuiz(Long quizId);
-    
-    // Extra methods
     List<Quiz> getQuizByCategory(Category category);
 }

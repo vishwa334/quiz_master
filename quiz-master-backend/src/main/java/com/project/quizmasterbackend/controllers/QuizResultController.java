@@ -7,7 +7,6 @@ import com.project.quizmasterbackend.models.User;
 import com.project.quizmasterbackend.services.QuizResultService;
 import com.project.quizmasterbackend.services.QuizService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -53,9 +52,6 @@ public class QuizResultController {
                                         @RequestParam Long quizId,
                                         @RequestBody(required = false) HashMap<String, String> answers) {
         Quiz quiz = quizService.getQuiz(quizId);
-        if (quiz == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Quiz with id : " + quizId + ", doesn't exists");
-        }
         QuizResult quizResult = new QuizResult();
         quizResult.setUserId(currentUser.getUserId());
         quizResult.setQuiz(quiz);
@@ -76,10 +72,21 @@ public class QuizResultController {
         return ResponseEntity.ok(quizResultsList);
     }
 
+    /**
+     * Without "limit": the full list, newest first (what the current admin page uses).
+     * With "limit" (1-100): one page, newest first, plus "nextCursor" to pass back as "cursor" for the next page.
+     */
     @GetMapping(value = "/all")
-    public ResponseEntity<?> getQuizResults() {
-        List<QuizResult> quizResultsList = quizResultService.getQuizResults();
-        Collections.reverse(quizResultsList);
-        return ResponseEntity.ok(quizResultsList);
+    public ResponseEntity<?> getQuizResults(@RequestParam(required = false) Integer limit,
+                                            @RequestParam(required = false) Long cursor) {
+        if (limit == null) {
+            List<QuizResult> quizResultsList = quizResultService.getQuizResults();
+            Collections.reverse(quizResultsList);
+            return ResponseEntity.ok(quizResultsList);
+        }
+        if (limit < 1 || limit > 100) {
+            throw new IllegalArgumentException("limit must be 1-100");
+        }
+        return ResponseEntity.ok(quizResultService.getQuizResultsPage(cursor, limit));
     }
 }

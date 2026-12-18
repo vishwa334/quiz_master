@@ -6,4 +6,5 @@ import com.project.quizmasterbackend.models.User;
 
 public interface UserRepository extends JpaRepository<User, Long> {
     User findByUsername(String username);
+    boolean existsByRoles_RoleName(String roleName);
 }

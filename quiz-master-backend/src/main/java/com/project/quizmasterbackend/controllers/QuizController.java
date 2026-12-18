@@ -1,27 +1,26 @@
 package com.project.quizmasterbackend.controllers;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import com.project.quizmasterbackend.models.Category;
 import com.project.quizmasterbackend.models.Quiz;
 import com.project.quizmasterbackend.services.CategoryService;
 import com.project.quizmasterbackend.services.QuizService;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/quiz")
 public class QuizController {
 
-    @Autowired
-    private QuizService quizService;
+    private final QuizService quizService;
+    private final CategoryService categoryService;
 
-    @Autowired
-    private CategoryService categoryService;
+    public QuizController(QuizService quizService, CategoryService categoryService) {
+        this.quizService = quizService;
+        this.categoryService = categoryService;
+    }
 
     @PostMapping("/")
-    public ResponseEntity<?> addQuiz(@RequestBody Quiz quiz) {
+    public ResponseEntity<?> addQuiz(@Valid @RequestBody Quiz quiz) {
         return ResponseEntity.ok(quizService.addQuiz(quiz));
     }
 
@@ -37,16 +36,12 @@ public class QuizController {
 
     @GetMapping(value = "/", params = "catId")
     public ResponseEntity<?> getQuizByCategory(@RequestParam Long catId) {
-        Category category = categoryService.getCategory(catId);
-        return ResponseEntity.ok(quizService.getQuizByCategory(category));
+        return ResponseEntity.ok(quizService.getQuizByCategory(categoryService.getCategory(catId)));
     }
 
     @PutMapping("/{quizId}")
-    public ResponseEntity<?> updateQuiz(@PathVariable Long quizId, @RequestBody Quiz quiz) {
-        if (quizService.getQuiz(quizId) != null) {
-            return ResponseEntity.ok(quizService.updateQuiz(quiz));
-        }
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Quiz with id : " + String.valueOf(quizId) + ", doesn't exists");
+    public ResponseEntity<?> updateQuiz(@PathVariable Long quizId, @Valid @RequestBody Quiz quiz) {
+        return ResponseEntity.ok(quizService.updateQuiz(quizId, quiz));
     }
 
     @DeleteMapping("/{quizId}")

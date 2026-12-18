@@ -39,7 +39,7 @@ const deleteCategory = async (catId, token) => {
     const config = {
       headers: { Authorization: `Bearer ${token}` },
     };
-    const { data } = await axios.delete(`/api/category/${catId}/`, config);
+    const { data } = await axios.delete(`/api/category/${catId}`, config);
     console.log("categoryService:deleteCategory()  Success: ", data);
     return {
       isDeleted: true,
@@ -63,7 +63,7 @@ const updateCategory = async (category, token) => {
       headers: { Authorization: `Bearer ${token}` },
     };
     const { data } = await axios.put(
-      `/api/category/${category.catId}/`,
+      `/api/category/${category.catId}`,
       category,
       config
     );
