@@ -62,10 +62,16 @@ public class EmailService {
     private static String cleanAddress(String address) {
         if (address == null || address.isBlank()) throw new IllegalArgumentException("Recipient address is required");
         String a = address.trim();
-        if (a.length() > MAX_ADDRESS || !a.matches("[^\\s@<>\",;:()\\[\\]\\\\]+@[^\\s@<>\",;:()\\[\\]\\\\]+\\.[^\\s@<>\",;:()\\[\\]\\\\]+")) {
-            throw new IllegalArgumentException("Recipient address is not valid");
-        }
+        if (!isValidAddress(a)) throw new IllegalArgumentException("Recipient address is not valid");
         return a;
+    }
+
+    /** The exact rule {@link #queue} applies to a recipient; callers (the member import) check with it before queuing. */
+    public static boolean isValidAddress(String address) {
+        if (address == null) return false;
+        String a = address.trim();
+        return a.length() <= MAX_ADDRESS
+                && a.matches("[^\\s@<>\",;:()\\[\\]\\\\]+@[^\\s@<>\",;:()\\[\\]\\\\]+\\.[^\\s@<>\",;:()\\[\\]\\\\]+");
     }
 
     private static String cleanName(String name) {

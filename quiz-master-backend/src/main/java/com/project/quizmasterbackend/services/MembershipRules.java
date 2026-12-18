@@ -24,10 +24,10 @@ public final class MembershipRules {
                 && target.getStatus() == MembershipStatus.ACTIVE
                 && activeCollegeAdmins <= 1;
         if (lastAdmin) {
-            throw new ConflictException("The last active college admin cannot be suspended");
+            throw new ConflictException("The last active college admin cannot be suspended", "LAST_ADMIN");
         }
         if (target.getUser().getUserId() == actorUserId) {
-            throw new ConflictException("You cannot " + (next == MembershipStatus.SUSPENDED ? "suspend" : "reject") + " your own membership");
+            throw new ConflictException("You cannot " + (next == MembershipStatus.SUSPENDED ? "suspend" : "reject") + " your own membership", "SELF_ACTION");
         }
     }
 }

@@ -45,6 +45,21 @@ public class UserProvisioningService {
         return new Created(create(firstName, lastName, email, username, null, temporary, true), temporary);
     }
 
+    /** Hashes a password (BCrypt is slow on purpose, so the bulk import hashes many passwords in parallel before saving). */
+    public String encode(String rawPassword) {
+        return encoder.encode(rawPassword);
+    }
+
+    /**
+     * An admin-created account whose temporary password was already hashed with {@link #encode}: must change it at the
+     * first login. Used by the bulk import; behaves like {@link #createWithTemporaryPassword} otherwise.
+     */
+    @Transactional
+    public User createWithEncodedTemporaryPassword(String firstName, String lastName, String email, String username,
+                                                   String phoneNumber, String encodedPassword) {
+        return persist(firstName, lastName, email, username, phoneNumber, encodedPassword, true);
+    }
+
     @Transactional(readOnly = true)
     public User findByEmail(String email) {
         return users.findByEmail(email.trim());
@@ -52,6 +67,11 @@ public class UserProvisioningService {
 
     private User create(String firstName, String lastName, String email, String username, String phoneNumber,
                         String rawPassword, boolean mustChange) {
+        return persist(firstName, lastName, email, username, phoneNumber, encoder.encode(rawPassword), mustChange);
+    }
+
+    private User persist(String firstName, String lastName, String email, String username, String phoneNumber,
+                         String encodedPassword, boolean mustChange) {
         if (users.existsByUsername(username)) {
             throw new ConflictException("Username is already taken");
         }
@@ -72,7 +92,7 @@ public class UserProvisioningService {
         user.setActive(true);
         user.setMustChangePassword(mustChange);
         user.setRoles(userRoles);
-        user.setPassword(encoder.encode(rawPassword));
+        user.setPassword(encodedPassword);
         return users.save(user);
     }
 }
