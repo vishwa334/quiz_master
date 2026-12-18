@@ -1,12 +1,11 @@
 package com.project.quizmasterbackend.services.implementation;
 
 import com.project.quizmasterbackend.dto.RegisterRequest;
+import com.project.quizmasterbackend.exceptions.ConflictException;
 import com.project.quizmasterbackend.dto.UserResponse;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -45,7 +44,7 @@ public class AuthServiceImpl implements AuthService {
     public UserResponse registerUserService(RegisterRequest request) throws Exception {
         User temp = userRepository.findByUsername(request.getUsername());
         if (temp != null) {
-            throw new Exception("User Already Exists");
+            throw new ConflictException("Username is already taken");
         } else {
             Role role = roleRepository.findById("USER").isPresent() ? roleRepository.findById("USER").get() : null;
             Set<Role> userRoles = new HashSet<>();
@@ -72,12 +71,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     private void authenticate(String username, String password) throws Exception {
-        try {
-            authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
-        } catch (DisabledException e) {
-            throw new Exception("USER_DISABLED", e);
-        } catch (BadCredentialsException e) {
-            throw new Exception("INVALID_CREDENTIALS", e);
-        }
+        // BadCredentialsException / DisabledException are turned into 401 by GlobalExceptionHandler.
+        authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
     }
 }

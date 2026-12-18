@@ -4,7 +4,10 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Getter
@@ -17,7 +20,9 @@ public class Question {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long quesId;
 
-    @Column(name = "question", length = 5000)
+    @NotBlank
+    @Size(max = 5000)
+    @Column(name = "question", length = 5000, nullable = false)
     private String content;
 
     @Column(name = "image")
@@ -35,7 +40,9 @@ public class Question {
     @Column(name = "option4")
     private String option4;
 
-    @Column(name = "answer")
+    @NotBlank
+    @Pattern(regexp = "option[1-4]", message = "answer must be option1, option2, option3 or option4")
+    @Column(name = "answer", nullable = false)
     private String answer;
 
     @ManyToOne(fetch = FetchType.EAGER)

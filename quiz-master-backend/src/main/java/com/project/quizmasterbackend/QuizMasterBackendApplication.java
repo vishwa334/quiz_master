@@ -1,14 +1,10 @@
 package com.project.quizmasterbackend;
 
+import com.project.quizmasterbackend.configurations.AdminBootstrap;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
-
-import com.project.quizmasterbackend.models.Role;
-import com.project.quizmasterbackend.repository.RoleRepository;
-
-import java.util.Arrays;
 
 @SpringBootApplication
 public class QuizMasterBackendApplication {
@@ -17,10 +13,9 @@ public class QuizMasterBackendApplication {
 		SpringApplication.run(QuizMasterBackendApplication.class, args);
 	}
 
+	/** Roles are seeded by Flyway (V1). This only creates the first admin when ADMIN_USERNAME/ADMIN_PASSWORD are set. */
 	@Bean
-	public ApplicationRunner initializer(RoleRepository roleRepository) {
-		return args -> roleRepository.saveAll(Arrays.asList(
-				Role.builder().roleName("USER").roleDescription("Default Role provided to each user").build(),
-				Role.builder().roleName("ADMIN").roleDescription("Superuser, who has access for all functionality").build()));
+	public ApplicationRunner adminBootstrapRunner(AdminBootstrap adminBootstrap) {
+		return args -> adminBootstrap.run();
 	}
 }

@@ -6,7 +6,7 @@ import com.project.quizmasterbackend.models.Quiz;
 import com.project.quizmasterbackend.services.QuestionService;
 import com.project.quizmasterbackend.services.QuizService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -32,7 +32,7 @@ public class QuestionController {
     }
 
     @PostMapping("/")
-    public ResponseEntity<?> addQuestion(@RequestBody Question question) {
+    public ResponseEntity<?> addQuestion(@Valid @RequestBody Question question) {
         return ResponseEntity.ok(QuestionResponse.forAdmin(questionService.addQuestion(question)));
     }
 
@@ -44,26 +44,19 @@ public class QuestionController {
 
     @GetMapping("/{questionId}")
     public ResponseEntity<?> getQuestion(@PathVariable Long questionId, Authentication auth) {
-        Question question = questionService.getQuestion(questionId);
-        return ResponseEntity.ok(question == null ? null : viewFor(auth).apply(question));
+        return ResponseEntity.ok(viewFor(auth).apply(questionService.getQuestion(questionId)));
     }
 
     @GetMapping(value = "/", params = "quizId")
     public ResponseEntity<?> getQuestionsByQuiz(@RequestParam Long quizId, Authentication auth) {
         Quiz quiz = quizService.getQuiz(quizId);
-        if (quiz == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Quiz with id : " + quizId + ", doesn't exists");
-        }
         List<QuestionResponse> body = quiz.getQuestions().stream().map(viewFor(auth)).collect(Collectors.toList());
         return ResponseEntity.ok(body);
     }
 
     @PutMapping("/{questionId}")
-    public ResponseEntity<?> updateQuestion(@PathVariable Long questionId, @RequestBody Question question) {
-        if (questionService.getQuestion(questionId) != null) {
-            return ResponseEntity.ok(QuestionResponse.forAdmin(questionService.updateQuestion(question)));
-        }
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Question with id : " + String.valueOf(questionId) + ", doesn't exists");
+    public ResponseEntity<?> updateQuestion(@PathVariable Long questionId, @Valid @RequestBody Question question) {
+        return ResponseEntity.ok(QuestionResponse.forAdmin(questionService.updateQuestion(questionId, question)));
     }
 
     @DeleteMapping("/{questionId}")

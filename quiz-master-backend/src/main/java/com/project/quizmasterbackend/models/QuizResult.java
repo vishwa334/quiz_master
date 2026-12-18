@@ -2,7 +2,7 @@ package com.project.quizmasterbackend.models;
 
 import lombok.*;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 @Getter

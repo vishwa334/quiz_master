@@ -5,7 +5,9 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,13 +22,17 @@ public class Category {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long catId;
 
-    @Column(name = "title")
+    @NotBlank
+    @Size(max = 255)
+    @Column(name = "title", nullable = false)
     private String title;
 
     @Column(name = "description")
     private String description;
 
-    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL)
+    // No cascade: deleting a category that still has quizzes is refused (409) instead of wiping quizzes and results.
+    @OneToMany(mappedBy = "category")
     @JsonIgnore
+    @ToString.Exclude
     private List<Quiz> quizzes = new ArrayList<>();
 }
