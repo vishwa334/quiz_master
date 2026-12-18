@@ -44,8 +44,8 @@ class CatalogIntegrationTest {
     void questionDeleteReallyDeletesAndCountFollows() throws Exception {
         long cat = create("/api/category/", "{\"title\":\"IT cat\"}").get("catId").asLong();
         long quiz = create("/api/quiz/", "{\"title\":\"IT quiz\",\"category\":{\"catId\":" + cat + "}}").get("quizId").asLong();
-        long q1 = create("/api/question/", "{\"content\":\"a\",\"answer\":\"option1\",\"quiz\":{\"quizId\":" + quiz + "}}").get("quesId").asLong();
-        create("/api/question/", "{\"content\":\"b\",\"answer\":\"option2\",\"quiz\":{\"quizId\":" + quiz + "}}");
+        long q1 = create("/api/question/", "{\"content\":\"a\",\"option1\":\"x\",\"option2\":\"y\",\"answer\":\"option1\",\"quiz\":{\"quizId\":" + quiz + "}}").get("quesId").asLong();
+        create("/api/question/", "{\"content\":\"b\",\"option1\":\"x\",\"option2\":\"y\",\"answer\":\"option2\",\"quiz\":{\"quizId\":" + quiz + "}}");
 
         mvc.perform(delete("/api/question/" + q1)).andExpect(status().isOk());
         mvc.perform(get("/api/question/" + q1)).andExpect(status().isNotFound());
@@ -81,6 +81,6 @@ class CatalogIntegrationTest {
 
     @Test
     void migrationsApplied() {
-        org.assertj.core.api.Assertions.assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("9");
+        org.assertj.core.api.Assertions.assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("10");
     }
 }
