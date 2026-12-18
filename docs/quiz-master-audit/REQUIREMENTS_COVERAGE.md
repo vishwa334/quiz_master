@@ -169,3 +169,8 @@ All MISSING → Phase 12: categories/subcategories (admin), tutorials (all field
 | 7 | Email reliability | FULFILLED | Background scheduler, retries with backoff, backup provider, dedupe, never blocks the action (Phase 4) |
 | 8 | Public access rules for quizzes and learning materials | PARTIALLY | Public read APIs only return published content (site content, creator profiles); quiz visibility in Phases 6–7, learning materials in 12 |
 | B | Payments go to the platform's gateway first; commissions/payouts from verified transactions; settlement per gateway model and law | AGREED, PLANNED | Phase 11 design: platform-owned gateway account, webhook-verified payments only, earnings computed from verified records, payouts via the gateway's supported marketplace product (Stripe Connect, or Razorpay Route if the gateway changes) after KYC/tax sign-off |
+
+## Owner additions
+| Date | Requirement | Phase |
+|---|---|---|
+| 2026-12-18 | Modern quiz window with question palette (green answered, yellow opened, red skipped, purple review, grey not opened), timer, progress, review-before-submit | 6d (window), 8 (new types, autosave, resume) |
