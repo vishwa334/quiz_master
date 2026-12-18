@@ -1,40 +1,26 @@
 import React, { useEffect, useState } from "react";
-import "./AdminCategoriesPage.css";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Button, ListGroup } from "react-bootstrap";
 import * as categoriesConstants from "../../../constants/categoriesConstants";
-import Loader from "../../../components/Loader";
-import Message from "../../../components/Message";
-import {
-  deleteCategory,
-  fetchCategories,
-} from "../../../actions/categoriesActions";
+import { deleteCategory, fetchCategories } from "../../../actions/categoriesActions";
 import swal from "sweetalert";
+import PageHeader from "../../../components/ui/PageHeader";
+import Button from "../../../components/ui/Button";
+import ActionMenu from "../../../components/ui/ActionMenu";
+import CollectionView from "../../../components/ui/CollectionView";
+import usePageMeta from "../../../lib/usePageMeta";
 
 const AdminCategoriesPage = () => {
+  usePageMeta("Categories");
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const token = JSON.parse(localStorage.getItem("jwtToken"));
 
   const categoriesReducer = useSelector((state) => state.categoriesReducer);
   const [categories, setCategories] = useState(categoriesReducer.categories);
+  const [loading, setLoading] = useState(false);
 
-  const categoryClickHandler = (catId) => {
-    navigate(`/adminQuizzes/?catId=${catId}`);
-  };
-
-  const addNewCategoryHandler = () => {
-    navigate("/adminAddCategory");
-  };
-
-  const updateCategoryHandler = (event, category) => {
-    event.stopPropagation();
-    navigate(`/adminUpdateCategory/${category.catId}/`);
-  };
-
-  const deleteCategoryHandler = (event, category) => {
-    event.stopPropagation();
+  const deleteCategoryHandler = (category) => {
     swal({
       title: "Are you sure?",
       text: "Once deleted, you will not be able to recover this category!",
@@ -45,17 +31,10 @@ const AdminCategoriesPage = () => {
       if (willDelete) {
         deleteCategory(dispatch, category.catId, token).then((data) => {
           if (data.type === categoriesConstants.DELETE_CATEGORY_SUCCESS) {
-            swal(
-              "Category Deleted!",
-              `${category.title} succesfully deleted`,
-              "success"
-            );
+            setCategories((old) => (old || []).filter((c) => c.catId !== category.catId));
+            swal("Category Deleted!", `${category.title} succesfully deleted`, "success");
           } else {
-            swal(
-              "Category Not Deleted!",
-              `${category.title} not deleted`,
-              "error"
-            );
+            swal("Category Not Deleted!", `${category.title} not deleted`, "error");
           }
         });
       } else {
@@ -66,87 +45,53 @@ const AdminCategoriesPage = () => {
 
   useEffect(() => {
     if (!localStorage.getItem("jwtToken")) navigate("/");
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (categories.length === 0) {
+      setLoading(true);
       fetchCategories(dispatch, token).then((data) => {
         setCategories(data.payload);
+        setLoading(false);
       });
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const columns = [
+    { key: "title", header: "Category", render: (c) => <Link to={`/adminQuizzes/?catId=${c.catId}`} className="font-semibold text-qm-primary">{c.title}</Link> },
+    { key: "description", header: "Description", render: (c) => c.description || "-" },
+    {
+      key: "actions", header: "Actions",
+      render: (c) => (
+        <ActionMenu
+          label={`Actions for ${c.title}`}
+          actions={[
+            { key: "quizzes", label: "View quizzes", ariaLabel: `View quizzes of ${c.title}`, onClick: () => navigate(`/adminQuizzes/?catId=${c.catId}`) },
+            { key: "update", label: "Update", ariaLabel: `Update ${c.title}`, onClick: () => navigate(`/adminUpdateCategory/${c.catId}/`) },
+            { key: "delete", label: "Delete", danger: true, ariaLabel: `Delete ${c.title}`, onClick: () => deleteCategoryHandler(c) },
+          ]}
+        />
+      ),
+    },
+  ];
+
+  const addButton = <Button onClick={() => navigate("/adminAddCategory")}>Add Category</Button>;
   return (
-    <div className="adminCategoriesPage__container">
-      <div className="adminCategoriesPage__content">
-        <h2>Categories</h2>
-        {categories ? (
-          categories.length === 0 ? (
-            <Message>
-              No categories are present. Try adding some categories.
-            </Message>
-          ) : (
-            categories.map((cat, index) => {
-              return (
-                <ListGroup
-                  className="adminCategoriesPage__content--categoriesList"
-                  key={index}
-                >
-                  <ListGroup.Item
-                    style={{ borderWidth: "0px" }}
-                    className="d-flex"
-                    onClick={() => categoryClickHandler(cat.catId)}
-                  >
-                    <div className="ms-2 me-auto">
-                      <div className="fw-bold">{cat.title}</div>
-                      {cat.description}
-                    </div>
-
-                    <div
-                      style={{
-                        display: "flex",
-                        height: "90%",
-                        margin: "auto 2px",
-                      }}
-                    >
-                      <div
-                        onClick={(event) => updateCategoryHandler(event, cat)}
-                        style={{
-                          margin: "2px 8px",
-                          textAlign: "center",
-                          color: "var(--qm-accent-700)",
-                          fontWeight: "500",
-                          cursor:"pointer"
-                        }}
-                      >{`Update`}</div>
-
-                      <div
-                        onClick={(event) => deleteCategoryHandler(event, cat)}
-                        style={{
-                          margin: "2px 8px",
-                          textAlign: "center",
-                          color: "red",
-                          fontWeight: "500",
-                          cursor:"pointer"
-                        }}
-                      >{`Delete`}</div>
-                    </div>
-                  </ListGroup.Item>
-                </ListGroup>
-              );
-            })
-          )
-        ) : (
-          <Loader />
-        )}
-        <Button
-          variant=""
-          className="adminCategoriesPage__content--button"
-          onClick={addNewCategoryHandler}
-        >
-          Add Category
-        </Button>
-      </div>
+    <div>
+      <PageHeader title="Categories" subtitle="Group quizzes by subject." actions={addButton} />
+      <CollectionView
+        storageKey="admin-categories"
+        caption="Categories"
+        columns={columns}
+        items={categories || []}
+        getKey={(c) => c.catId}
+        loading={loading || !categories}
+        emptyTitle="No categories are present"
+        emptyText="Try adding some categories."
+        emptyAction={addButton}
+      />
     </div>
   );
 };

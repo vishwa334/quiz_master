@@ -58,7 +58,7 @@ test("empty state, loading and Load more work in both views", () => {
   rerender(view({ items: [], emptyTitle: "No things" }));
   expect(screen.getByText("No things")).toBeInTheDocument();
   rerender(view({ items: [], loading: true }));
-  expect(screen.getByText("Loading...")).toBeInTheDocument();
+  expect(screen.getByRole("status")).toHaveTextContent("Loading...");
 });
 
 test("default card shows checkbox and actions columns", () => {

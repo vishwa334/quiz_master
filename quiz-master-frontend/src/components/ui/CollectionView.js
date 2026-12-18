@@ -112,7 +112,9 @@ const CollectionView = ({
         {showToggle && <ViewToggle view={view} onChange={setView} />}
       </div>
       {error && <p role="alert" className="mb-qm-3 font-semibold text-qm-danger">{error}</p>}
-      {view === "grid" ? (
+      {loading && rows.length === 0 ? (
+        <p role="status" className="py-qm-6 text-center text-qm-muted-text">Loading...</p>
+      ) : view === "grid" ? (
         <DataGrid
           items={rows}
           getId={getKey}

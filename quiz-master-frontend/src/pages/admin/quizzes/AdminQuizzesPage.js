@@ -1,15 +1,20 @@
 import React, { useEffect, useState } from "react";
-import "./AdminQuizzesPage.css";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Button, ListGroup } from "react-bootstrap";
-import Message from "../../../components/Message";
-import Loader from "../../../components/Loader";
 import { deleteQuiz, fetchQuizzes } from "../../../actions/quizzesActions";
 import * as quizzesConstants from "../../../constants/quizzesConstants";
 import swal from "sweetalert";
+import PageHeader from "../../../components/ui/PageHeader";
+import Button from "../../../components/ui/Button";
+import Badge from "../../../components/ui/Badge";
+import ActionMenu from "../../../components/ui/ActionMenu";
+import CollectionView from "../../../components/ui/CollectionView";
+import QuizCard, { quizFigures } from "../../../components/ui/QuizCard";
+import usePageMeta from "../../../lib/usePageMeta";
+import { plural } from "../../../lib/plural";
 
 const AdminQuizzesPage = () => {
+  usePageMeta("Quizzes");
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const urlParams = new URLSearchParams(window.location.search);
@@ -18,10 +23,8 @@ const AdminQuizzesPage = () => {
 
   const quizzesReducer = useSelector((state) => state.quizzesReducer);
   const [quizzes, setQuizzes] = useState(quizzesReducer.quizzes);
+  const [loading, setLoading] = useState(false);
 
-  const addNewQuizHandler = () => {
-    navigate("/adminAddQuiz");
-  };
   const deleteQuizHandler = (quiz) => {
     swal({
       title: "Are you sure?",
@@ -33,11 +36,8 @@ const AdminQuizzesPage = () => {
       if (willDelete) {
         deleteQuiz(dispatch, quiz.quizId, token).then((data) => {
           if (data.type === quizzesConstants.DELETE_QUIZ_SUCCESS) {
-            swal(
-              "Quiz Deleted!",
-              `${quiz.title} succesfully deleted`,
-              "success"
-            );
+            setQuizzes((old) => (old || []).filter((x) => x.quizId !== quiz.quizId));
+            swal("Quiz Deleted!", `${quiz.title} succesfully deleted`, "success");
           } else {
             swal("Quiz Not Deleted!", `${quiz.title} not deleted`, "error");
           }
@@ -47,134 +47,54 @@ const AdminQuizzesPage = () => {
       }
     });
   };
-  const updateQuizHandler = (quizTitle, quizId) => {
-    navigate(`/adminUpdateQuiz/${quizId}`);
-  };
-
-  const questionsHandler = (quizTitle, quizId) => {
-    navigate(`/adminQuestions/?quizId=${quizId}&quizTitle=${quizTitle}`);
-  };
 
   useEffect(() => {
     if (quizzes.length === 0) {
+      setLoading(true);
       fetchQuizzes(dispatch, token).then((data) => {
         setQuizzes(data.payload);
+        setLoading(false);
       });
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (!localStorage.getItem("jwtToken")) navigate("/");
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const actionsFor = (quiz) => [
+    { key: "questions", label: "Questions", ariaLabel: `Questions of ${quiz.title}`, onClick: () => navigate(`/adminQuestions/?quizId=${quiz.quizId}&quizTitle=${quiz.title}`) },
+    { key: "update", label: "Update", ariaLabel: `Update ${quiz.title}`, onClick: () => navigate(`/adminUpdateQuiz/${quiz.quizId}`) },
+    { key: "delete", label: "Delete", danger: true, ariaLabel: `Delete ${quiz.title}`, onClick: () => deleteQuizHandler(quiz) },
+  ];
+
+  const columns = [
+    { key: "title", header: "Quiz", render: (q) => <span className="font-semibold">{q.title}</span> },
+    { key: "category", header: "Category", render: (q) => (q.category ? <Badge tone="primary">{q.category.title}</Badge> : "-") },
+    { key: "questions", header: "Questions", render: (q) => plural(quizFigures(q).questions, "question") },
+    { key: "marks", header: "Marks", render: (q) => plural(quizFigures(q).marks, "mark") },
+    { key: "actions", header: "Actions", render: (q) => <ActionMenu label={`Actions for ${q.title}`} actions={actionsFor(q)} /> },
+  ];
+
+  const shown = (quizzes || []).filter((q) => catId == null || (q.category && String(q.category.catId) === catId));
+  const addButton = <Button onClick={() => navigate("/adminAddQuiz")}>Add Quiz</Button>;
   return (
-    <div className="adminQuizzesPage__container">
-      <div className="adminQuizzesPage__content">
-        <h2>Quizzes</h2>
-        {quizzes ? (
-          quizzes.length === 0 ? (
-            <Message>No quizzes are present. Try adding some quizzes.</Message>
-          ) : (
-            quizzes.map((quiz, index) => {
-              if ((catId && quiz.category.catId == catId) || (catId == null))
-                return (
-                  <ListGroup
-                    className="adminQuizzesPage__content--quizzesList"
-                    key={index}
-                  >
-                    <ListGroup.Item className="align-items-start" action>
-                      <div className="ms-2 me-auto">
-                        <div className="fw-bold">{quiz.title}</div>
-                        <p style={{ color: "grey" }}>{quiz.category.title}</p>
-                        {<p className="my-3">{quiz.description}</p>}
-                        <div className="adminQuizzesPage__content--ButtonsList">
-                          <div
-                            onClick={() =>
-                              questionsHandler(quiz.title, quiz.quizId)
-                            }
-                            style={{
-                              border: "1px solid grey",
-                              width: "100px",
-                              height: "35px",
-                              padding: "1px",
-                              textAlign: "center",
-                              borderRadius: "5px",
-                              color: "white",
-                              backgroundColor: "var(--qm-accent-700)",
-                              margin: "0px 4px",
-                            }}
-                          >{`Questions`}</div>
-                          <div
-                            style={{
-                              border: "1px solid grey",
-                              width: "100px",
-                              padding: "1px",
-                              textAlign: "center",
-                              borderRadius: "5px",
-                              height: "35px",
-                              margin: "0px 4px",
-                            }}
-                          >{`Marks : ${quiz.numOfQuestions * 2}`}</div>
-                          <div
-                            style={{
-                              border: "1px solid grey",
-                              width: "100px",
-                              padding: "1px",
-                              textAlign: "center",
-                              borderRadius: "5px",
-                              height: "35px",
-                              margin: "0px 4px",
-                            }}
-                          >{`${quiz.numOfQuestions} Questions`}</div>
-                          <div
-                            onClick={() =>
-                              updateQuizHandler(quiz.title, quiz.quizId)
-                            }
-                            style={{
-                              border: "1px solid grey",
-                              color: "white",
-                              backgroundColor: "var(--qm-accent-700)",
-                              width: "100px",
-                              padding: "1px",
-                              textAlign: "center",
-                              borderRadius: "5px",
-                              height: "35px",
-                              margin: "0px 4px",
-                            }}
-                          >{`Update`}</div>
-                          <div
-                            onClick={() => deleteQuizHandler(quiz)}
-                            style={{
-                              border: "1px solid grey",
-                              color: "white",
-                              backgroundColor: "#ff0b0bdb",
-                              width: "100px",
-                              padding: "2px",
-                              textAlign: "center",
-                              borderRadius: "5px",
-                              height: "35px",
-                              margin: "0px 4px",
-                            }}
-                          >{`Delete`}</div>
-                        </div>
-                      </div>
-                      {/* <Badge bg="primary" pill></Badge> */}
-                    </ListGroup.Item>
-                  </ListGroup>
-                );
-            })
-          )
-        ) : (
-          <Loader />
-        )}
-        <Button
-          variant=""
-          className="adminQuizzesPage__content--button"
-          onClick={addNewQuizHandler}
-        >
-          Add Quiz
-        </Button>
-      </div>
+    <div>
+      <PageHeader title="Quizzes" subtitle="Create, update and manage quizzes." actions={addButton} />
+      <CollectionView
+        storageKey="admin-quizzes"
+        caption="Quizzes"
+        columns={columns}
+        items={shown}
+        getKey={(q) => q.quizId}
+        renderCard={(q) => <QuizCard quiz={q} actions={actionsFor(q)} />}
+        loading={loading || !quizzes}
+        emptyTitle="No quizzes are present"
+        emptyText="Try adding some quizzes."
+        emptyAction={addButton}
+      />
     </div>
   );
 };
