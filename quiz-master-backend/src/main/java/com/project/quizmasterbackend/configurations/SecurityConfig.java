@@ -58,7 +58,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/public/site-content/*", "/api/public/media/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/public/creators/*").permitAll()
                 // Phase 7: public quizzes (landing page, explore list, home rows) and the pages crawlers and link previews fetch.
-                .requestMatchers(HttpMethod.GET, "/api/public/quizzes", "/api/public/quizzes/*", "/api/public/home/quizzes").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/public/quizzes", "/api/public/quizzes/*", "/api/public/home/quizzes", "/api/categories/tree").permitAll()
                 .requestMatchers(HttpMethod.GET, "/quiz/*", "/creator/*", "/explore", "/sitemap.xml", "/robots.txt").permitAll()
                 .requestMatchers(HttpMethod.HEAD, "/quiz/*", "/creator/*", "/explore", "/sitemap.xml", "/robots.txt").permitAll()
                 // Phase 3: identity, organisations. Finer rules are @PreAuthorize on the controllers.

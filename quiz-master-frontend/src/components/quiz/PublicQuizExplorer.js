@@ -5,7 +5,6 @@ import FormField from "../ui/FormField";
 import useCursorList from "../../lib/useCursorList";
 import useDebounced from "../../lib/useDebounced";
 import useCategoryOptions from "../../lib/useCategoryOptions";
-import useSession from "../../lib/useSession";
 import publicQuizServices from "../../services/publicQuizServices";
 
 /**
@@ -14,8 +13,7 @@ import publicQuizServices from "../../services/publicQuizServices";
  * Category choices come from the subject tree when signed in (that API needs a login); signed out, from the quizzes seen so far.
  */
 const PublicQuizExplorer = ({ ownerSlug, storageKey = "explore-public", filters = true, emptyText }) => {
-  const { loggedIn } = useSession();
-  const tree = useCategoryOptions({ enabled: loggedIn && filters });
+  const tree = useCategoryOptions({ enabled: filters });
   const [q, setQ] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [difficulty, setDifficulty] = useState("");
@@ -27,7 +25,7 @@ const PublicQuizExplorer = ({ ownerSlug, storageKey = "explore-public", filters 
 
   const seen = useRef(new Map());
   list.items.forEach((it) => it.categoryId && seen.current.set(String(it.categoryId), it.categoryTitle));
-  const categories = loggedIn ? tree.options.map((o) => ({ id: String(o.id), label: o.label })) : [...seen.current].map(([id, label]) => ({ id, label }));
+  const categories = tree.options.length ? tree.options.map((o) => ({ id: String(o.id), label: o.label })) : [...seen.current].map(([id, label]) => ({ id, label }));
 
   const toolbar = filters ? (
     <FilterBar label="Filter quizzes">

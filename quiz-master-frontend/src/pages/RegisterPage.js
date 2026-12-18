@@ -6,7 +6,7 @@ import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import FormField from "../components/ui/FormField";
 import PasswordField from "../components/ui/PasswordField";
-import { register } from "../actions/authActions";
+import { register, login } from "../actions/authActions";
 import * as authConstants from "../constants/authConstants";
 import { readReturnTo, returnToQuery } from "../lib/returnTo";
 
@@ -44,7 +44,14 @@ const RegisterPage = () => {
     setBusy(true);
     register(dispatch, user).then((action) => {
       setBusy(false);
-      if (action.type === authConstants.USER_REGISTER_SUCCESS) navigate(`/login${returnToQuery(readReturnTo(location.search))}`, { state: location.state }); // keeps "continue to ..." (for example becoming a creator)
+      if (action.type !== authConstants.USER_REGISTER_SUCCESS) return;
+      const toLogin = () => navigate(`/login${returnToQuery(readReturnTo(location.search))}`, { state: location.state }); // keeps "continue to ..." (for example becoming a creator)
+      // Sign the new account in straight away so the person lands back where they started (one step fewer).
+      login(dispatch, user.username, user.password).then((res) => {
+        if (res.type !== authConstants.USER_LOGIN_SUCCESS) return toLogin();
+        const from = (location.state && location.state.from) || readReturnTo(location.search);
+        navigate(from || "/my-exams", { replace: true });
+      }).catch(toLogin);
     });
   };
 
