@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import defaults from "./siteDefaults.json";
+import { getUser } from "../lib/session";
 
 // Published content per page, cached for the session; failures are never cached, so the next visit retries.
 const cache = new Map();
@@ -11,15 +12,23 @@ export const defaultSections = (page) => defaults[page] || {};
 
 const mergeWithDefaults = (page, fromApi) => ({ ...defaultSections(page), ...(fromApi || {}) });
 
+// Platform admins edit this content, so they always fetch fresh (no memory or browser cache) and see a publish at once.
+const isPlatformAdmin = () => {
+  const u = getUser();
+  return !!(u && (u.roles || []).some((r) => r.roleName === "ADMIN"));
+};
+
 const load = (page) => {
-  if (!cache.has(page)) {
+  const fresh = isPlatformAdmin();
+  if (fresh || !cache.has(page)) {
     const p = axios
-      .get(`/api/public/site-content/${encodeURIComponent(page)}`)
+      .get(`/api/public/site-content/${encodeURIComponent(page)}`, fresh ? { params: { fresh: Date.now() } } : undefined)
       .then((res) => (res.data && res.data.sections) || {})
       .catch((err) => {
         cache.delete(page);
         throw err;
       });
+    if (fresh) return p;
     cache.set(page, p);
   }
   return cache.get(page);

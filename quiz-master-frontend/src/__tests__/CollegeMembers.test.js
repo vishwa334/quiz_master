@@ -99,10 +99,11 @@ test("TempPasswordModal cannot be dismissed with Esc", () => {
 
 test("members list offers only the actions the state allows", async () => {
   renderAt(<MembersView mode="admin" />, "/college/members");
-  expect(await screen.findByRole("button", { name: "Approve Sam Lee" })).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Reject Sam Lee" })).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Suspend Sam Lee" })).not.toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Edit departments of Sam Lee" })).toBeInTheDocument();
+  fireEvent.click(await screen.findByRole("button", { name: "Actions for Sam Lee" }));
+  expect(screen.getByRole("menuitem", { name: "Approve Sam Lee" })).toBeInTheDocument();
+  expect(screen.getByRole("menuitem", { name: "Reject Sam Lee" })).toBeInTheDocument();
+  expect(screen.queryByRole("menuitem", { name: "Suspend Sam Lee" })).not.toBeInTheDocument();
+  expect(screen.getByRole("menuitem", { name: "Edit departments of Sam Lee" })).toBeInTheDocument();
 });
 
 test("teacher view is read-only: no add button, no actions", async () => {
