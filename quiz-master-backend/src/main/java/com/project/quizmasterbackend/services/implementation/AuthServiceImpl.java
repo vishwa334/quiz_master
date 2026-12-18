@@ -1,77 +1,79 @@
 package com.project.quizmasterbackend.services.implementation;
 
+import com.project.quizmasterbackend.dto.MembershipView;
 import com.project.quizmasterbackend.dto.RegisterRequest;
-import com.project.quizmasterbackend.exceptions.ConflictException;
 import com.project.quizmasterbackend.dto.UserResponse;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.project.quizmasterbackend.configurations.JwtUtil;
 import com.project.quizmasterbackend.models.LoginRequest;
 import com.project.quizmasterbackend.models.LoginResponse;
-import com.project.quizmasterbackend.models.Role;
+import com.project.quizmasterbackend.models.MembershipStatus;
+import com.project.quizmasterbackend.models.OrganisationStatus;
 import com.project.quizmasterbackend.models.User;
-import com.project.quizmasterbackend.repository.RoleRepository;
-import com.project.quizmasterbackend.repository.UserRepository;
+import com.project.quizmasterbackend.repository.MembershipRepository;
 import com.project.quizmasterbackend.services.AuthService;
+import com.project.quizmasterbackend.services.MembershipService;
+import com.project.quizmasterbackend.services.UserProvisioningService;
+import com.project.quizmasterbackend.support.SpecSupport;
 
-import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class AuthServiceImpl implements AuthService {
 
-    @Autowired
-    RoleRepository roleRepository;
+    private final UserProvisioningService provisioning;
+    private final MembershipService membershipService;
+    private final MembershipRepository membershipRepository;
+    private final UserDetailsServiceImpl userDetailsServiceImpl;
+    private final JwtUtil jwtUtil;
+    private final AuthenticationManager authenticationManager;
 
-    @Autowired
-    UserRepository userRepository;
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-    @Autowired
-    private UserDetailsServiceImpl userDetailsServiceImpl;
-    @Autowired
-    private JwtUtil jwtUtil;
-    @Autowired
-    private AuthenticationManager authenticationManager;
+    public AuthServiceImpl(UserProvisioningService provisioning, MembershipService membershipService,
+                           MembershipRepository membershipRepository, UserDetailsServiceImpl userDetailsServiceImpl,
+                           JwtUtil jwtUtil, AuthenticationManager authenticationManager) {
+        this.provisioning = provisioning;
+        this.membershipService = membershipService;
+        this.membershipRepository = membershipRepository;
+        this.userDetailsServiceImpl = userDetailsServiceImpl;
+        this.jwtUtil = jwtUtil;
+        this.authenticationManager = authenticationManager;
+    }
 
+    /** New account (USER role). With a join code it also asks to join that department's college (PENDING). */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public UserResponse registerUserService(RegisterRequest request) throws Exception {
-        User temp = userRepository.findByUsername(request.getUsername());
-        if (temp != null) {
-            throw new ConflictException("Username is already taken");
-        } else {
-            Role role = roleRepository.findById("USER").isPresent() ? roleRepository.findById("USER").get() : null;
-            Set<Role> userRoles = new HashSet<>();
-            userRoles.add(role);
-            // Build a new entity: id, roles and status can never come from the request.
-            User user = new User();
-            user.setFirstName(request.getFirstName());
-            user.setLastName(request.getLastName());
-            user.setUsername(request.getUsername());
-            user.setPhoneNumber(request.getPhoneNumber());
-            user.setActive(true);
-            user.setRoles(userRoles);
-            user.setPassword(passwordEncoder.encode(request.getPassword()));
-            return UserResponse.from(userRepository.save(user));
-        }
+        MembershipService.JoinPlan plan = SpecSupport.hasText(request.getJoinCode())
+                ? membershipService.planJoin(request.getJoinCode(), request.getJoinAs(), request.getRegistrationNo())
+                : null;
+        User user = provisioning.createWithPassword(request.getFirstName(), request.getLastName(), request.getEmail(),
+                request.getUsername(), request.getPhoneNumber(), request.getPassword());
+        if (plan != null) membershipService.requestToJoin(user, plan);
+        return UserResponse.from(user);
     }
 
+    /** "username" may hold the username or the email. The token carries "org" when exactly one active college applies. */
+    @Override
+    @Transactional(readOnly = true)
     public LoginResponse loginUserService(LoginRequest loginRequest) throws Exception {
-
-        authenticate(loginRequest.getUsername(), loginRequest.getPassword());
-        UserDetails userDetails = userDetailsServiceImpl.loadUserByUsername(loginRequest.getUsername());
-        String token = jwtUtil.generateToken(userDetails);
-        return new LoginResponse(UserResponse.from(userRepository.findByUsername(loginRequest.getUsername())), token);
-    }
-
-    private void authenticate(String username, String password) throws Exception {
         // BadCredentialsException / DisabledException are turned into 401 by GlobalExceptionHandler.
-        authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
+        authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
+        User user = (User) userDetailsServiceImpl.loadUserByUsername(loginRequest.getUsername());
+        List<MembershipView> memberships = membershipRepository.findAllOfUser(user.getUserId()).stream()
+                .map(MembershipView::from).toList();
+        Set<Long> activeOrgs = memberships.stream()
+                .filter(m -> m.status() == MembershipStatus.ACTIVE && m.organisationStatus() == OrganisationStatus.ACTIVE)
+                .map(MembershipView::organisationId).collect(Collectors.toSet());
+        Long activeOrganisationId = activeOrgs.size() == 1 ? activeOrgs.iterator().next() : null;
+        String token = jwtUtil.generateToken(user, activeOrganisationId);
+        return new LoginResponse(UserResponse.from(user), token, memberships, activeOrganisationId, user.isMustChangePassword());
     }
 }

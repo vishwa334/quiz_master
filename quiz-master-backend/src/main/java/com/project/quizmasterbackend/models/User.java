@@ -14,7 +14,7 @@ import java.util.Set;
 @AllArgsConstructor
 @Getter
 @Setter
-@ToString
+@ToString(exclude = "password")
 @Entity
 @Table(name = "users") //annotations
 public class User implements UserDetails {
@@ -41,6 +41,18 @@ public class User implements UserDetails {
     @Column(name = "is_active")
     private boolean isActive = true;
 
+    /** Null only for accounts created before V2; every new account has one (unique, case-insensitive). */
+    @Column(name = "email")
+    private String email;
+
+    /** True after an admin created the account with a temporary password; cleared by POST /api/me/password. */
+    @Column(name = "must_change_password", nullable = false)
+    private boolean mustChangePassword = false;
+
+    @Column(name = "created_at", nullable = false)
+    private java.time.Instant createdAt = java.time.Instant.now();
+
+    @org.hibernate.annotations.BatchSize(size = 100) // lists of users load their roles in batches, not one query per user
     @ManyToMany(fetch = FetchType.EAGER) // no cascade: roles are shared reference data
     @JoinTable(name = "user_role",
             joinColumns = {

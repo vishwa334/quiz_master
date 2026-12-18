@@ -25,15 +25,18 @@ public class AdminBootstrap {
     private final PasswordEncoder passwordEncoder;
     private final String username;
     private final String password;
+    private final String email;
 
     public AdminBootstrap(UserRepository userRepository, RoleRepository roleRepository, PasswordEncoder passwordEncoder,
                           @Value("${app.bootstrap.admin-username:}") String username,
-                          @Value("${app.bootstrap.admin-password:}") String password) {
+                          @Value("${app.bootstrap.admin-password:}") String password,
+                          @Value("${app.bootstrap.admin-email:}") String email) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
         this.username = username;
         this.password = password;
+        this.email = email == null ? "" : email.trim();
     }
 
     @Transactional
@@ -53,6 +56,13 @@ public class AdminBootstrap {
         user.setUsername(username);
         user.setFirstName("Platform");
         user.setLastName("Admin");
+        if (!email.isBlank()) {
+            if (userRepository.existsByEmail(email)) {
+                log.warn("ADMIN_EMAIL already belongs to another account; first admin not created");
+                return;
+            }
+            user.setEmail(email);
+        }
         user.setPassword(passwordEncoder.encode(password));
         user.setActive(true);
         Set<Role> roles = new HashSet<>();
