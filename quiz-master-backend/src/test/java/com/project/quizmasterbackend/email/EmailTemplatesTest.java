@@ -67,4 +67,16 @@ class EmailTemplatesTest {
         assertThat(done.text()).contains("New accounts created: 10");
         assertThat(done.html()).contains("https://quiz.example/imports/1");
     }
+
+    @Test
+    void creatorWelcomeContainsTheLinkAndEscapesTheName() {
+        var r = templates.render("creator-welcome", Map.of("recipientName", "<b>Priya</b>",
+                "publicLink", "https://quiz.example/creator/priya-maths"));
+        assertThat(r.subject()).isEqualTo("Your Quiz Master creator profile is live");
+        assertThat(r.text()).contains("Hello <b>Priya</b>,").contains("https://quiz.example/creator/priya-maths").doesNotContain("Subject:");
+        assertThat(r.html()).contains("href=\"https://quiz.example/creator/priya-maths\"").contains("&lt;b&gt;Priya&lt;/b&gt;")
+                .doesNotContain("<b>Priya</b>");
+        assertThatThrownBy(() -> templates.render("creator-welcome", Map.of("recipientName", "x")))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }
