@@ -1,0 +1,84 @@
+# Quiz Master: Implementation Roadmap
+
+Workload 20261218-0001 · 2026-12-18. Merges the generic roadmap (Phases 0–10) with the multi-tenant requirements (Phases 0–15). Ordered by security → data model → engine → money.
+Each phase = one workload ID, one feature branch, merged to local `devp` after its tests pass. One build agent at a time.
+
+## Overview
+
+| Phase | Name | Depends on | Model / effort | Est. effort | Needs owner input |
+|---|---|---|---|---|---|
+| 0 | Understanding & audit | — | Opus / low | done | — |
+| 1 | Critical security & stability | 0 | Opus / low (security) | 0.5–1 day | Rotate DB password; MySQL for tests |
+| 2 | Platform foundation: Flyway, Boot 3, DTO/error/pagination standards | 1 | Opus / low (cross-cutting) | 2–3 days | DB backup before baseline |
+| 3 | Identity, roles, multi-tenant orgs & departments | 2 | Opus / low design → Sonnet / medium build | 4–6 days | Confirm role list |
+| 4 | Teacher & student management | 3 | Sonnet / medium | 3–4 days | — |
+| 5 | Individual creators | 3 | Sonnet / medium | 2–3 days | — |
+| 6 | Quiz & question management (bank, types, settings, publish state machine) | 3 | Sonnet / medium | 5–7 days | — |
+| 7 | Public quiz landing pages & public site | 5, 6 | Sonnet / medium | 4–5 days | SEO approach (pre-render recommended) |
+| 8 | Examination engine (attempts, server timer, palette, resume) | 6 | Opus / low (integrity-critical) | 5–7 days | — |
+| 9 | Results & report cards (PDF, verification id) | 8 | Sonnet / medium | 3–4 days | Logo, grading scheme |
+| 10 | Email & notifications (outbox, async, templates) | 9 | Sonnet / medium | 3 days | SMTP/provider account |
+| 11 | Payments & creator monetisation (Razorpay + Route) | 5, 7, 8 | Opus / low | 6–8 days | Razorpay account + KYC, test keys, commission %, CA/legal sign-off on GST/TDS |
+| 12 | LMS: tutorials, blogs, PDF notes, file storage | 3 | Sonnet / medium | 5–6 days | Storage provider for prod |
+| 13 | Dashboards, reports, exports | 9, 11, 12 | Sonnet / medium | 4–5 days | — |
+| 14 | Security, integration, performance testing | all | Opus / low review + Sonnet / medium tests | 3–4 days | — |
+| 15 | Deployment & monitoring (Docker, CI, profiles) | 14 | Opus / low | 2–3 days | Hosting choice, domain, `test` env |
+
+## Phase details
+
+### Phase 1: Critical security & stability
+- **Objective:** close the five critical holes without changing business rules.
+- **Issues:** BUG-01..06, 17, 30; SEC-01..06, 11.
+- **Backend:** env-based DB/JWT config (`application.properties` uses `${...}`, `.env.example`); JWT secret ≥ 32 bytes enforced at startup; `RegisterRequest`/`UserResponse`/`LoginResponse` DTOs (no hash, no id binding); student-safe question DTO (no `answer`) for non-ADMIN; results endpoints use authenticated principal (keep `userId` param accepted but ignored for USER, so the frontend keeps working); central CORS allow-list; fix `pom.xml` mainClass and test package.
+- **Frontend:** none required (backward compatible); admin still receives answers.
+- **DB:** none.
+- **Tests:** unit tests for DTO mapping, scoring-ownership, JWT secret validation; MockMvc: USER question response has no `answer`; USER cannot read other user's results.
+- **Acceptance / DoD:** tests green; app starts with env vars only; no secret in repo; grep of API responses shows no `password`/`answer` for USER.
+- **Risks:** existing tokens invalidated; frontend reads `user.roles[].roleName` (kept in DTO).
+
+### Phase 2: Platform foundation
+- Flyway `V1__baseline.sql` from current schema, `baseline-on-migrate`, `ddl-auto=validate`; Spring Boot 3.3 / jakarta; jjwt 0.12; global `@RestControllerAdvice` with `{error:{code,message,fields}}`; `@Valid` DTOs everywhere; cursor pagination helper; SLF4J logging; `@Transactional` services; constructor injection; fix PUT/DELETE semantics (BUG-11/12/13); soft-delete for categories/quizzes (BUG-14); remove cascades (BUG-15); count questions by query (BUG-10).
+- **Tests:** Testcontainers MySQL integration tests; migration test on empty DB and on a copy of current DB.
+- **Risk:** Boot 3 upgrade touches every file: run as its own commit.
+
+### Phase 3: Identity & multi-tenancy
+- **Tables:** `organisation(id, type COLLEGE|INDIVIDUAL|PLATFORM, name, slug, status)`, `department(id, organisation_id, name)`, `membership(user_id, organisation_id, department_id NULL, role, status)` unique(user, org, dept, role); roles: PLATFORM_ADMIN, COLLEGE_ADMIN, TEACHER, STUDENT, CREATOR, PARTICIPANT. Existing ADMIN → PLATFORM_ADMIN, USER → PARTICIPANT (migration, no data loss).
+- **Backend:** `TenantContext` from JWT (active org); `@PreAuthorize` + service ownership checks; `audit_log` table; admin APIs for organisations/departments/users (activate/suspend).
+- **Frontend:** role-based route guards, org switcher, admin org/department screens (reuse list/form components).
+- **Tests:** cross-tenant access matrix (each role × each foreign resource → 403/404).
+
+### Phase 4: Teacher & student management
+College admin CRUD of teachers/students, department assignment, bulk CSV import, invite emails (stub until Phase 10). Tests: teacher sees only own department students.
+
+### Phase 5: Individual creators
+Self-registration as CREATOR creates personal INDIVIDUAL organisation; creator profile + public slug; payout details placeholder (no bank data stored until Phase 11 via gateway).
+
+### Phase 6: Quiz & question management
+`quiz` gets owner org, status (DRAFT/PUBLISHED/ARCHIVED state machine), visibility, difficulty, instructions, start/end, duration, max attempts, pass marks, negative marking, shuffle flags, price; `question` (type, marks, negative marks, explanation, bank) + `question_option`; `quiz_question` link for banks/random selection; `quiz_assignment` (department/student). Data migration from option1–4 columns. CSV import/export.
+
+### Phase 7: Public landing pages & site
+`/quiz/{creator-slug}/{quiz-slug}`, explore, home, legal pages; public read APIs (no auth, published+public only, no answers); pre-rendered meta tags; responsive.
+
+### Phase 8: Examination engine
+`quiz_attempt` (states NOT_STARTED→IN_PROGRESS→SUBMITTED|EXPIRED→EVALUATED→PUBLISHED; transitions by student, system timer, evaluator), `attempt_answer`, server deadline, autosave API, idempotent submit (unique attempt + version), resume, randomisation per attempt, scheduled expiry job; React: palette, next/prev, mark-for-review, server-synced timer.
+
+### Phase 9: Results & report cards
+Result fields per Module 5; manual evaluation for descriptive answers; publication settings; PDF (OpenPDF) result card with verification id + public verify endpoint; answer review after publication.
+
+### Phase 10: Email
+Spring Mail, `email_template`, `email_outbox` (status, retries, dedupe key), async scheduler; all Module 6 events emitted as domain events after commit.
+
+### Phase 11: Payments & monetisation
+Razorpay Orders + Checkout (UPI/cards/netbanking), server signature verification, webhook (`payment.captured`, `refund.processed`) with HMAC check, `payment`, `refund`, `creator_earning`, `commission_config`, `settlement` tables, idempotency keys, entitlement check before attempt start, Route linked accounts for creator payouts (KYC by Razorpay). Admin financial dashboard. **Blocked until owner provides test keys and legal/tax guidance.**
+
+### Phase 12: LMS
+Category tree, tutorials, blogs (rich text sanitised server-side), PDF notes with `StorageService` (local/S3), magic-byte check, size limit, download counter, visibility rules.
+
+### Phase 13: Dashboards, reports, exports
+Role dashboards (Admin 15 metrics, college, teacher, creator, student); filters; CSV/Excel (Apache POI)/PDF exports; cursor pagination; tenant isolation tests.
+
+### Phase 14: Testing & performance
+Full security regression (SECURITY_AUDIT matrix), load test of submit/autosave, N+1 query review, index review.
+
+### Phase 15: Deployment
+Dockerfiles, compose for dev, CI pipeline (build, tests, dependency scan), `dev/test/prod` profiles, `devp → test → main` flow, health checks, log aggregation, DB backups.
