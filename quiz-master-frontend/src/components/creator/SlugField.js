@@ -8,7 +8,7 @@ const TEXT = {
   current: { tone: "text-qm-muted-text", text: (m) => m },
   taken: { tone: "text-qm-danger", text: (m) => m || "This link is already taken. Try another one." },
   reserved: { tone: "text-qm-danger", text: (m) => m || "This link is reserved. Try another one." },
-  invalid: { tone: "text-qm-danger", text: (m) => m || "Use 3 to 30 letters, digits and single hyphens." },
+  invalid: { tone: "text-qm-danger", text: (m) => m || "Use 3 to 40 letters, digits and single hyphens." },
   error: { tone: "text-qm-danger", text: (m) => m },
 };
 
@@ -28,11 +28,11 @@ const SlugField = ({ value, onChange, current = "", error, onState, suggestion, 
         required
         value={value}
         error={error}
-        maxLength={30}
+        maxLength={40}
         autoComplete="off"
         autoCapitalize="none"
         spellCheck={false}
-        hint="Letters, digits and single hyphens, 3 to 30 characters."
+        hint="Letters, digits and single hyphens, 3 to 40 characters."
         onChange={(e) => onChange(e.target.value.toLowerCase())}
         className="!mb-1"
       />

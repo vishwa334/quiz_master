@@ -151,7 +151,7 @@ const AvatarMenu = ({ onSwitched }) => {
                 >
                   <span className="font-semibold">{m.organisationName}</span>
                   <span className="ml-2 text-xs text-qm-muted-text">
-                    {m.organisationType ? `${workspaceTypeLabel(m)} \u00b7 ` : ""}{ROLE_LABELS[m.role] || m.role}
+                    {m.role === "CREATOR" ? workspaceTypeLabel(m) : `${m.organisationType ? `${workspaceTypeLabel(m)} \u00b7 ` : ""}${ROLE_LABELS[m.role] || m.role}`}
                   </span>
                   {m.organisationId === activeOrganisationId && <span className="ml-2 text-xs font-semibold text-qm-accent-700">Current</span>}
                 </button>
