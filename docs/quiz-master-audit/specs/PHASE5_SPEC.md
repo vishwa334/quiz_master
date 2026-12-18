@@ -41,3 +41,10 @@ Backend unit: slug validation/reserved/suggestion, link validation (https, host 
 
 ## 8. Mandatory runtime check (lesson from Phase 4)
 Before reporting done, the build agent must start the real app once with the normal `.env` (scheduling ON) against a COPY schema or with Flyway pointing at `it_test`, confirm "Started QuizMasterBackendApplication", then stop it.
+
+## 9. Collection view redesign: grid + table everywhere (piece 5e, owner request 2026-12-18)
+Standing rule from now on: **every page that shows a collection offers Grid and Table views** through one shared component, and no page keeps the old card design (green Start button, boxed "3 Minutes / 3 Questions / Marks : 15" chips).
+- New shared `CollectionView` (components/ui): props `items`, `columns` (table), `renderCard` (grid), `getKey`, `loading`, `empty`, `onLoadMore/hasMore` (cursor), `storageKey`; segmented toggle "Grid | Table" (aria-pressed, keyboard), remembered per page in localStorage; responsive (grid 1/2/3/4 columns; table scrolls horizontally on small screens with the first column sticky). Reuses DataTable/DataGrid, EmptyState, LoadingBlock, ActionMenu.
+- New shared `QuizCard`: title, category badge, description (2-line clamp), meta row with icons and correct plurals ("1 minute", "3 minutes", "1 question", "5 marks"), primary "Start quiz" button in theme indigo, card hover state; same component for admin quiz lists (with ActionMenu instead of Start).
+- Apply to every collection page: student quizzes (/quizzes, explore logged-in), student results (/quizResults), admin categories, quizzes, questions, all results, colleges, applications, users, creators, audit logs, imports, emails (admin + college), dev mailbox, media library, college members, departments, teacher students, creator media. Behaviour, filters and API calls unchanged.
+- Tests: CollectionView toggle + persistence + keyboard; QuizCard plurals; one page per area renders both views.
