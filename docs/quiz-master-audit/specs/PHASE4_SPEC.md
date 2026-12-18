@@ -55,7 +55,12 @@ Timeouts 10 s connect / 30 s read for all HTTP/SMTP providers. Logs never includ
 `templates/email/<name>.txt` + `.html` (Thymeleaf or simple `{{var}}` replacement with HTML escaping of all variables). Initial templates: `member-invite` (college name, login link, username — never a password), `import-finished` (to the college admin: counts), `test-email`. Branding: Quiz Master name, indigo header, plain-text alternative always included.
 
 ### 2.6 Cloudflare
-To be filled from the 4a-r research before 4b-2 starts.
+Cloudflare Email Service – Email Sending (Beta, researched 2026-12-18 from developers.cloudflare.com/email-service). REST, no Worker needed, no Java SDK → Spring RestClient.
+- `POST https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/email/sending/send`, headers `Authorization: Bearer CLOUDFLARE_API_TOKEN` (permission "Email Sending: Edit"), JSON `{to, from, subject, html, text}`.
+- Success: `{"success":true,"result":{"message_id","delivered":[],"permanent_bounces":[],"queued":[],"suppressed_recipients":[]}}`; treat recipient in permanent_bounces or suppressed_recipients as PERMANENT failure even on HTTP 200; message id = result.message_id.
+- Retryable: 429 (daily cap → prefer backup provider), 5xx, timeouts. Permanent: 400, 401, 403, 404.
+- Limits: 50 recipients/email, 25 MiB; sender domain must be onboarded in Cloudflare (DNS on Cloudflare); Workers Free plan delivers only to verified addresses. Daily quota unpublished → `app.mail.daily-limit.cloudflare` default 100.
+- Env: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN. Beta product: owner to confirm pricing before production.
 
 ### 2.7 Admin APIs (platform ADMIN)
 `GET /api/admin/emails?status&provider&q&cursor&limit`, `GET /api/admin/emails/{id}` (with attempts), `POST /api/admin/emails/{id}/retry`, `POST /api/admin/emails/{id}/cancel`, `POST /api/admin/emails/test {to}` (queues `test-email`), `GET /api/admin/emails/config` (active + backup provider names, sender, daily counts — never secrets), `GET /api/admin/dev-mailbox?cursor&limit`, `GET /api/admin/dev-mailbox/{id}`. College admins: `GET /api/org/emails?cursor&limit` (own organisation's emails, recipient + status only).
