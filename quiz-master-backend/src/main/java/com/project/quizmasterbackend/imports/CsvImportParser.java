@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Reads the member CSV: UTF-8 (a BOM is allowed), comma separated, quoted cells (with commas, quotes and line breaks),
+ * Reads a CSV (the member file by default, or another column set through a Spec): UTF-8 (a BOM is allowed), comma separated, quoted cells (with commas, quotes and line breaks),
  * header row with case-insensitive names and aliases in any order. At most 1,000 data rows and 1 MB. Blank lines and
  * lines with only empty cells are skipped. Every problem with the file as a whole is a 400 on the field "file".
  */
@@ -42,10 +42,23 @@ public final class CsvImportParser {
         }
     }
 
+    /**
+     * The columns of one kind of file: canonical names in output order, the ones that must be in the header, and the
+     * header normaliser (null for an unknown column). The member CSV is MEMBERS; the question CSV has its own.
+     */
+    public record Spec(List<String> all, List<String> required, java.util.function.Function<String, String> canonical) {
+    }
+
+    public static final Spec MEMBERS = new Spec(ImportColumns.ALL, ImportColumns.REQUIRED, ImportColumns::canonical);
+
     private CsvImportParser() {
     }
 
     public static List<RawRow> parse(byte[] bytes) {
+        return parse(bytes, MEMBERS);
+    }
+
+    public static List<RawRow> parse(byte[] bytes, Spec spec) {
         if (bytes == null || bytes.length == 0) throw fail("The file is empty");
         if (bytes.length > MAX_BYTES) throw fail("The file must be 1 MB or smaller");
         String text = decode(bytes);
@@ -57,11 +70,11 @@ public final class CsvImportParser {
             int headerSize = 0;
             for (CSVRecord rec : parser) {
                 if (columnAt == null) {
-                    columnAt = readHeader(rec);
+                    columnAt = readHeader(rec, spec);
                     headerSize = rec.size();
                     continue;
                 }
-                RawRow row = toRow(rec, columnAt, headerSize);
+                RawRow row = toRow(rec, columnAt, headerSize, spec);
                 if (row == null) continue;
                 if (rows.size() >= MAX_ROWS) throw fail("The file has more than " + MAX_ROWS + " data rows; split it into smaller files");
                 rows.add(row);
@@ -85,23 +98,23 @@ public final class CsvImportParser {
         }
     }
 
-    private static Map<Integer, String> readHeader(CSVRecord header) {
+    private static Map<Integer, String> readHeader(CSVRecord header, Spec spec) {
         Map<Integer, String> columnAt = new LinkedHashMap<>();
         Set<String> seen = new HashSet<>();
         for (int i = 0; i < header.size(); i++) {
-            String name = ImportColumns.canonical(header.get(i));
+            String name = spec.canonical().apply(header.get(i));
             if (name == null) continue; // unknown columns (for example "errors" from errors.csv) are ignored
             if (!seen.add(name)) throw fail("Column \"" + name + "\" appears more than once in the header");
             columnAt.put(i, name);
         }
-        List<String> missing = ImportColumns.REQUIRED.stream().filter(c -> !seen.contains(c)).toList();
+        List<String> missing = spec.required().stream().filter(c -> !seen.contains(c)).toList();
         if (!missing.isEmpty()) throw fail("Missing required column(s): " + String.join(", ", missing));
         return columnAt;
     }
 
-    private static RawRow toRow(CSVRecord rec, Map<Integer, String> columnAt, int headerSize) {
+    private static RawRow toRow(CSVRecord rec, Map<Integer, String> columnAt, int headerSize, Spec spec) {
         Map<String, String> cells = new LinkedHashMap<>();
-        for (String c : ImportColumns.ALL) cells.put(c, "");
+        for (String c : spec.all()) cells.put(c, "");
         boolean any = false;
         boolean extra = false;
         for (int i = 0; i < rec.size(); i++) {

@@ -1,132 +1,69 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import "./UserQuestionsPage.css";
-import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import { Button } from "react-bootstrap";
-import { fetchQuestionsByQuiz } from "../../actions/questionsActions";
-import Question from "../../components/Question";
-import Loader from "../../components/Loader";
-import swal from "sweetalert";
-import * as quizResultConstants from "../../constants/quizResultConstants";
-import { submitQuiz } from "../../actions/quizResultActions";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import ExamWindow from "../../components/exam/ExamWindow";
+import { toExamQuestion } from "../../components/exam/legacyQuestion";
+import LoadingBlock from "../../components/ui/LoadingBlock";
+import examServices from "../../services/examServices";
+import usePageMeta from "../../lib/usePageMeta";
 
-// Unchanged business rule: 2 minutes per question. Moves to quiz settings in roadmap Phase 6/8.
+// Old business rule when the quiz has no duration of its own: 2 minutes per question.
 const SECONDS_PER_QUESTION = 2 * 60;
 
-const pad2 = (n) => String(n).padStart(2, "0");
+const REASON = {
+  REQUIRES_EXAM_ENGINE: "This quiz opens with the new exam engine.",
+  EXAM_NOT_OPEN: "This exam has not opened yet.",
+  EXAM_CLOSED: "This exam is closed.",
+  ATTEMPTS_EXHAUSTED: "You have used all your attempts for this quiz.",
+};
 
+/** The exam window route (/questions/?quizId=..&quizTitle=..&minutes=..): loads the questions, then shows the new quiz window. */
 const UserQuestionsPage = () => {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const urlParams = new URLSearchParams(window.location.search);
-  const quizId = urlParams.get("quizId");
-  const quizTitle = urlParams.get("quizTitle");
-  const token = JSON.parse(localStorage.getItem("jwtToken"));
-  const user = JSON.parse(localStorage.getItem("user"));
-  const userId = user ? user.userId : null;
-
+  const { search } = useLocation();
+  const params = useMemo(() => new URLSearchParams(search), [search]);
+  const quizId = params.get("quizId");
+  const quizTitle = params.get("quizTitle") || "Quiz";
+  const minutes = Number(params.get("minutes")) || 0;
+  usePageMeta(quizTitle);
   const [questions, setQuestions] = useState(null);
-  const [timeRemaining, setTimeRemaining] = useState(null); // null = timer not started
-  const submittedRef = useRef(false);
-
-  const sendSubmission = useCallback(() => {
-    if (submittedRef.current) return;
-    submittedRef.current = true;
-    const answers = JSON.parse(localStorage.getItem("answers")) || {};
-    submitQuiz(dispatch, userId, quizId, answers, token).then((data) => {
-      if (data.type === quizResultConstants.ADD_QUIZ_RESULT_SUCCESS) {
-        localStorage.removeItem("answers");
-        swal(
-          "Quiz Submitted!",
-          `You scored ${data.payload.totalObtainedMarks} marks in ${quizTitle} quiz.`,
-          "success"
-        );
-        navigate("/quizResults");
-      } else {
-        submittedRef.current = false;
-        swal(
-          "Quiz not Submitted!",
-          `${quizTitle} could not be submitted. Please try again.`,
-          "error"
-        );
-      }
-    });
-  }, [dispatch, userId, quizId, token, quizTitle, navigate]);
-
-  const confirmSubmit = () => {
-    swal({
-      title: "Are you sure?",
-      text: "Once submitted, you will not be able to modify your answers!",
-      icon: "warning",
-      buttons: true,
-      dangerMode: true,
-    }).then((willSubmit) => {
-      if (willSubmit) sendSubmission();
-    });
-  };
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!localStorage.getItem("jwtToken")) navigate("/");
-  }, [navigate]);
+    let live = true;
+    examServices
+      .questions(quizId)
+      .then((list) => live && setQuestions((Array.isArray(list) ? list : []).map(toExamQuestion)))
+      .catch((e) => live && setError(REASON[e.api && e.api.code] || (e.api && e.api.message) || "Could not load the quiz."));
+    return () => { live = false; };
+  }, [quizId]);
 
-  // Load questions; start with a clean answer sheet so answers from another quiz are never sent.
-  useEffect(() => {
-    localStorage.removeItem("answers");
-    fetchQuestionsByQuiz(dispatch, quizId, token).then((data) => {
-      const list = Array.isArray(data.payload) ? data.payload : [];
-      setQuestions(list);
-      if (list.length > 0) setTimeRemaining(list.length * SECONDS_PER_QUESTION);
-    });
-  }, [dispatch, quizId, token]);
+  const onSubmit = useCallback(async (sheet) => {
+    const result = await examServices.submit(quizId, sheet);
+    toast.success(`You scored ${result.totalObtainedMarks} marks in ${quizTitle}.`, { position: "top-center" });
+    setTimeout(() => navigate("/quizResults"), 1200);
+    return result;
+  }, [quizId, quizTitle, navigate]);
 
-  // Tick once per second, only after the questions are loaded.
-  const timerStarted = timeRemaining !== null;
-  useEffect(() => {
-    if (!timerStarted) return undefined;
-    const id = setInterval(() => {
-      setTimeRemaining((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => clearInterval(id);
-  }, [timerStarted]);
-
-  // Auto-submit exactly once when time runs out.
-  useEffect(() => {
-    if (timerStarted && timeRemaining <= 0) sendSubmission();
-  }, [timerStarted, timeRemaining, sendSubmission]);
-
-  return (
-    <div className="userQuestionsPage__container">
-      <div className="userQuestionsPage__content">
-        <h2>{`Questions : ${quizTitle}`}</h2>
-        <div className="userQuestionsPage__content--options">
-          <Button
-            className="userQuestionsPage__content--button"
-            onClick={confirmSubmit}
-            disabled={!questions || questions.length === 0}
-          >
-            Submit Quiz
-          </Button>
-          {timerStarted && (
-            <div className="userQuestionsPage__content--spinner">
-              <h4 style={{ marginTop: "18px" }} aria-live="polite">
-                {`${pad2(Math.floor(timeRemaining / 60))} : ${pad2(timeRemaining % 60)}`}
-              </h4>
-              Time remaining
-            </div>
-          )}
-        </div>
-        {questions === null ? (
-          <Loader />
-        ) : questions.length === 0 ? (
-          <p>This quiz has no questions yet.</p>
-        ) : (
-          questions.map((q, index) => (
-            <Question key={q.quesId} number={index + 1} question={q} />
-          ))
-        )}
+  if (error) {
+    return (
+      <div className="mx-auto max-w-lg p-qm-6 text-center">
+        <p role="alert" className="font-semibold text-qm-danger">{error}</p>
+        <p className="mt-qm-4"><Link to="/my-exams">Back to my exams</Link></p>
       </div>
-    </div>
-  );
+    );
+  }
+  if (questions === null) return <LoadingBlock loading />;
+  if (questions.length === 0) {
+    return (
+      <div className="mx-auto max-w-lg p-qm-6 text-center">
+        <p>This quiz has no questions yet.</p>
+        <p className="mt-qm-4"><Link to="/my-exams">Back to my exams</Link></p>
+      </div>
+    );
+  }
+  const seconds = (minutes > 0 ? minutes : questions.length * 2) * 60;
+  return <ExamWindow title={quizTitle} questions={questions} durationSeconds={seconds || questions.length * SECONDS_PER_QUESTION} onSubmit={onSubmit} />;
 };
 
 export default UserQuestionsPage;

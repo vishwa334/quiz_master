@@ -13,4 +13,6 @@ public interface OrganisationRepository extends JpaRepository<Organisation, Long
     Optional<Organisation> findBySlug(String slug);
 
     Optional<Organisation> findBySlugAndType(String slug, OrganisationType type);
+
+    Optional<Organisation> findFirstByType(OrganisationType type);
 }

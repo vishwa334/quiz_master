@@ -1,18 +1,23 @@
 package com.project.quizmasterbackend.models;
 
-import lombok.Getter;
-import lombok.Setter;
-import lombok.ToString;
-
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * A question in an organisation's bank. Quizzes reuse it through quiz_question. Choices live in question_option, accepted
+ * short answers in question_accepted_answer. The old option1-4/answer columns still exist in the table but are no longer mapped.
+ */
 @Entity
 @Getter
 @Setter
-@ToString
+@NoArgsConstructor
 @Table(name = "questions")
 public class Question {
 
@@ -20,32 +25,60 @@ public class Question {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long quesId;
 
-    @NotBlank
-    @Size(max = 5000)
     @Column(name = "question", length = 5000, nullable = false)
     private String content;
 
+    /** Legacy free-text image column (unused by the new code). */
     @Column(name = "image")
     private String image;
 
-    @Column(name = "option1")
-    private String option1;
+    @Column(name = "owner_organisation_id", nullable = false, updatable = false)
+    private Long ownerOrganisationId;
 
-    @Column(name = "option2")
-    private String option2;
+    @Column(name = "created_by", updatable = false)
+    private Long createdBy;
 
-    @Column(name = "option3")
-    private String option3;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type", nullable = false)
+    private QuestionType type = QuestionType.SINGLE_CHOICE;
 
-    @Column(name = "option4")
-    private String option4;
+    @Column(name = "marks", nullable = false)
+    private BigDecimal marks = BigDecimal.valueOf(5);
 
-    @NotBlank
-    @Pattern(regexp = "option[1-4]", message = "answer must be option1, option2, option3 or option4")
-    @Column(name = "answer", nullable = false)
-    private String answer;
+    @Column(name = "negative_marks", nullable = false)
+    private BigDecimal negativeMarks = BigDecimal.ZERO;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    private Quiz quiz;
+    @Column(name = "explanation", length = 2000)
+    private String explanation;
+
+    @Column(name = "image_key")
+    private String imageKey;
+
+    @Column(name = "category_id")
+    private Long categoryId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private QuestionStatus status = QuestionStatus.ACTIVE;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt = Instant.now();
+
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt = Instant.now();
+
+    @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("position")
+    @org.hibernate.annotations.BatchSize(size = 100)
+    private List<QuestionOption> options = new ArrayList<>();
+
+    @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id")
+    @org.hibernate.annotations.BatchSize(size = 100)
+    private List<QuestionAcceptedAnswer> acceptedAnswers = new ArrayList<>();
+
+    @PreUpdate
+    void touch() {
+        this.updatedAt = Instant.now();
+    }
 }
-

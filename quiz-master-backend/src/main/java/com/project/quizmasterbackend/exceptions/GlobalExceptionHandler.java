@@ -75,7 +75,7 @@ public class GlobalExceptionHandler {
     }
 
     private static boolean isCsvUpload(jakarta.servlet.http.HttpServletRequest request) {
-        return request != null && request.getRequestURI() != null && request.getRequestURI().startsWith("/api/org/imports");
+        return request != null && request.getRequestURI() != null && (request.getRequestURI().startsWith("/api/org/imports") || request.getRequestURI().startsWith("/api/org/questions/import"));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -98,6 +98,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(ApiError.of("BAD_REQUEST", "Malformed request"));
     }
 
+    /** A required query parameter that is missing or empty (for example ?quizId=) is the caller's mistake, not a server error. */
+    @ExceptionHandler(org.springframework.web.bind.MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiError> missingParameter(org.springframework.web.bind.MissingServletRequestParameterException e) {
+        return ResponseEntity.badRequest().body(ApiError.of("VALIDATION", e.getParameterName() + " is required"));
+    }
+
     @ExceptionHandler({BadCredentialsException.class, DisabledException.class})
     public ResponseEntity<ApiError> badLogin(Exception e) {
         // Same message for wrong password, unknown user and disabled account: no account enumeration.
@@ -107,6 +113,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiError> forbidden(AccessDeniedException e) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiError.of("FORBIDDEN", "Access denied"));
+    }
+
+    @ExceptionHandler(org.springframework.dao.OptimisticLockingFailureException.class)
+    public ResponseEntity<ApiError> staleWrite(Exception e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiError.of("CONFLICT", "Someone else changed this at the same time. Reload it and try again."));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

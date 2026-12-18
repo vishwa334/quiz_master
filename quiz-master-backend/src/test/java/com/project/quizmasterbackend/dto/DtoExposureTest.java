@@ -2,6 +2,7 @@ package com.project.quizmasterbackend.dto;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.project.quizmasterbackend.models.Question;
+import com.project.quizmasterbackend.models.QuestionOption;
 import com.project.quizmasterbackend.models.Role;
 import com.project.quizmasterbackend.models.User;
 import org.junit.jupiter.api.Test;
@@ -31,10 +32,11 @@ class DtoExposureTest {
         Question q = new Question();
         q.setQuesId(1L);
         q.setContent("2+2?");
-        q.setOption1("4");
-        q.setAnswer("option1");
-        assertThat(mapper.writeValueAsString(QuestionResponse.forStudent(q))).doesNotContain("answer");
-        assertThat(mapper.writeValueAsString(QuestionResponse.forAdmin(q))).contains("\"answer\":\"option1\"");
+        q.getOptions().add(new QuestionOption(q, 1, "4", true));
+        q.getOptions().add(new QuestionOption(q, 2, "5", false));
+        assertThat(mapper.writeValueAsString(QuestionResponse.forStudent(q, null))).doesNotContain("answer");
+        assertThat(mapper.writeValueAsString(QuestionResponse.forAdmin(q, null))).contains("\"answer\":\"option1\"")
+                .contains("\"option1\":\"4\"").contains("\"option2\":\"5\"").doesNotContain("option3");
     }
 
     @Test

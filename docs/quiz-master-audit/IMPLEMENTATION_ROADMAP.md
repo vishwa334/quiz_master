@@ -57,6 +57,7 @@ Self-registration as CREATOR creates personal INDIVIDUAL organisation; creator p
 
 ### Phase 6: Quiz & question management
 `quiz` gets owner org, status (DRAFT/PUBLISHED/ARCHIVED state machine), visibility, difficulty, instructions, start/end, duration, max attempts, pass marks, negative marking, shuffle flags, price; `question` (type, marks, negative marks, explanation, bank) + `question_option`; `quiz_question` link for banks/random selection; `quiz_assignment` (department/student). Data migration from option1–4 columns. CSV import/export.
+**Status 2026-12-18: done.** V10/V11; platform org; category tree; 5 question types; shared college bank / private creator bank; question CSV import/export; quiz builder; draft→published→archived with publish checks; visibility; assignments + emails; My exams; exam window + attempt limits; new quiz window with question palette (owner request). Remaining for Phase 8: descriptive/short/multi-choice taking, negative marking applied, autosave/resume.
 
 ### Phase 7: Public landing pages & site
 **Status 2026-12-18:** public site pages, admin-editable content and demo content delivered in Phases 3–4; remaining here: public quiz pages, explore with real public quizzes, pre-rendered meta.
@@ -94,3 +95,9 @@ Full security regression (SECURITY_AUDIT matrix), load test of submit/autosave, 
 
 ### Phase 15: Deployment
 Dockerfiles, compose for dev, CI pipeline (build, tests, dependency scan), `dev/test/prod` profiles, `devp → test → main` flow, health checks, log aggregation, DB backups.
+
+### Phase 16: Application-level API security (owner request 2026-12-18; starts after Phases 0–15)
+Objective: an extra security layer on top of HTTPS for React ↔ Spring Boot calls: hybrid encryption (AES-256-GCM payloads, RSA-OAEP-SHA256/MGF1-SHA256 key wrapping), RSA-PSS-SHA256 signatures (salt 32) on requests and responses, separate RSA key pairs for encryption and signing (3072 preferred), per-device client keys (Web Crypto, non-exportable), key ids, registration, rotation, revocation, replay protection (timestamp window + nonce, atomic set-if-absent with TTL; Redis when present), separate idempotency, versioned canonicalisation, consistent security error codes, docs/security/ (12 documents). Full owner brief kept in specs/PHASE16_BRIEF.md.
+Sub-phases (each planned, approved and tested separately): 16.0 security audit + architecture proposal + which endpoints really need it (wait for approval) · 16.1 protocol spec + threat model · 16.2 backend key management/config · 16.3 encryption + signature services · 16.4 client key registration · 16.5 React Web Crypto module (inside existing apiClient) · 16.6 request encryption/verification · 16.7 response encryption/verification · 16.8 replay protection + idempotency · 16.9 auth/RBAC/endpoint integration (webhooks keep gateway signatures; login/refresh/reset unaffected) · 16.10 automated + regression tests, performance measurement · 16.11 production rollout + documentation.
+Rules: never replaces HTTPS, existing auth or RBAC; no private keys in Git, DB, React source or browser storage; no silent plaintext downgrade on protected endpoints; feature flag `security.api.enabled` default off until 16.11 (existing behaviour unchanged).
+Dependencies: Phases 10 (password reset), 11 (payment webhooks), 14 (security testing baseline), 15 (deployment, HTTPS, Redis). Note: Phase 15 deploys first without this layer; 16.11 rolls it out to the running system.

@@ -10,11 +10,9 @@ import com.project.quizmasterbackend.imports.CsvImportParser;
 import com.project.quizmasterbackend.models.ImportRowOutcome;
 import com.project.quizmasterbackend.services.MemberImportService;
 import com.project.quizmasterbackend.services.MembershipService;
+import com.project.quizmasterbackend.support.CsvResponses;
 import com.project.quizmasterbackend.support.CursorPaging;
 import jakarta.validation.Valid;
-import org.springframework.http.CacheControl;
-import org.springframework.http.ContentDisposition;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,7 +20,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 
 /**
  * Bulk member management of the caller's own college (college admin only): CSV import with preview, commit and a
@@ -34,7 +31,6 @@ import java.nio.charset.StandardCharsets;
 public class OrgImportController {
 
     private static final String COLLEGE_ADMIN = "hasAuthority('ORG_COLLEGE_ADMIN')";
-    private static final MediaType CSV = new MediaType("text", "csv", StandardCharsets.UTF_8);
 
     private final MemberImportService imports;
     private final MembershipService members;
@@ -47,7 +43,7 @@ public class OrgImportController {
     @GetMapping("/imports/template")
     @PreAuthorize(COLLEGE_ADMIN)
     public ResponseEntity<byte[]> template() {
-        return csv(imports.template(), "member-import-template.csv");
+        return CsvResponses.csv(imports.template(), "member-import-template.csv");
     }
 
     @PostMapping(value = "/imports", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -83,7 +79,7 @@ public class OrgImportController {
     @GetMapping("/imports/{id}/errors.csv")
     @PreAuthorize(COLLEGE_ADMIN)
     public ResponseEntity<byte[]> errorsCsv(@PathVariable long id) {
-        return csv(imports.errorsCsv(id), "import-" + id + "-errors.csv");
+        return CsvResponses.csv(imports.errorsCsv(id), "import-" + id + "-errors.csv");
     }
 
     @PostMapping("/imports/{id}/commit")
@@ -102,23 +98,12 @@ public class OrgImportController {
     @GetMapping("/imports/{id}/credentials.csv")
     @PreAuthorize(COLLEGE_ADMIN)
     public ResponseEntity<byte[]> credentials(@PathVariable long id) {
-        return csv(imports.downloadCredentials(id), "import-" + id + "-credentials.csv");
+        return CsvResponses.csv(imports.downloadCredentials(id), "import-" + id + "-credentials.csv");
     }
 
     @PostMapping("/members/bulk")
     @PreAuthorize(COLLEGE_ADMIN)
     public BulkMembersResponse bulk(@Valid @RequestBody BulkMembersRequest request) {
         return BulkMembersResponse.of(members.bulk(request.action(), request.membershipIds(), request.reason()));
-    }
-
-    /** A CSV download that browsers and proxies must not keep. */
-    private static ResponseEntity<byte[]> csv(byte[] body, String fileName) {
-        return ResponseEntity.ok()
-                .contentType(CSV)
-                .cacheControl(CacheControl.noStore())
-                .header(HttpHeaders.PRAGMA, "no-cache")
-                .header("X-Content-Type-Options", "nosniff")
-                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(fileName).build().toString())
-                .body(body);
     }
 }

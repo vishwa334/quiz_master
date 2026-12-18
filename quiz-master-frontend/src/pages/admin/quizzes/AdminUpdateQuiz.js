@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { Button, Form } from "react-bootstrap";
 import "./AdminUpdateQuiz.css";
 import swal from "sweetalert";
@@ -66,7 +66,7 @@ const AdminUpdateQuiz = () => {
           fetchQuizzes(dispatch, token);
         }
         else {
-          swal("Quiz Not Updated!", `${quiz.title} not updated`, "error");
+          swal("Quiz Not Updated!", data.message || `${quiz.title} not updated`, "error");
         }
       });
     } else {
@@ -91,6 +91,7 @@ const AdminUpdateQuiz = () => {
       <div className="adminUpdateQuizPage__content">
         <FormContainer>
           <h2>Update Quiz</h2>
+          <p><Link to={`/manage/quizzes/${quizId}`}>Open in the new quiz builder</Link></p>
           <Form onSubmit={submitHandler}>
             <Form.Group className="my-3" controlId="title">
               <Form.Label>Title</Form.Label>

@@ -82,6 +82,8 @@ const updateQuiz = async (quiz, token) => {
       data: null,
       isUpdated: false,
       error: error.response.statusText,
+      // the server's own explanation (for example QUIZ_HAS_ATTEMPTS), shown to the person instead of a bare status
+      message: error.response.data && error.response.data.error ? error.response.data.error.message : null,
     };
   }
 };

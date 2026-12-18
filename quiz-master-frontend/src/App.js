@@ -59,6 +59,13 @@ import CreatorDashboardPage from "./pages/creator/CreatorDashboardPage";
 import CreatorProfilePage from "./pages/creator/CreatorProfilePage";
 import CreatorLinkPage from "./pages/creator/CreatorLinkPage";
 import PublicCreatorPage from "./pages/creator/PublicCreatorPage";
+import QuizzesPage from "./pages/quizzes/QuizzesPage";
+import QuizBuilderPage from "./pages/quizzes/QuizBuilderPage";
+import AllQuizzesPage from "./pages/quizzes/AllQuizzesPage";
+import QuestionBankPage from "./pages/questions/QuestionBankPage";
+import QuestionImportPage from "./pages/questions/QuestionImportPage";
+import CategoryTreePage from "./pages/admin/categories/CategoryTreePage";
+import MyExamsPage from "./pages/student/MyExamsPage";
 import ChooseWorkspacePage from "./pages/ChooseWorkspacePage";
 import { setApiNavigator } from "./services/apiClient";
 
@@ -110,8 +117,20 @@ const App = () => {
           <Route path="/quizzes" element={<UserQuizzesPage />} />
           <Route path="/quiz/*" element={<UserQuizzesPage />} />
           <Route path="/quizManual/" element={<UserQuizManualPage />} />
-          <Route path="/questions/" element={<UserQuestionsPage />} />
+          <Route path="/my-exams" element={<MyExamsPage />} />
           <Route path="/quizResults/" element={<UserQuizResultPage />} />
+        </Route>
+
+        {/* The exam window: full screen, no app menu */}
+        <Route path="/questions/" element={<ProtectedRoute><UserQuestionsPage /></ProtectedRoute>} />
+
+        {/* Staff: quiz builder and question bank (college admin, teacher, creator, platform admin) */}
+        <Route element={<Area roles={["ADMIN", "COLLEGE_ADMIN", "TEACHER", "CREATOR"]} />}>
+          <Route path="/manage/quizzes" element={<QuizzesPage />} />
+          <Route path="/manage/quizzes/new" element={<QuizBuilderPage />} />
+          <Route path="/manage/quizzes/:id" element={<QuizBuilderPage />} />
+          <Route path="/manage/questions" element={<QuestionBankPage />} />
+          <Route path="/manage/questions/import" element={<QuestionImportPage />} />
         </Route>
 
         {/* Platform admin */}
@@ -128,6 +147,8 @@ const App = () => {
           <Route path="/admin/email-settings" element={<AdminEmailSettingsPage />} />
           <Route path="/admin/dev-mailbox" element={<AdminDevMailboxPage />} />
           <Route path="/admin/website" element={<WebsiteContentPage />} />
+          <Route path="/admin/all-quizzes" element={<AllQuizzesPage />} />
+          <Route path="/manage/categories" element={<CategoryTreePage />} />
           <Route path="/adminProfile" element={<AdminProfilePage />} />
           <Route path="/adminCategories" element={<AdminCategoriesPage />} />
           <Route path="/adminAddCategory" element={<AdminAddCategoryPage />} />

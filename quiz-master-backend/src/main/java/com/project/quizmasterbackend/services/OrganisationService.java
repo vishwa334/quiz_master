@@ -190,7 +190,9 @@ public class OrganisationService {
     // ---------------------------------------------------------------- helpers
 
     private Organisation find(long id) {
-        return organisations.findById(id).orElseThrow(() -> new NotFoundException("Organisation", id));
+        // The built-in platform organisation is not a college: it is never managed through the college endpoints.
+        return organisations.findById(id).filter(o -> o.getType() != OrganisationType.PLATFORM)
+                .orElseThrow(() -> new NotFoundException("Organisation", id));
     }
 
     private Organisation newOrganisation(String name, String contactEmail, String phone, String address, OrganisationStatus status) {

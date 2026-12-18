@@ -1,24 +1,23 @@
 package com.project.quizmasterbackend.models;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import org.hibernate.annotations.Formula;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.math.BigDecimal;
+import java.time.Instant;
 
+/**
+ * A quiz owned by one organisation (the platform, a college or a creator workspace). Its questions come from the
+ * question bank through quiz_question. is_active is the legacy flag and always equals (status = PUBLISHED).
+ */
 @Entity
 @Getter
 @Setter
 @ToString
+@NoArgsConstructor
 @Table(name = "quizzes")
 public class Quiz {
 
@@ -26,34 +25,100 @@ public class Quiz {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long quizId;
 
-    @NotBlank
-    @Size(max = 255)
     @Column(name = "title", nullable = false)
     private String title;
 
     @Column(name = "description", length = 5000)
     private String description;
 
-    /** Published flag. JSON name stays "isActive", which is what the React app sends and reads. */
-    @JsonProperty("isActive")
+    /** Legacy published flag, kept in step with status by syncLegacyFlag(). */
     @Column(name = "is_active", nullable = false)
     private boolean active;
-
-    /** Always the real number of questions (was a counter that drifted on delete). */
-    @Formula("(select count(*) from questions q where q.quiz_quiz_id = quiz_id)")
-    private int numOfQuestions;
 
     @ManyToOne(fetch = FetchType.EAGER)
     private Category category;
 
-    @OneToMany(mappedBy = "quiz", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
-    @JsonIgnore
-    @ToString.Exclude
-    private Set<Question> questions = new HashSet<>();
+    @Column(name = "owner_organisation_id", nullable = false, updatable = false)
+    private Long ownerOrganisationId;
 
-    // No cascade: a quiz with results cannot be deleted (409), so student history is never lost.
-    @OneToMany(mappedBy = "quiz", fetch = FetchType.LAZY)
-    @JsonIgnore
-    @ToString.Exclude
-    private List<QuizResult> quizResults = new ArrayList<>();
+    @Column(name = "created_by", updatable = false)
+    private Long createdBy;
+
+    @Column(name = "slug", nullable = false)
+    private String slug;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private QuizStatus status = QuizStatus.DRAFT;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "visibility", nullable = false)
+    private QuizVisibility visibility = QuizVisibility.PRIVATE;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "difficulty", nullable = false)
+    private Difficulty difficulty = Difficulty.MEDIUM;
+
+    @Column(name = "instructions", length = 5000)
+    private String instructions;
+
+    @Column(name = "duration_minutes")
+    private Integer durationMinutes;
+
+    @Column(name = "starts_at")
+    private Instant startsAt;
+
+    @Column(name = "ends_at")
+    private Instant endsAt;
+
+    /** Null = unlimited. */
+    @Column(name = "max_attempts")
+    private Integer maxAttempts;
+
+    @Column(name = "pass_marks")
+    private BigDecimal passMarks;
+
+    @Column(name = "negative_marking", nullable = false)
+    private boolean negativeMarking;
+
+    @Column(name = "shuffle_questions", nullable = false)
+    private boolean shuffleQuestions;
+
+    @Column(name = "shuffle_options", nullable = false)
+    private boolean shuffleOptions;
+
+    @Column(name = "price_paise", nullable = false)
+    private long pricePaise;
+
+    @Column(name = "currency", nullable = false)
+    private String currency = "INR";
+
+    @Column(name = "published_at")
+    private Instant publishedAt;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt = Instant.now();
+
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt = Instant.now();
+
+    @Version
+    @Column(name = "version", nullable = false)
+    private long version;
+
+    @PrePersist
+    @PreUpdate
+    void syncLegacyFlag() {
+        this.active = status == QuizStatus.PUBLISHED;
+        this.updatedAt = Instant.now();
+    }
+
+    /** Moves along the state machine (illegal moves are 409) and keeps published_at and the legacy flag right. */
+    public void moveTo(QuizStatus next) {
+        if (next == status) return;
+        status.requireMoveTo(next);
+        if (next == QuizStatus.PUBLISHED && publishedAt == null) publishedAt = Instant.now();
+        status = next;
+        syncLegacyFlag();
+    }
 }

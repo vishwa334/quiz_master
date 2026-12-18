@@ -176,7 +176,11 @@ class SiteContentIntegrationTest {
         JsonNode start = findSection(get(adminToken, "/api/admin/site-content/about", 200), "main");
         int n = start.get("publishedVersion").asInt();
         assertThat(n).isGreaterThanOrEqualTo(1);
-        JsonNode original = start.get("published");
+        // What "restore version 1" must bring back is whatever the history holds for version 1 (the seed content). It is
+        // read from the history, not hard-coded or taken from the published copy: on a freshly migrated schema the
+        // published copy is a later seed version (V6), on a reused schema it may be a restored copy.
+        JsonNode versionOne = historyVersion(url, 1);
+        assertThat(versionOne).as("history keeps version 1").isNotNull();
         String marker = "Edited title " + run;
 
         // 1. save draft: public unchanged
@@ -199,7 +203,7 @@ class SiteContentIntegrationTest {
 
         // 3. restore v1 into the draft only
         JsonNode restored = send(HttpMethod.POST, adminToken, url + "/restore/1", null, 200);
-        assertThat(restored.at("/draft/title").asText()).isEqualTo("About Quiz Master");
+        assertThat(restored.get("draft")).isEqualTo(versionOne);
         assertThat(restored.get("publishedVersion").asInt()).isEqualTo(n + 1);
         assertThat(get(null, "/api/public/site-content/about", 200).at("/sections/main/title").asText()).isEqualTo(marker);
         send(HttpMethod.POST, adminToken, url + "/restore/9999", null, 404);
@@ -207,7 +211,7 @@ class SiteContentIntegrationTest {
         // 4. publish again: version n+2, public back to the original content
         JsonNode again = send(HttpMethod.POST, adminToken, url + "/publish", null, 200);
         assertThat(again.get("publishedVersion").asInt()).isEqualTo(n + 2);
-        assertThat(get(null, "/api/public/site-content/about", 200).at("/sections/main")).isEqualTo(original);
+        assertThat(get(null, "/api/public/site-content/about", 200).at("/sections/main")).isEqualTo(versionOne);
 
         // history is cursor-paged and complete
         JsonNode page1 = get(adminToken, url + "/history?limit=1", 200);
@@ -220,6 +224,17 @@ class SiteContentIntegrationTest {
         assertThat(auditCount("SITE_CONTENT_SAVED")).isEqualTo(savedBefore + 1);
         assertThat(auditCount("SITE_CONTENT_PUBLISHED")).isEqualTo(publishedBefore + 2);
         assertThat(auditCount("SITE_CONTENT_RESTORED")).isEqualTo(restoredBefore + 1);
+    }
+
+    /** Content of one published version from the cursor-paged history, or null when it is not there. */
+    private JsonNode historyVersion(String url, int version) throws Exception {
+        Long cursor = null;
+        do {
+            JsonNode page = get(adminToken, url + "/history?limit=100" + (cursor == null ? "" : "&cursor=" + cursor), 200);
+            for (JsonNode item : page.get("items")) if (item.get("version").asInt() == version) return item.get("content");
+            cursor = page.get("nextCursor").isNull() ? null : page.get("nextCursor").asLong();
+        } while (cursor != null);
+        return null;
     }
 
     @Test

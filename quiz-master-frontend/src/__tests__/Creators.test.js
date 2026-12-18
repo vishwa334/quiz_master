@@ -190,7 +190,7 @@ describe("public creator page", () => {
     expect(await screen.findByRole("heading", { name: "Asha Rao" })).toBeInTheDocument();
     expect(creatorServices.getPublic).toHaveBeenNthCalledWith(1, "old-link");
     expect(creatorServices.getPublic).toHaveBeenNthCalledWith(2, "new-link");
-    expect(document.title).toContain("Asha Rao");
+    await waitFor(() => expect(document.title).toContain("Asha Rao"));
     const a = screen.getByRole("link", { name: "Website" });
     expect(a).toHaveAttribute("rel", "noopener noreferrer nofollow");
     expect(a).toHaveAttribute("target", "_blank");

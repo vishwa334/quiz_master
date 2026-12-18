@@ -73,6 +73,25 @@ public interface MembershipRepository extends JpaRepository<Membership, Long>, J
 
     List<Membership> findByOrganisation_IdAndRoleAndStatus(long orgId, MembershipRole role, MembershipStatus status);
 
+    /** ACTIVE student memberships of the college among the given users, with their departments (quiz assignment checks). */
+    @Query("select distinct m from Membership m join fetch m.user left join fetch m.departments where m.organisation.id = :orgId "
+            + "and m.role = com.project.quizmasterbackend.models.MembershipRole.STUDENT "
+            + "and m.status = com.project.quizmasterbackend.models.MembershipStatus.ACTIVE and m.user.userId in :userIds")
+    List<Membership> findActiveStudents(@Param("orgId") long orgId, @Param("userIds") Collection<Long> userIds);
+
+    /** Active students of one department after the given user id, in user id order (email batches; one page at a time). */
+    @Query("select distinct u from Membership m join m.user u join m.departments d where d.id = :deptId and m.organisation.id = :orgId "
+            + "and m.role = com.project.quizmasterbackend.models.MembershipRole.STUDENT "
+            + "and m.status = com.project.quizmasterbackend.models.MembershipStatus.ACTIVE and u.isActive = true and u.userId > :after order by u.userId")
+    List<com.project.quizmasterbackend.models.User> findActiveStudentsOfDepartment(@Param("deptId") long deptId, @Param("orgId") long orgId,
+                                                                                   @Param("after") long after, org.springframework.data.domain.Pageable page);
+
+    /** Per department: [departmentId, number of active students], for the given departments. */
+    @Query("select d.id, count(distinct m.id) from Membership m join m.departments d where d.id in :ids "
+            + "and m.role = com.project.quizmasterbackend.models.MembershipRole.STUDENT "
+            + "and m.status = com.project.quizmasterbackend.models.MembershipStatus.ACTIVE group by d.id")
+    List<Object[]> countActiveStudentsByDepartment(@Param("ids") Collection<Long> ids);
+
     /** (membershipId, departmentId, departmentName) rows for a page of memberships. */
     @Query("select m.id, d.id, d.name from Membership m join m.departments d where m.id in :ids order by d.name")
     List<Object[]> findDepartmentLinks(@Param("ids") Collection<Long> ids);
