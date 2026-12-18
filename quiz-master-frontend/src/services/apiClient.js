@@ -70,5 +70,36 @@ export const upload = async (url, file) => {
   return (await client().post(url, form)).data;
 };
 
-const api = { get, post, put, upload, readApi };
+const blobText = (blob) =>
+  typeof blob.text === "function"
+    ? blob.text()
+    : new Promise((resolve) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result || ""));
+        r.onerror = () => resolve("");
+        r.readAsText(blob);
+      });
+
+/**
+ * File download through the same bearer-token client (never a token in the URL).
+ * Resolves to the Blob. Error bodies of a blob request are read back so `error.api` carries the server's message and code.
+ */
+export const getBlob = async (url) => {
+  try {
+    return (await client().get(url, { responseType: "blob" })).data;
+  } catch (error) {
+    const data = error && error.response && error.response.data;
+    if (data && typeof data === "object" && typeof data.size === "number") {
+      try {
+        const body = JSON.parse(await blobText(data));
+        error.api = readApi({ response: { status: error.api ? error.api.status : error.response.status, data: body } });
+      } catch (e) {
+        /* keep the generic message */
+      }
+    }
+    throw error;
+  }
+};
+
+const api = { get, post, put, upload, getBlob, readApi };
 export default api;

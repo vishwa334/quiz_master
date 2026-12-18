@@ -12,6 +12,14 @@ const adminServices = {
   listUsers: (params) => get("/api/admin/users", params),
   suspendUser: (id) => post(`/api/admin/users/${id}/suspend`),
   reactivateUser: (id) => post(`/api/admin/users/${id}/reactivate`),
+  listEmails: (params) => get("/api/admin/emails", params),
+  getEmail: (id) => get(`/api/admin/emails/${id}`),
+  retryEmail: (id) => post(`/api/admin/emails/${id}/retry`),
+  cancelEmail: (id) => post(`/api/admin/emails/${id}/cancel`),
+  sendTestEmail: (to) => post("/api/admin/emails/test", { to }),
+  getEmailConfig: () => get("/api/admin/emails/config"),
+  listDevMailbox: (params) => get("/api/admin/dev-mailbox", params),
+  getDevMailboxMessage: (id) => get(`/api/admin/dev-mailbox/${id}`),
   listAudit: (params) => get("/api/admin/audit-log", params),
 };
 export default adminServices;

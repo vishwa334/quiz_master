@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import PageHeader from "../ui/PageHeader";
@@ -9,6 +9,8 @@ import FilterBar from "../ui/FilterBar";
 import StatusBadge from "../ui/StatusBadge";
 import ActionMenu from "../ui/ActionMenu";
 import ConfirmModal from "../ui/ConfirmModal";
+import ReasonModal from "../ui/ReasonModal";
+import BulkResultModal from "./BulkResultModal";
 import TempPasswordModal from "../ui/TempPasswordModal";
 import AddMemberModal from "./AddMemberModal";
 import EditDepartmentsModal from "./EditDepartmentsModal";
@@ -23,6 +25,7 @@ import { ROLE_LABELS } from "../../lib/session";
 import { fmtDate } from "../../lib/format";
 
 const SERVICE = { approve: "approveMember", reject: "rejectMember", suspend: "suspendMember", reactivate: "reactivateMember" };
+const BULK_MAX = 200;
 const DONE = { approve: "approved", reject: "rejected", suspend: "suspended", reactivate: "reactivated" };
 const CONFIRM_TEXT = {
   approve: "The person becomes an active member and can use the college.",
@@ -52,6 +55,33 @@ const MembersView = ({ mode = "admin" }) => {
   const [busy, setBusy] = useState(false);
   const [secret, setSecret] = useState(null); // { username, password } - only while the modal is open
 
+  const [selected, setSelected] = useState(() => new Set());
+  const [bulkAction, setBulkAction] = useState(null); // "approve" | "reject" | "suspend" | "reactivate"
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkResult, setBulkResult] = useState(null);
+
+  useEffect(() => setSelected(new Set()), [q, role, status, departmentId]);
+  const byId = useMemo(() => new Map(list.items.map((m) => [m.membershipId, m])), [list.items]);
+  const allOnPage = list.items.length > 0 && list.items.every((m) => selected.has(m.membershipId));
+  const toggleOne = (id) => setSelected((old) => { const n = new Set(old); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const toggleAll = () => setSelected(allOnPage ? new Set() : new Set(list.items.map((m) => m.membershipId)));
+  const tooMany = selected.size > BULK_MAX;
+
+  const runBulk = async (reason) => {
+    setBulkBusy(true);
+    try {
+      const res = await orgServices.bulkMembers(bulkAction.toUpperCase(), Array.from(selected), reason);
+      setBulkResult({ ...res, label: ACTION_LABELS[bulkAction] });
+      setSelected(new Set());
+      list.reload();
+    } catch (e) {
+      toast.error((e.api && e.api.message) || "That did not work.", { position: "top-center" });
+    } finally {
+      setBulkAction(null);
+      setBulkBusy(false);
+    }
+  };
+
   const name = (m) => [m.firstName, m.lastName].filter(Boolean).join(" ") || m.username;
 
   const runAction = async () => {
@@ -76,6 +106,13 @@ const MembersView = ({ mode = "admin" }) => {
   };
 
   const columns = [
+    ...(admin
+      ? [{
+          key: "select",
+          header: <input type="checkbox" aria-label="Select all people on this page" checked={allOnPage} onChange={toggleAll} className="h-4 w-4" />,
+          render: (m) => <input type="checkbox" aria-label={`Select ${name(m)}`} checked={selected.has(m.membershipId)} onChange={() => toggleOne(m.membershipId)} className="h-4 w-4" />,
+        }]
+      : []),
     { key: "name", header: "Name", render: (m) => <span><span className="font-semibold">{name(m)}</span><span className="block text-sm text-qm-muted-text">{m.email}</span></span> },
     ...(admin ? [{ key: "role", header: "Role", render: (m) => ROLE_LABELS[m.role] || m.role }] : []),
     { key: "reg", header: "Reg. no.", render: (m) => m.registrationNo || "-" },
@@ -101,7 +138,12 @@ const MembersView = ({ mode = "admin" }) => {
       <PageHeader
         title={admin ? "Members" : "My students"}
         subtitle={admin ? "Teachers, students and college admins of your college." : "Students in your departments."}
-        actions={admin && <Button onClick={() => setAdding(true)}>Add person</Button>}
+        actions={admin && (
+          <>
+            <Button variant="secondary" to="/college/imports/new">Import from CSV</Button>
+            <Button onClick={() => setAdding(true)}>Add person</Button>
+          </>
+        )}
       />
       <FilterBar label="Filter members">
         <FormField className="!mb-0 w-60" label="Search name, email or reg. no." type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -135,8 +177,37 @@ const MembersView = ({ mode = "admin" }) => {
         emptyTitle={admin ? "No members found" : "No students found"}
         emptyText={admin ? "Add a person, or share a department join code so people can request to join." : "Students appear here once they join your departments."}
       />
+      {admin && selected.size > 0 && (
+        <div role="region" aria-label="Bulk actions" className="sticky bottom-0 z-20 mt-qm-4 flex flex-wrap items-center gap-qm-2 rounded-qm border border-qm-primary bg-qm-surface p-qm-3 shadow-qm-md">
+          <span className="font-semibold" aria-live="polite">{selected.size} selected</span>
+          {["approve", "reject", "suspend", "reactivate"].map((a) => (
+            <Button key={a} size="sm" variant={a === "reject" || a === "suspend" ? "secondary" : "primary"} disabled={tooMany} onClick={() => setBulkAction(a)}>{ACTION_LABELS[a]}</Button>
+          ))}
+          <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>Clear selection</Button>
+          {tooMany && <span role="alert" className="text-sm font-semibold text-qm-danger">Select at most {BULK_MAX} people at a time.</span>}
+        </div>
+      )}
       {admin && (
         <>
+          <ConfirmModal
+            open={bulkAction === "approve" || bulkAction === "reactivate"}
+            title={bulkAction ? `${ACTION_LABELS[bulkAction]} ${selected.size} ${selected.size === 1 ? "person" : "people"}?` : ""}
+            message={bulkAction ? CONFIRM_TEXT[bulkAction] : ""}
+            confirmLabel={bulkAction ? ACTION_LABELS[bulkAction] : "Confirm"}
+            loading={bulkBusy}
+            onConfirm={() => runBulk("")}
+            onCancel={() => setBulkAction(null)}
+          />
+          <ReasonModal
+            open={bulkAction === "reject" || bulkAction === "suspend"}
+            title={bulkAction ? `${ACTION_LABELS[bulkAction]} ${selected.size} ${selected.size === 1 ? "person" : "people"}?` : ""}
+            message={bulkAction ? CONFIRM_TEXT[bulkAction] : ""}
+            confirmLabel={bulkAction ? ACTION_LABELS[bulkAction] : "Confirm"}
+            loading={bulkBusy}
+            onConfirm={runBulk}
+            onCancel={() => setBulkAction(null)}
+          />
+          <BulkResultModal result={bulkResult} nameOf={(id) => (byId.get(id) ? name(byId.get(id)) : `Member ${id}`)} onClose={() => setBulkResult(null)} />
           <AddMemberModal open={adding} departments={departments} onClose={() => setAdding(false)} onCreated={created} />
           <EditDepartmentsModal member={editing} departments={departments} onClose={() => setEditing(null)} onSaved={(m) => { list.replace(m, (x) => x.membershipId); setEditing(null); }} />
           <ConfirmModal
