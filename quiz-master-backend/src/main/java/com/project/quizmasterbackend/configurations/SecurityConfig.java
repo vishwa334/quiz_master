@@ -55,6 +55,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/api/register", "/api/login", "/error").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/public/college-applications").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/public/site-content/*", "/api/public/media/*").permitAll()
                 // Phase 3: identity, organisations. Finer rules are @PreAuthorize on the controllers.
                 .requestMatchers("/api/me/memberships").hasAuthority("USER")
                 .requestMatchers("/api/me", "/api/me/**", "/api/auth/switch-organisation").authenticated()
