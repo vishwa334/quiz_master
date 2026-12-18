@@ -44,6 +44,16 @@ public interface MembershipRepository extends JpaRepository<Membership, Long>, J
 
     boolean existsByUser_UserIdAndOrganisation_IdAndRole(long userId, long orgId, MembershipRole role);
 
+    /** The membership of the user with this role in the organisation, if any (any status). */
+    Optional<Membership> findByUser_UserIdAndOrganisation_IdAndRole(long userId, long orgId, MembershipRole role);
+
+    /** True when the user has a membership (any status) in an organisation other than this one. */
+    boolean existsByUser_UserIdAndOrganisation_IdNot(long userId, long orgId);
+
+    /** Same registration number (case-insensitive) held by a different membership of the college. */
+    @Query("select count(m) > 0 from Membership m where m.organisation.id = :orgId and lower(m.registrationNo) = lower(:regNo) and m.id <> :excludeId")
+    boolean existsRegistrationNoExcept(@Param("orgId") long orgId, @Param("regNo") String regNo, @Param("excludeId") long excludeId);
+
     /** True when the user already owns (or owned) a creator workspace, whatever its status. */
     boolean existsByUser_UserIdAndRole(long userId, MembershipRole role);
 

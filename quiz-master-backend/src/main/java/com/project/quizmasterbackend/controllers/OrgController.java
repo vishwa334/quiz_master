@@ -1,6 +1,9 @@
 package com.project.quizmasterbackend.controllers;
 
 import com.project.quizmasterbackend.dto.AuditView;
+import com.project.quizmasterbackend.dto.MemberDetailView;
+import com.project.quizmasterbackend.dto.RemoveMemberRequest;
+import com.project.quizmasterbackend.dto.UpdateMemberRequest;
 import com.project.quizmasterbackend.dto.CreateMemberRequest;
 import com.project.quizmasterbackend.dto.CreateMemberResponse;
 import com.project.quizmasterbackend.dto.CursorPage;
@@ -137,6 +140,24 @@ public class OrgController {
     @PreAuthorize(COLLEGE_ADMIN)
     public MemberView reactivate(@PathVariable long membershipId) {
         return members.reactivate(membershipId);
+    }
+
+    @PostMapping("/members/{membershipId}/remove")
+    @PreAuthorize(COLLEGE_ADMIN)
+    public MemberView remove(@PathVariable long membershipId, @Valid @RequestBody(required = false) RemoveMemberRequest request) {
+        return members.remove(membershipId, request == null ? null : request.reason());
+    }
+
+    @GetMapping("/members/{membershipId}")
+    @PreAuthorize(COLLEGE_ADMIN)
+    public MemberDetailView memberDetail(@PathVariable long membershipId) {
+        return members.detail(membershipId);
+    }
+
+    @PutMapping("/members/{membershipId}")
+    @PreAuthorize(COLLEGE_ADMIN)
+    public MemberDetailView updateMember(@PathVariable long membershipId, @Valid @RequestBody UpdateMemberRequest request) {
+        return members.update(membershipId, request);
     }
 
     @PutMapping("/members/{membershipId}/departments")

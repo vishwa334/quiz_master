@@ -5,7 +5,8 @@ public enum BulkMemberAction {
     APPROVE(MembershipStatus.ACTIVE, AuditAction.MEMBER_APPROVED),
     REJECT(MembershipStatus.REJECTED, AuditAction.MEMBER_REJECTED),
     SUSPEND(MembershipStatus.SUSPENDED, AuditAction.MEMBER_SUSPENDED),
-    REACTIVATE(MembershipStatus.ACTIVE, AuditAction.MEMBER_REACTIVATED);
+    REACTIVATE(MembershipStatus.ACTIVE, AuditAction.MEMBER_REACTIVATED),
+    REMOVE(MembershipStatus.REMOVED, AuditAction.MEMBER_REMOVED);
 
     private final MembershipStatus target;
     private final AuditAction auditAction;

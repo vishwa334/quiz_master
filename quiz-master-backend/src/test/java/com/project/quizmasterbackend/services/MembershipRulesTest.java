@@ -47,6 +47,36 @@ class MembershipRulesTest {
     }
 
     @Test
+    void lastActiveAdminAndSelfCannotBeRemoved() {
+        Membership last = membership(1, MembershipRole.COLLEGE_ADMIN, MembershipStatus.ACTIVE);
+        assertThatThrownBy(() -> MembershipRules.requireAllowed(last, MembershipStatus.REMOVED, 99, 1))
+                .isInstanceOf(ConflictException.class).hasMessageContaining("last active college admin")
+                .extracting(e -> ((ConflictException) e).reason()).isEqualTo("LAST_ADMIN");
+        Membership self = membership(5, MembershipRole.TEACHER, MembershipStatus.ACTIVE);
+        assertThatThrownBy(() -> MembershipRules.requireAllowed(self, MembershipStatus.REMOVED, 5, 3))
+                .isInstanceOf(ConflictException.class)
+                .extracting(e -> ((ConflictException) e).reason()).isEqualTo("SELF_ACTION");
+    }
+
+    @Test
+    void otherMembersAndNonActiveAdminsCanBeRemoved() {
+        Membership student = membership(7, MembershipRole.STUDENT, MembershipStatus.SUSPENDED);
+        assertThatCode(() -> MembershipRules.requireAllowed(student, MembershipStatus.REMOVED, 5, 1)).doesNotThrowAnyException();
+        Membership suspendedAdmin = membership(8, MembershipRole.COLLEGE_ADMIN, MembershipStatus.SUSPENDED);
+        assertThatCode(() -> MembershipRules.requireAllowed(suspendedAdmin, MembershipStatus.REMOVED, 5, 1)).doesNotThrowAnyException();
+    }
+
+    @Test
+    void removedCanOnlyComeBackThroughReAdd() {
+        assertThatCode(MembershipStatus.REMOVED::requireReAdd).doesNotThrowAnyException();
+        for (MembershipStatus s : MembershipStatus.values()) {
+            if (s != MembershipStatus.REMOVED) {
+                assertThatThrownBy(s::requireReAdd).isInstanceOf(ConflictException.class);
+            }
+        }
+    }
+
+    @Test
     void approvalsAndReactivationAreNotGuarded() {
         Membership self = membership(5, MembershipRole.COLLEGE_ADMIN, MembershipStatus.SUSPENDED);
         assertThatCode(() -> MembershipRules.requireAllowed(self, MembershipStatus.ACTIVE, 5, 0)).doesNotThrowAnyException();
