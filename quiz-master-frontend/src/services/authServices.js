@@ -1,5 +1,6 @@
 import axios from "axios";
 import { toast } from "react-toastify";
+import { saveSession } from "../lib/session";
 
 const register = async (user) => {
   try {
@@ -40,8 +41,7 @@ const login = async (username, password) => {
     });
 
     if (data && data.jwtToken.length) {
-      localStorage.setItem("user", JSON.stringify(data.user));
-      localStorage.setItem("jwtToken", JSON.stringify(data.jwtToken));
+      saveSession(data);
       console.log("authService:login() Success: ", data.user);
       return data;
     } else {
@@ -49,8 +49,9 @@ const login = async (username, password) => {
       return data;
     }
   } catch (error) {
-    console.error("authService:login() Error: ", error.response.statusText);
-    return error.response.statusText;
+    const status = error.response ? error.response.statusText || String(error.response.status) : "Network error";
+    console.error("authService:login() Error: ", status);
+    return status;
   }
 };
 

@@ -1,118 +1,64 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Form, Button, Row, Col, InputGroup } from "react-bootstrap";
-import FormContainer from "../components/FormContainer";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
+import PublicLayout from "./public/PublicLayout";
+import Card from "../components/ui/Card";
+import Button from "../components/ui/Button";
+import FormField from "../components/ui/FormField";
+import PasswordField from "../components/ui/PasswordField";
 import { login } from "../actions/authActions";
-import Loader from "../components/Loader";
 import * as authConstants from "../constants/authConstants";
+import { dashboardPath, getMustChangePassword, getUser, isLoggedIn } from "../lib/session";
 
 const LoginPage = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [passwordType, setPasswordType] = useState("password");
-  const token = JSON.parse(localStorage.getItem("jwtToken"));
-  const user = JSON.parse(localStorage.getItem("user"));
-
+  const [error, setError] = useState("");
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const loginReducer = useSelector((state) => state.loginReducer);
+  const location = useLocation();
+  const loading = useSelector((state) => state.loginReducer.loading);
+  const from = location.state && location.state.from;
 
-  const showPasswordHandler = () => {
-    const temp = !showPassword;
-    setShowPassword(temp);
-    if (temp) {
-      setPasswordType("text");
-    } else {
-      setPasswordType("password");
-    }
+  const goAfterLogin = (user, mustChange) => {
+    if (mustChange) return navigate("/change-password", { replace: true });
+    return navigate(from || dashboardPath(user), { replace: true });
   };
 
-  const submitHandler = (e) => {
+  useEffect(() => {
+    if (isLoggedIn()) goAfterLogin(getUser(), getMustChangePassword());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const submit = (e) => {
     e.preventDefault();
-    login(dispatch, username, password).then((data) => {
-      if (data.type === authConstants.USER_LOGIN_SUCCESS) {
-        data.payload.roles.map((r) => {
-          if (r["roleName"] === "ADMIN") {
-            return navigate("/adminProfile");
-          } else {
-            return navigate("/profile");
-          }
-        });
+    setError("");
+    login(dispatch, username.trim(), password).then((action) => {
+      if (action.type === authConstants.USER_LOGIN_SUCCESS) {
+        goAfterLogin(action.payload, action.session && action.session.mustChangePassword);
+      } else {
+        setError("Wrong username, email or password. Please check and try again.");
       }
     });
   };
 
-  useEffect(() => {
-    if (token && user) {
-      user.roles.map((r) => {
-        if (r["roleName"] === "ADMIN") return navigate("/adminProfile");
-        else return navigate("/profile");
-      });
-    }
-  }, []);
   return (
-    <FormContainer>
-      <h1>Sign In</h1>
-      <Form onSubmit={submitHandler}>
-        <Form.Group className="my-3" controlId="username">
-          <Form.Label>User Name</Form.Label>
-          <Form.Control
-            type="text"
-            placeholder="Enter User Name"
-            value={username}
-            onChange={(e) => {
-              setUsername(e.target.value);
-            }}
-          ></Form.Control>
-        </Form.Group>
-
-        <Form.Group className="my-3" controlId="password">
-          <Form.Label>Password</Form.Label>
-          <InputGroup>
-            <Form.Control
-              type={`${passwordType}`}
-              placeholder="Enter Password"
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-              }}
-            />
-            <Button
-              onClick={showPasswordHandler}
-              variant=""
-              style={{ border: "1px solid black" }}
-            >
-              {showPassword ? <FaEyeSlash /> : <FaEye />}
-            </Button>
-          </InputGroup>
-        </Form.Group>
-
-        <Button
-          variant=""
-          className="my-3"
-          type="submit"
-          style={{ backgroundColor: "rgb(68 177 49)", color: "white" }}
-        >
-          Login
-        </Button>
-      </Form>
-
-      {loginReducer.loading ? (
-        <Loader />
-      ) : (
-        <Row className="py-3">
-          <Col>
-            New User?{" "}
-            <Link to="/register" style={{ color: "rgb(68 177 49)" }}>
-              Register
-            </Link>
-          </Col>
-        </Row>
-      )}
-    </FormContainer>
+    <PublicLayout title="Log in" description="Log in to Quiz Master." narrow>
+      <Card>
+        <h1 className="text-2xl font-bold">Log in</h1>
+        <p className="mt-1 text-qm-muted-text">Use your username or your email address.</p>
+        <form onSubmit={submit} className="mt-qm-6">
+          <FormField label="Username or email" required autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} />
+          <PasswordField label="Password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          {error && <p role="alert" className="mb-qm-4 rounded-qm bg-red-50 px-qm-4 py-qm-3 font-semibold text-red-900">{error}</p>}
+          <Button type="submit" loading={loading} className="w-full">Log in</Button>
+        </form>
+        <p className="mt-qm-6 text-sm text-qm-muted-text">
+          New here? <Link to="/register" className="font-semibold text-qm-primary">Create an account</Link>
+          {" "}or <Link to="/college-registration" className="font-semibold text-qm-primary">register your college</Link>.
+        </p>
+      </Card>
+    </PublicLayout>
   );
 };
 
