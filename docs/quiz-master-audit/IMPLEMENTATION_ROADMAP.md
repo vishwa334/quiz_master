@@ -49,6 +49,7 @@ Each phase = one workload ID, one feature branch, merged to local `devp` after i
 
 ### Phase 4: Teacher & student management
 College admin CRUD of teachers/students, department assignment, bulk CSV import, invite emails (stub until Phase 10). Tests: teacher sees only own department students.
+**Status 2026-12-18:** add member, approve/reject/suspend/reactivate, department assignment and teacher scoping were delivered early in Phase 3. Phase 4 delivered bulk CSV import with one-time credentials, bulk actions, and invite emails through a real queue (email core pulled forward from Phase 10), plus demo site content (4e). Gap found: edit member details and remove member → piece 4f (specs/PHASE4_SPEC.md §6).
 
 ### Phase 5: Individual creators
 Self-registration as CREATOR creates personal INDIVIDUAL organisation; creator profile + public slug; payout details placeholder (no bank data stored until Phase 11 via gateway).
@@ -57,6 +58,7 @@ Self-registration as CREATOR creates personal INDIVIDUAL organisation; creator p
 `quiz` gets owner org, status (DRAFT/PUBLISHED/ARCHIVED state machine), visibility, difficulty, instructions, start/end, duration, max attempts, pass marks, negative marking, shuffle flags, price; `question` (type, marks, negative marks, explanation, bank) + `question_option`; `quiz_question` link for banks/random selection; `quiz_assignment` (department/student). Data migration from option1–4 columns. CSV import/export.
 
 ### Phase 7: Public landing pages & site
+**Status 2026-12-18:** public site pages, admin-editable content and demo content delivered in Phases 3–4; remaining here: public quiz pages, explore with real public quizzes, pre-rendered meta.
 `/quiz/{creator-slug}/{quiz-slug}`, explore, home, legal pages; public read APIs (no auth, published+public only, no answers); pre-rendered meta tags; responsive.
 
 ### Phase 8: Examination engine
@@ -66,6 +68,7 @@ Self-registration as CREATOR creates personal INDIVIDUAL organisation; creator p
 Result fields per Module 5; manual evaluation for descriptive answers; publication settings; PDF (OpenPDF) result card with verification id + public verify endpoint; answer review after publication.
 
 ### Phase 10: Email
+**Status 2026-12-18:** core delivered in Phase 4 (outbox queue, scheduler, retry + fallback, DEV/Gmail/SES/SendGrid, admin log). Remaining here: templates and triggers for every Module 6 event, user notification preferences.
 Spring Mail, `email_template`, `email_outbox` (status, retries, dedupe key), async scheduler; all Module 6 events emitted as domain events after commit.
 
 ### Phase 11: Payments & monetisation (+ Cloudflare email)
