@@ -30,7 +30,7 @@ public enum MembershipStatus {
     /** Illegal transitions are reported as 409 CONFLICT. */
     public void requireMoveTo(MembershipStatus next) {
         if (!canMoveTo(next)) {
-            throw new ConflictException("Membership cannot move from " + this + " to " + next);
+            throw new ConflictException("Membership cannot move from " + this + " to " + next, "INVALID_TRANSITION");
         }
     }
 }

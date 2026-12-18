@@ -13,6 +13,9 @@ import java.util.Optional;
 public interface DepartmentRepository extends JpaRepository<Department, Long>, JpaSpecificationExecutor<Department> {
     Optional<Department> findByIdAndOrganisationId(Long id, Long organisationId);
 
+    /** Every department of the college, any status (bulk import resolves names against it). */
+    List<Department> findByOrganisationId(Long organisationId);
+
     List<Department> findByIdInAndOrganisationId(Collection<Long> ids, Long organisationId);
 
     Optional<Department> findByJoinCodeAndStatus(String joinCode, DepartmentStatus status);

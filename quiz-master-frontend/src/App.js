@@ -43,6 +43,13 @@ import CollegeProfilePage from "./pages/college/CollegeProfilePage";
 import CollegeDepartmentsPage from "./pages/college/CollegeDepartmentsPage";
 import CollegeMembersPage from "./pages/college/CollegeMembersPage";
 import CollegeAuditPage from "./pages/college/CollegeAuditPage";
+import ImportsPage from "./pages/college/ImportsPage";
+import ImportWizardPage from "./pages/college/ImportWizardPage";
+import ImportDetailPage from "./pages/college/ImportDetailPage";
+import CollegeEmailsPage from "./pages/college/CollegeEmailsPage";
+import AdminEmailsPage from "./pages/admin/AdminEmailsPage";
+import AdminEmailSettingsPage from "./pages/admin/AdminEmailSettingsPage";
+import AdminDevMailboxPage from "./pages/admin/AdminDevMailboxPage";
 import TeacherStudentsPage from "./pages/teacher/TeacherStudentsPage";
 import TeacherDepartmentsPage from "./pages/teacher/TeacherDepartmentsPage";
 import StudentDashboardPage from "./pages/student/StudentDashboardPage";
@@ -106,6 +113,9 @@ const App = () => {
           <Route path="/admin/applications" element={<ApplicationsPage />} />
           <Route path="/admin/users" element={<AdminUsersPage />} />
           <Route path="/admin/audit-log" element={<AdminAuditPage />} />
+          <Route path="/admin/emails" element={<AdminEmailsPage />} />
+          <Route path="/admin/email-settings" element={<AdminEmailSettingsPage />} />
+          <Route path="/admin/dev-mailbox" element={<AdminDevMailboxPage />} />
           <Route path="/admin/website" element={<WebsiteContentPage />} />
           <Route path="/adminProfile" element={<AdminProfilePage />} />
           <Route path="/adminCategories" element={<AdminCategoriesPage />} />
@@ -126,6 +136,10 @@ const App = () => {
           <Route path="/college/profile" element={<CollegeProfilePage />} />
           <Route path="/college/departments" element={<CollegeDepartmentsPage />} />
           <Route path="/college/members" element={<CollegeMembersPage />} />
+          <Route path="/college/imports" element={<ImportsPage />} />
+          <Route path="/college/imports/new" element={<ImportWizardPage />} />
+          <Route path="/college/imports/:id" element={<ImportDetailPage />} />
+          <Route path="/college/emails" element={<CollegeEmailsPage />} />
           <Route path="/college/audit-log" element={<CollegeAuditPage />} />
         </Route>
 

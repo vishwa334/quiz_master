@@ -9,6 +9,7 @@ import com.project.quizmasterbackend.exceptions.ConflictException;
 import com.project.quizmasterbackend.exceptions.FieldValidationException;
 import com.project.quizmasterbackend.exceptions.NotFoundException;
 import com.project.quizmasterbackend.models.AuditAction;
+import com.project.quizmasterbackend.models.BulkMemberAction;
 import com.project.quizmasterbackend.models.Department;
 import com.project.quizmasterbackend.models.DepartmentStatus;
 import com.project.quizmasterbackend.models.Membership;
@@ -145,8 +146,7 @@ public class MembershipService {
             user = created.user();
             temporaryPassword = created.temporaryPassword();
         }
-        Membership m = newMembership(user, organisations.getReferenceById(orgId), role, MembershipStatus.ACTIVE, regNo, depts);
-        memberships.save(m);
+        Membership m = createActiveMembership(user, orgId, role, regNo, depts);
         audit.record(ctx.userId(), orgId, AuditAction.MEMBER_CREATED, "MEMBERSHIP", m.getId(), "role=" + role);
         return new CreateMemberResponse(MemberView.from(m, refs(m.getDepartments())), temporaryPassword);
     }
@@ -174,14 +174,79 @@ public class MembershipService {
     private MemberView move(long id, MembershipStatus next, AuditAction action) {
         TenantContext ctx = lookup.requireOrganisation();
         Membership m = lookup.membership(id);
-        m.getStatus().requireMoveTo(next);
         long admins = memberships.countByOrganisation_IdAndRoleAndStatus(ctx.organisationId(), MembershipRole.COLLEGE_ADMIN, MembershipStatus.ACTIVE);
-        MembershipRules.requireAllowed(m, next, ctx.userId(), admins);
+        applyMove(m, next, action, ctx, admins, "");
+        return MemberView.from(m, refs(m.getDepartments()));
+    }
+
+    /** State machine, guard rails, the change and its audit row; the one place every single and bulk change goes through. */
+    private void applyMove(Membership m, MembershipStatus next, AuditAction action, TenantContext ctx, long activeAdmins,
+                           String auditExtra) {
+        m.getStatus().requireMoveTo(next);
+        MembershipRules.requireAllowed(m, next, ctx.userId(), activeAdmins);
         m.setStatus(next);
         m.setDecidedAt(Instant.now());
         m.setDecidedBy(ctx.userId());
-        audit.record(ctx.userId(), ctx.organisationId(), action, "MEMBERSHIP", m.getId(), "role=" + m.getRole());
-        return MemberView.from(m, refs(m.getDepartments()));
+        audit.record(ctx.userId(), ctx.organisationId(), action, "MEMBERSHIP", m.getId(), "role=" + m.getRole() + auditExtra);
+    }
+
+    // ---------------------------------------------------------------- bulk actions
+
+    public static final int MAX_BULK = 200;
+
+    /** Result of one membership in a bulk action. errorCode: NOT_FOUND, INVALID_TRANSITION, LAST_ADMIN or SELF_ACTION. */
+    public record BulkItemResult(long membershipId, boolean ok, String errorCode, String message) {
+    }
+
+    /**
+     * Applies one action to up to 200 memberships of the caller's college. Every id goes through the same state machine
+     * and guard rails as a single action (last admin, self); one failing id never stops the others. An id of another
+     * college is reported exactly like an unknown id. One audit row per changed membership.
+     */
+    @Transactional
+    public List<BulkItemResult> bulk(BulkMemberAction action, List<Long> membershipIds, String reason) {
+        TenantContext ctx = lookup.requireOrganisation();
+        if (membershipIds == null || membershipIds.isEmpty()) {
+            throw new FieldValidationException("membershipIds", "must contain at least one id");
+        }
+        if (membershipIds.contains(null)) throw new FieldValidationException("membershipIds", "must not contain null");
+        List<Long> ids = new ArrayList<>(new LinkedHashSet<>(membershipIds));
+        if (ids.size() > MAX_BULK) {
+            throw new FieldValidationException("membershipIds", "at most " + MAX_BULK + " memberships at a time");
+        }
+        String cleanReason = SpecSupport.hasText(reason) ? reason.trim() : null;
+        if (cleanReason != null && cleanReason.length() > 500) {
+            throw new FieldValidationException("reason", "must be 500 characters or fewer");
+        }
+        String extra = ", bulk" + (cleanReason == null ? "" : ", reason=" + cleanReason);
+
+        long orgId = ctx.organisationId();
+        Map<Long, Membership> found = memberships.findForBulk(ids, orgId).stream()
+                .collect(Collectors.toMap(Membership::getId, m -> m));
+        long admins = memberships.countByOrganisation_IdAndRoleAndStatus(orgId, MembershipRole.COLLEGE_ADMIN, MembershipStatus.ACTIVE);
+
+        List<BulkItemResult> results = new ArrayList<>(ids.size());
+        for (Long id : ids) {
+            Membership m = found.get(id);
+            if (m == null) {
+                results.add(new BulkItemResult(id, false, "NOT_FOUND", "Membership not found"));
+                continue;
+            }
+            boolean wasActiveAdmin = m.getRole() == MembershipRole.COLLEGE_ADMIN && m.getStatus() == MembershipStatus.ACTIVE;
+            try {
+                applyMove(m, action.target(), action.auditAction(), ctx, admins, extra);
+            } catch (ConflictException e) {
+                results.add(new BulkItemResult(id, false, e.reason(), e.getMessage()));
+                continue;
+            }
+            // Keep the last-admin guard right for the rest of the batch.
+            if (m.getRole() == MembershipRole.COLLEGE_ADMIN) {
+                if (wasActiveAdmin) admins--;
+                else if (m.getStatus() == MembershipStatus.ACTIVE) admins++;
+            }
+            results.add(new BulkItemResult(id, true, null, null));
+        }
+        return results;
     }
 
     @Transactional
@@ -279,9 +344,20 @@ public class MembershipService {
     }
 
     public void requireNotPlatformAdmin(User user) {
-        if (user.getRoles() != null && user.getRoles().stream().anyMatch(r -> "ADMIN".equals(r.getRoleName()))) {
+        if (isPlatformAdmin(user)) {
             throw new ConflictException("Platform admin accounts cannot be members of a college");
         }
+    }
+
+    public static boolean isPlatformAdmin(User user) {
+        return user.getRoles() != null && user.getRoles().stream().anyMatch(r -> "ADMIN".equals(r.getRoleName()));
+    }
+
+    /** Saves an ACTIVE membership (college admin "add member" and the bulk import). The caller checks the rules and audits. */
+    @Transactional
+    public Membership createActiveMembership(User user, long orgId, MembershipRole role, String registrationNo, Set<Department> depts) {
+        Membership m = newMembership(user, organisations.getReferenceById(orgId), role, MembershipStatus.ACTIVE, registrationNo, depts);
+        return memberships.save(m);
     }
 
     private static Membership newMembership(User user, Organisation org, MembershipRole role, MembershipStatus status,

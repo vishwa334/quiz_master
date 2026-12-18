@@ -30,6 +30,18 @@ public interface MembershipRepository extends JpaRepository<Membership, Long>, J
             + "where m.id = :id and m.organisation.id = :orgId")
     Optional<Membership> findDetailed(@Param("id") long id, @Param("orgId") long orgId);
 
+    /** The memberships among the ids that belong to the organisation, with their users (bulk actions). */
+    @Query("select m from Membership m join fetch m.user where m.id in :ids and m.organisation.id = :orgId")
+    List<Membership> findForBulk(@Param("ids") Collection<Long> ids, @Param("orgId") long orgId);
+
+    /** (userId, role) pairs of the given users in one organisation, any status (bulk import: roles already held). */
+    @Query("select m.user.userId, m.role from Membership m where m.organisation.id = :orgId and m.user.userId in :userIds")
+    List<Object[]> findRolesOfUsers(@Param("orgId") long orgId, @Param("userIds") Collection<Long> userIds);
+
+    /** Lower-case registration numbers of the college among the given lower-case values (bulk import). */
+    @Query("select lower(m.registrationNo) from Membership m where m.organisation.id = :orgId and lower(m.registrationNo) in :values")
+    List<String> findRegistrationNos(@Param("orgId") long orgId, @Param("values") Collection<String> values);
+
     boolean existsByUser_UserIdAndOrganisation_IdAndRole(long userId, long orgId, MembershipRole role);
 
     @Query("select count(m) > 0 from Membership m where m.organisation.id = :orgId and lower(m.registrationNo) = lower(:regNo)")

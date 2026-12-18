@@ -2,8 +2,8 @@
  "home": {
   "hero": {
    "visible": true,
-   "headline": "Run exams and quizzes your college can trust",
-   "subheadline": "Quiz Master helps colleges, teachers and creators build question banks, run assessments and see results instantly. Students get one simple place to practise and take their tests.",
+   "headline": "Semester exams, placement practice and class quizzes in one place",
+   "subheadline": "Quiz Master helps colleges, teachers and students run quizzes and mock tests with instant results. Colleges manage their own departments, teachers and students, and every college's data stays separate.",
    "image": "",
    "ctas": [
     {
@@ -23,25 +23,25 @@
   "audiences": {
    "visible": true,
    "title": "Built for everyone in the classroom",
-   "subtitle": "Whether you run a college, teach a class or study for an exam, Quiz Master gives you a place of your own.",
+   "subtitle": "Whether you run a college, teach a class or prepare for an exam, Quiz Master gives you a place of your own.",
    "items": [
     {
      "title": "Colleges",
-     "text": "Register your college, organise departments and approve your teachers and students in one place.",
+     "text": "Register your college, organise departments and add your teachers and students, one by one or from a CSV file.",
      "image": "",
      "linkLabel": "Register your college",
      "link": "/college-registration"
     },
     {
      "title": "Teachers",
-     "text": "Prepare questions and quizzes for your departments and review how your students are doing.",
+     "text": "Prepare question banks and quizzes for your departments, then see how each student did.",
      "image": "",
      "linkLabel": "Create an account",
      "link": "/register"
     },
     {
      "title": "Students",
-     "text": "Join your college with a department code, take your quizzes and see your results straight away.",
+     "text": "Join your college with a department code, attempt your quizzes and see your score the moment you submit.",
      "image": "",
      "linkLabel": "Create an account",
      "link": "/register"
@@ -55,6 +55,43 @@
     }
    ]
   },
+  "subjects": {
+   "visible": true,
+   "heading": "Subjects and topics you can build quizzes around",
+   "intro": "Teachers and creators decide what goes into a quiz. These are common areas for semester tests and placement aptitude practice.",
+   "items": [
+    {
+     "title": "Mathematics",
+     "description": "Algebra, calculus, probability and statistics for engineering and science semesters.",
+     "image": ""
+    },
+    {
+     "title": "Physics",
+     "description": "Mechanics, optics, electricity and modern physics for first-year and core papers.",
+     "image": ""
+    },
+    {
+     "title": "Computer Science",
+     "description": "Programming, data structures, databases and networks for department tests.",
+     "image": ""
+    },
+    {
+     "title": "English",
+     "description": "Grammar, vocabulary and comprehension for communication-skills courses.",
+     "image": ""
+    },
+    {
+     "title": "General Knowledge",
+     "description": "Current affairs, history and geography for competitive exam preparation.",
+     "image": ""
+    },
+    {
+     "title": "Aptitude",
+     "description": "Quantitative, logical and verbal reasoning for campus placement practice.",
+     "image": ""
+    }
+   ]
+  },
   "how_it_works": {
    "visible": true,
    "title": "How it works",
@@ -62,47 +99,91 @@
    "steps": [
     {
      "title": "Register or join",
-     "text": "A college applies and is approved by our team. Teachers and students join their college with a department code."
+     "text": "A college applies and our team reviews the application. Once approved, teachers and students join the college with a department code or are added by the college administrator.",
+     "image": ""
     },
     {
      "title": "Prepare and take quizzes",
-     "text": "Teachers prepare questions and quizzes for their departments. Students attempt them when they are ready."
+     "text": "Teachers prepare questions and quizzes for their departments. Students attempt them whenever they are ready.",
+     "image": ""
     },
     {
      "title": "See results instantly",
-     "text": "Scores are calculated as soon as a quiz is submitted, so students and teachers do not have to wait."
+     "text": "Scores are worked out as soon as a quiz is submitted, so students and teachers do not have to wait.",
+     "image": ""
     }
    ]
   },
   "features": {
    "visible": true,
    "title": "What you get",
-   "subtitle": "We are in early access. Features that are still being built are marked as coming soon.",
+   "subtitle": "Quiz Master is in early access. Features that are still being built are marked as coming soon.",
    "items": [
     {
-     "title": "Secure access",
-     "text": "Every person signs in with their own account and sees only what their role allows. Each college's data is kept separate.",
-     "comingSoon": false
+     "title": "Secure, role-based access",
+     "text": "Everyone signs in with their own account and sees only what their role allows. Each college's data is kept separate.",
+     "comingSoon": false,
+     "image": ""
     },
     {
      "title": "Instant results",
      "text": "Quiz scores are worked out the moment a quiz is submitted.",
-     "comingSoon": false
+     "comingSoon": false,
+     "image": ""
     },
     {
      "title": "College workspaces",
-     "text": "Departments, teachers and students managed by the college's own administrators.",
-     "comingSoon": false
+     "text": "Departments, teachers and students managed by the college's own administrators, including bulk student import from a CSV file.",
+     "comingSoon": false,
+     "image": ""
     },
     {
-     "title": "Performance analytics",
-     "text": "Department and student level reports to understand how learners are doing.",
-     "comingSoon": true
+     "title": "Question banks and quizzes",
+     "text": "Teachers build questions and quizzes for their departments and decide who can take them.",
+     "comingSoon": false,
+     "image": ""
     },
     {
-     "title": "Learning management",
-     "text": "Courses, notes and study material alongside your quizzes.",
-     "comingSoon": true
+     "title": "Notes, tutorials and analytics",
+     "text": "Study notes, tutorials and department-level performance reports alongside your quizzes.",
+     "comingSoon": true,
+     "image": ""
+    },
+    {
+     "title": "Certificates and payments",
+     "text": "Certificates for completed courses and online payments for paid content.",
+     "comingSoon": true,
+     "image": ""
+    }
+   ]
+  },
+  "faq": {
+   "visible": true,
+   "heading": "Frequently asked questions",
+   "items": [
+    {
+     "question": "How does my college get started?",
+     "answer": "Fill in the college registration form. Our team reviews every application, and once your college is approved you can sign in as its administrator, set up departments and add teachers and students."
+    },
+    {
+     "question": "How do teachers and students join?",
+     "answer": "They create an account and join the college with a department code, or the college administrator adds them. Administrators can upload a CSV file of up to 1,000 people at once and download the temporary passwords one time."
+    },
+    {
+     "question": "Can I use Quiz Master without a college?",
+     "answer": "You can create an account and explore. Tools for independent creators are still being built and are marked as coming soon."
+    },
+    {
+     "question": "When do students see their results?",
+     "answer": "Scores are calculated as soon as a quiz is submitted, so students see them straight away."
+    },
+    {
+     "question": "Is my college's data kept separate from other colleges?",
+     "answer": "Yes. Every person has their own account and a role, and can only see the data their role allows within their own college."
+    },
+    {
+     "question": "What does it cost?",
+     "answer": "Quiz Master is free during early access and no payment details are collected today. Any future pricing will be announced in advance. Online payments are coming soon."
     }
    ]
   },
@@ -154,11 +235,19 @@
    "sections": [
     {
      "heading": "What we do",
-     "text": "We give colleges a secure place to run assessments, and give teachers and students a simple way to prepare, attempt and review quizzes."
+     "text": "We give colleges a secure place to run quizzes and mock tests, and give teachers and students a simple way to prepare, attempt and review them."
+    },
+    {
+     "heading": "Made for how colleges work",
+     "text": "Colleges have departments, semesters and internal exams. Quiz Master follows that structure: a college is approved by our team, its administrator organises departments, and teachers and students join with a department code."
+    },
+    {
+     "heading": "Practice that leads somewhere",
+     "text": "Semester revision and placement aptitude practice work best when students can attempt a test and see their score at once. That is what we focus on first."
     },
     {
      "heading": "Where we are",
-     "text": "Quiz Master is in early access. Some features, such as analytics, learning content and creator tools, are still being built and are marked as coming soon."
+     "text": "Quiz Master is in early access. Notes, tutorials, certificates, analytics, payments and creator tools are still being built and are marked as coming soon."
     },
     {
      "heading": "Get in touch",
@@ -316,7 +405,8 @@
    "title": "Register your college",
    "intro": "Tell us about your college and the person who will administer it. Our team reviews every application.",
    "notice": "After you apply, your application has the status APPLIED until our team approves it. You can sign in with the account you create here.",
-   "successMessage": "Application received. Status: APPLIED. We will review it and activate your college once it is approved."
+   "successMessage": "Application received. Status: APPLIED. We will review it and activate your college once it is approved.",
+   "image": ""
   }
  }
 }

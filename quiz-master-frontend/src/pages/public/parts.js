@@ -13,9 +13,14 @@ export const ContentButton = ({ label, link, ...rest }) => {
   return null;
 };
 
-/** Content image from the media library; alt is empty (decorative) because content has no alt-text field. */
-export const ContentImage = ({ storageKey, className }) =>
-  storageKey ? <img src={mediaUrl(storageKey)} alt="" loading="lazy" className={className} /> : null;
+/**
+ * Content image: the uploaded media-library image when `storageKey` is set, otherwise the bundled default
+ * illustration (`fallback`), otherwise nothing. Alt is empty (decorative) because content has no alt-text field.
+ */
+export const ContentImage = ({ storageKey, fallback, className }) => {
+  const src = mediaUrl(storageKey) || fallback;
+  return src ? <img src={src} alt="" loading="lazy" className={className} /> : null;
+};
 
 /** Standard page section: centred title + subtitle, then content. Text is always rendered as plain text. */
 export const Section = ({ title, subtitle, children, tone = "plain", id }) => (
@@ -38,5 +43,22 @@ export const PageIntro = ({ title, intro, children }) => (
     <h1 className="text-4xl font-bold text-qm-text">{title}</h1>
     {intro && <p className="mt-qm-4 whitespace-pre-line text-lg text-qm-muted-text">{intro}</p>}
     {children}
+  </div>
+);
+
+/** Question and answer list. Native disclosure elements: keyboard and screen-reader friendly, no script state. */
+export const FaqList = ({ items }) => (
+  <div className="mx-auto max-w-3xl divide-y divide-slate-200 rounded-qm border border-slate-200 bg-qm-surface">
+    {(items || []).map((q, i) => (
+      <details key={i} className="group px-qm-4 py-qm-3">
+        <summary className="cursor-pointer list-none text-lg font-semibold text-qm-text focus:outline-none focus-visible:ring-2 focus-visible:ring-qm-primary">
+          <span className="flex items-center justify-between gap-3">
+            {q.question}
+            <span aria-hidden="true" className="text-qm-primary transition-transform group-open:rotate-45">+</span>
+          </span>
+        </summary>
+        <p className="mt-2 whitespace-pre-line text-qm-muted-text">{q.answer}</p>
+      </details>
+    ))}
   </div>
 );

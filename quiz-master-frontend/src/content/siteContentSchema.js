@@ -35,13 +35,21 @@ export const SITE_PAGES = [
           text("title", "Title", 60), longtext("text", "Text", 300), image("image"), text("linkLabel", "Link label", 40), link("link"),
         ]),
       ]),
+      section("subjects", "Subjects", [
+        text("heading", "Heading", 120), longtext("intro", "Introduction", 300),
+        list("items", "Subjects", 12, "Subject", [text("title", "Title", 60), longtext("description", "Description", 300), image("image")]),
+      ]),
       section("how_it_works", "How it works", [
         text("title", "Title", 120), longtext("subtitle", "Subtitle", 300),
-        list("steps", "Steps", 6, "Step", [text("title", "Title", 80), longtext("text", "Text", 300)]),
+        list("steps", "Steps", 6, "Step", [text("title", "Title", 80), longtext("text", "Text", 300), image("image")]),
       ]),
       section("features", "Features", [
         text("title", "Title", 120), longtext("subtitle", "Subtitle", 300),
-        list("items", "Features", 12, "Feature", [text("title", "Title", 80), longtext("text", "Text", 300), bool("comingSoon", "Mark as coming soon")]),
+        list("items", "Features", 12, "Feature", [text("title", "Title", 80), longtext("text", "Text", 300), bool("comingSoon", "Mark as coming soon"), image("image")]),
+      ]),
+      section("faq", "Frequently asked questions", [
+        text("heading", "Heading", 120),
+        list("items", "Questions", 12, "Question", [text("question", "Question", 200), longtext("answer", "Answer", 1000)]),
       ]),
       section("cta", "Closing call to action", [
         text("headline", "Headline", 120), longtext("text", "Text", 300), text("buttonLabel", "Button label", 40), link("buttonLink", "Button link"),
@@ -100,7 +108,7 @@ export const SITE_PAGES = [
     key: "college_registration", label: "College registration", route: "/college-registration",
     sections: [
       section("intro", "Registration page text", [
-        text("title", "Title", 120), longtext("intro", "Introduction", 600), longtext("notice", "Notice", 300), longtext("successMessage", "Success message", 300),
+        text("title", "Title", 120), longtext("intro", "Introduction", 600), longtext("notice", "Notice", 300), longtext("successMessage", "Success message", 300), image("image"),
       ]),
     ],
   },

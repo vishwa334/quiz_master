@@ -4,7 +4,8 @@ import Card from "../../components/ui/Card";
 import Badge from "../../components/ui/Badge";
 import Button from "../../components/ui/Button";
 import SafeLink from "../../components/ui/SafeLink";
-import { ContentButton, ContentImage, Section } from "./parts";
+import { ContentButton, ContentImage, FaqList, Section } from "./parts";
+import { defaultFor, ILLUSTRATIONS } from "../../assets/illustrations";
 import useSiteContent, { visibleSection } from "../../content/useSiteContent";
 import useSession from "../../lib/useSession";
 import { getToken } from "../../lib/session";
@@ -52,8 +53,10 @@ const LatestQuizzes = () => {
 export const HomeView = ({ sections }) => {
   const hero = visibleSection(sections, "hero");
   const audiences = visibleSection(sections, "audiences");
+  const subjects = visibleSection(sections, "subjects");
   const how = visibleSection(sections, "how_it_works");
   const features = visibleSection(sections, "features");
+  const faq = visibleSection(sections, "faq");
   const cta = visibleSection(sections, "cta");
   return (
     <>
@@ -69,7 +72,7 @@ export const HomeView = ({ sections }) => {
                 ))}
               </div>
             </div>
-            <ContentImage storageKey={hero.image} className="w-full rounded-qm shadow-qm-md" />
+            <ContentImage storageKey={hero.image} fallback={ILLUSTRATIONS.hero} className="w-full rounded-qm shadow-qm-md" />
           </div>
         </section>
       )}
@@ -78,7 +81,7 @@ export const HomeView = ({ sections }) => {
           <div className="grid gap-qm-4 sm:grid-cols-2 lg:grid-cols-4">
             {(audiences.items || []).map((a, i) => (
               <Card key={i} className="flex flex-col">
-                <ContentImage storageKey={a.image} className="mb-qm-3 h-32 w-full rounded-qm object-cover" />
+                <ContentImage storageKey={a.image} fallback={defaultFor("audiences", i)} className="mb-qm-3 h-32 w-full rounded-qm object-cover" />
                 <h3 className="text-lg font-bold">{a.title}</h3>
                 <p className="mt-2 flex-1 whitespace-pre-line text-sm text-qm-muted-text">{a.text}</p>
                 {a.linkLabel && (
@@ -89,11 +92,27 @@ export const HomeView = ({ sections }) => {
           </div>
         </Section>
       )}
+      {subjects && (
+        <Section title={subjects.heading} subtitle={subjects.intro} tone="tint">
+          <ul className="grid gap-qm-4 sm:grid-cols-2 lg:grid-cols-3">
+            {(subjects.items || []).map((sub, i) => (
+              <li key={i} className="flex gap-qm-3 rounded-qm bg-qm-surface p-qm-4 shadow-qm-sm">
+                <ContentImage storageKey={sub.image} fallback={defaultFor("subjects", i)} className="h-16 w-16 shrink-0 rounded-qm object-cover" />
+                <div>
+                  <h3 className="text-lg font-bold">{sub.title}</h3>
+                  <p className="mt-1 whitespace-pre-line text-sm text-qm-muted-text">{sub.description}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
       {how && (
-        <Section title={how.title} subtitle={how.subtitle} tone="tint">
+        <Section title={how.title} subtitle={how.subtitle}>
           <ol className="grid gap-qm-4 md:grid-cols-3">
             {(how.steps || []).map((s, i) => (
               <li key={i} className="rounded-qm bg-qm-surface p-qm-6 shadow-qm-sm">
+                <ContentImage storageKey={s.image} fallback={defaultFor("steps", i)} className="mb-qm-3 h-32 w-full rounded-qm object-cover" />
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-qm-primary font-heading font-bold text-white" aria-hidden="true">{i + 1}</span>
                 <h3 className="mt-qm-3 text-lg font-bold">{s.title}</h3>
                 <p className="mt-1 whitespace-pre-line text-sm text-qm-muted-text">{s.text}</p>
@@ -103,10 +122,11 @@ export const HomeView = ({ sections }) => {
         </Section>
       )}
       {features && (
-        <Section title={features.title} subtitle={features.subtitle}>
+        <Section title={features.title} subtitle={features.subtitle} tone="tint">
           <div className="grid gap-qm-4 sm:grid-cols-2 lg:grid-cols-3">
             {(features.items || []).map((f, i) => (
               <Card key={i}>
+                <ContentImage storageKey={f.image} fallback={defaultFor("features", i)} className="mb-qm-3 h-14 w-14 rounded-qm object-cover" />
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-lg font-bold">{f.title}</h3>
                   {f.comingSoon && <Badge tone="warning">Coming soon</Badge>}
@@ -115,6 +135,11 @@ export const HomeView = ({ sections }) => {
               </Card>
             ))}
           </div>
+        </Section>
+      )}
+      {faq && (
+        <Section title={faq.heading}>
+          <FaqList items={faq.items} />
         </Section>
       )}
       <LatestQuizzes />

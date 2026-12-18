@@ -44,22 +44,33 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiError.of("CONFLICT", e.getMessage()));
     }
 
+    @ExceptionHandler(GoneException.class)
+    public ResponseEntity<ApiError> gone(GoneException e) {
+        return ResponseEntity.status(HttpStatus.GONE).body(ApiError.of(e.code(), e.getMessage()));
+    }
+
     @ExceptionHandler(FieldValidationException.class)
     public ResponseEntity<ApiError> fieldValidation(FieldValidationException e) {
         return ResponseEntity.badRequest().body(ApiError.of("VALIDATION_FAILED", "Request has invalid fields", e.getFields()));
     }
 
     @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
-    public ResponseEntity<ApiError> tooLarge(Exception e) {
+    public ResponseEntity<ApiError> tooLarge(Exception e, jakarta.servlet.http.HttpServletRequest request) {
+        String message = isCsvUpload(request) ? "The file must be 1 MB or smaller" : "Image must be 2 MB or smaller";
         return ResponseEntity.badRequest().body(ApiError.of("VALIDATION_FAILED", "Request has invalid fields",
-                Map.of("file", "Image must be 2 MB or smaller")));
+                Map.of("file", message)));
     }
 
     @ExceptionHandler({org.springframework.web.multipart.MultipartException.class,
             org.springframework.web.multipart.support.MissingServletRequestPartException.class})
-    public ResponseEntity<ApiError> badUpload(Exception e) {
+    public ResponseEntity<ApiError> badUpload(Exception e, jakarta.servlet.http.HttpServletRequest request) {
+        String message = isCsvUpload(request) ? "Choose a CSV file to upload" : "Choose an image to upload";
         return ResponseEntity.badRequest().body(ApiError.of("VALIDATION_FAILED", "Request has invalid fields",
-                Map.of("file", "Choose an image to upload")));
+                Map.of("file", message)));
+    }
+
+    private static boolean isCsvUpload(jakarta.servlet.http.HttpServletRequest request) {
+        return request != null && request.getRequestURI() != null && request.getRequestURI().startsWith("/api/org/imports");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

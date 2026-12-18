@@ -16,6 +16,14 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
     @Query("select u from User u where lower(u.email) = lower(:email)")
     User findByEmail(@Param("email") String email);
 
+    /** The given usernames that already exist (exact match, uses the unique index). */
+    @Query("select u.username from User u where u.username in :names")
+    java.util.List<String> findExistingUsernames(@Param("names") java.util.Collection<String> names);
+
+    /** Users whose lower-case email is among the given lower-case values (bulk import); roles are loaded with them. */
+    @Query("select u from User u where lower(u.email) in :emails")
+    java.util.List<User> findByEmailIn(@Param("emails") java.util.Collection<String> emails);
+
     @Query("select count(u) > 0 from User u where lower(u.email) = lower(:email)")
     boolean existsByEmail(@Param("email") String email);
 }
