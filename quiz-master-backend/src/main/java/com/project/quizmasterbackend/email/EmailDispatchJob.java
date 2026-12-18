@@ -20,7 +20,7 @@ public class EmailDispatchJob {
     }
 
     // fixedDelay: the next run starts after this one ends, so runs never overlap inside one server.
-    @Scheduled(fixedDelayString = "${app.mail.poll-interval:30s}", initialDelayString = "${app.mail.poll-interval:30s}")
+    @Scheduled(fixedDelayString = "${app.mail.poll-interval:PT30S}", initialDelayString = "${app.mail.poll-interval:PT30S}")
     public void run() {
         try {
             int n = dispatcher.runOnce();
