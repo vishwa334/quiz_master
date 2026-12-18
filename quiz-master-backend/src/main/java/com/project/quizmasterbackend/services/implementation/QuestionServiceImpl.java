@@ -65,7 +65,7 @@ public class QuestionServiceImpl implements QuestionService {
         if (ref == null || ref.quizId() == null) {
             throw new IllegalArgumentException("quiz.quizId is required");
         }
-        return access.require(quizRepository.findById(ref.quizId()).orElse(null), ref.quizId());
+        return access.requireManageable(quizRepository.findById(ref.quizId()).orElse(null), ref.quizId());
     }
 
     /** The four option fields as a question draft: blank options are skipped and the answer must point to a filled one. */
@@ -118,11 +118,20 @@ public class QuestionServiceImpl implements QuestionService {
     public QuestionResponse getQuestion(Long quesId) {
         Question q = questionRepository.findById(quesId).filter(LegacyShapes::compatible)
                 .orElseThrow(() -> new NotFoundException("Question", quesId));
-        // The caller must be allowed to see a quiz that holds the question.
+        // The caller must be allowed to take (or, as staff, see) a quiz that holds the question: an exam that has not
+        // opened yet must not give its questions away one by one.
+        ApiException blocked = null;
         for (QuizQuestion l : links.findByQuestionIdIn(List.of(quesId))) {
             Quiz quiz = quizRepository.findById(l.getQuizId()).orElse(null);
-            if (quiz != null && access.canSee(quiz)) return shapeWith(q, views.quiz(quiz));
+            if (quiz == null || !access.canSee(quiz)) continue;
+            try {
+                access.service().requireCanTake(quiz, access.accessOf(quiz), false);
+                return shapeWith(q, views.quiz(quiz));
+            } catch (ApiException e) {
+                if (blocked == null) blocked = e;
+            }
         }
+        if (blocked != null) throw blocked;
         throw new NotFoundException("Question", quesId);
     }
 
@@ -175,7 +184,10 @@ public class QuestionServiceImpl implements QuestionService {
     @Override
     @Transactional(readOnly = true)
     public List<QuestionResponse> getQuestionsByQuiz(Long quizId) {
-        Quiz quiz = access.require(quizRepository.findById(quizId).orElse(null), quizId);
+        // This is the start of an exam for a student: window, attempt limit and exam-engine checks apply (staff are exempt).
+        Quiz quiz = quizRepository.findById(quizId).orElse(null);
+        access.require(quiz, quizId);
+        access.service().requireCanTake(quiz, access.accessOf(quiz), false);
         LegacyQuizView view = views.quiz(quiz);
         List<QuizQuestion> ls = links.findByQuizIdOrderByPositionAscQuestionIdAsc(quizId);
         Map<Long, Question> byId = questionRepository.findAllById(ls.stream().map(QuizQuestion::getQuestionId).toList()).stream()
@@ -193,7 +205,7 @@ public class QuestionServiceImpl implements QuestionService {
     private List<Quiz> visibleQuizzes() {
         long platform = access.platformId();
         List<Quiz> all = quizRepository.findByOwnerOrganisationIdOrderByQuizId(platform);
-        return access.isAdmin() ? all : all.stream().filter(access::canSee).toList();
+        return access.isAdmin() ? all : all.stream().filter(access::canSee).filter(access::listable).toList();
     }
 
     /** Admins get the answer, everyone else the question without it. */

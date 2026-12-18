@@ -88,7 +88,7 @@ public class QuizServiceImpl implements QuizService {
         List<Quiz> list = access.isAdmin()
                 ? quizRepository.findByOwnerOrganisationIdOrderByQuizId(platform)
                 : quizRepository.findByOwnerOrganisationIdAndStatusOrderByQuizId(platform, QuizStatus.PUBLISHED).stream()
-                        .filter(access::canSee).toList();
+                        .filter(access::canSee).filter(access::listable).toList();
         return views.quizzes(list);
     }
 
@@ -107,20 +107,25 @@ public class QuizServiceImpl implements QuizService {
     @Override
     public LegacyQuizView updateQuiz(Long quizId, LegacyQuizRequest changes) {
         QuizActor actor = actors.platform();
-        Quiz existing = requireVisible(quizId);
+        Quiz existing = access.requireManageable(quizRepository.findById(quizId).orElse(null), quizId);
+        QuizStatus before = existing.getStatus();
         existing.setTitle(changes.title());
         existing.setDescription(changes.description());
         applyActive(existing, changes.isActive());
         existing.setCategory(resolveCategory(changes.category()));
         quizRepository.save(existing);
         audit.record(actor.author(), actor.organisationId(), AuditAction.QUIZ_UPDATED, "QUIZ", quizId, "title=" + existing.getTitle() + ", legacy");
+        if (before != existing.getStatus()) {
+            AuditAction moved = existing.getStatus() == QuizStatus.PUBLISHED ? AuditAction.QUIZ_PUBLISHED : AuditAction.QUIZ_UNPUBLISHED;
+            audit.record(actor.author(), actor.organisationId(), moved, "QUIZ", quizId, "legacy isActive flag");
+        }
         return views.quiz(existing);
     }
 
     @Override
     public void deleteQuiz(Long quizId) {
         QuizActor actor = actors.platform();
-        Quiz existing = requireVisible(quizId);
+        Quiz existing = access.requireManageable(quizRepository.findById(quizId).orElse(null), quizId);
         if (quizResultRepository.existsByQuiz(existing)) {
             throw new ConflictException("Quiz already has student results and cannot be deleted. Unpublish it instead.");
         }
@@ -144,7 +149,7 @@ public class QuizServiceImpl implements QuizService {
         List<Quiz> list = access.isAdmin()
                 ? quizRepository.findByOwnerOrganisationIdAndCategoryInOrderByQuizId(platform, wanted)
                 : quizRepository.findByOwnerOrganisationIdAndStatusAndCategoryInOrderByQuizId(platform, QuizStatus.PUBLISHED, wanted).stream()
-                        .filter(access::canSee).toList();
+                        .filter(access::canSee).filter(access::listable).toList();
         return views.quizzes(list);
     }
 

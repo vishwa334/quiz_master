@@ -1,0 +1,134 @@
+package com.project.quizmasterbackend.services;
+
+import com.project.quizmasterbackend.exceptions.ApiException;
+import com.project.quizmasterbackend.exceptions.NotFoundException;
+import com.project.quizmasterbackend.models.MembershipRole;
+import com.project.quizmasterbackend.models.Quiz;
+import com.project.quizmasterbackend.repository.QuizAssignmentRepository;
+import com.project.quizmasterbackend.repository.QuizQuestionRepository;
+import com.project.quizmasterbackend.repository.QuizResultRepository;
+import com.project.quizmasterbackend.support.QuizAccessPolicy;
+import com.project.quizmasterbackend.support.QuizAccessPolicy.Access;
+import com.project.quizmasterbackend.tenant.PlatformOrganisation;
+import com.project.quizmasterbackend.tenant.QuizViewer;
+import com.project.quizmasterbackend.tenant.TenantContext;
+import com.project.quizmasterbackend.tenant.TenantHolder;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+
+import com.project.quizmasterbackend.models.User;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Who may see and take a quiz, with the database lookups the pure {@link QuizAccessPolicy} needs (assignments, attempts,
+ * question types). The legacy exam endpoints and the student exam list use it, so the visibility rules live in one place.
+ * Call inside a transaction.
+ */
+@Service
+public class QuizAccessService {
+
+    private final PlatformOrganisation platform;
+    private final QuizAssignmentRepository assignments;
+    private final QuizResultRepository results;
+    private final QuizQuestionRepository links;
+
+    public QuizAccessService(PlatformOrganisation platform, QuizAssignmentRepository assignments, QuizResultRepository results,
+                             QuizQuestionRepository links) {
+        this.platform = platform;
+        this.assignments = assignments;
+        this.results = results;
+        this.links = links;
+    }
+
+    /** The caller as a viewer, or null for an anonymous visitor. */
+    public QuizViewer viewer() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal())) return null;
+        boolean admin = auth.getAuthorities().stream().anyMatch(a -> "ADMIN".equals(a.getAuthority()));
+        TenantContext ctx = TenantHolder.get();
+        long userId = auth.getPrincipal() instanceof User u ? u.getUserId() : ctx == null ? 0 : ctx.userId();
+        if (ctx == null) return new QuizViewer(userId, admin, null, Set.<MembershipRole>of(), Set.of());
+        Set<MembershipRole> roles = ctx.roles().isEmpty() ? Set.of() : EnumSet.copyOf(ctx.roles());
+        return new QuizViewer(userId, admin, ctx.organisationId(), roles, ctx.studentDepartmentIds());
+    }
+
+    public Access access(Quiz quiz) {
+        return access(quiz, viewer());
+    }
+
+    public Access access(Quiz quiz, QuizViewer viewer) {
+        return QuizAccessPolicy.decide(quiz, viewer, platform.id(), () -> isAssigned(quiz.getQuizId(), viewer));
+    }
+
+    public boolean isAssigned(long quizId, QuizViewer viewer) {
+        if (viewer == null) return false;
+        Collection<Long> depts = viewer.studentDepartmentIds().isEmpty() ? List.of(-1L) : viewer.studentDepartmentIds();
+        return assignments.isAssigned(quizId, viewer.userId(), depts);
+    }
+
+    /** The quiz when the caller may see it, else the same 404 as for a quiz that does not exist. */
+    public Quiz requireView(Quiz quiz, Long id) {
+        if (quiz == null || access(quiz) == Access.NONE) throw new NotFoundException("Quiz", id);
+        return quiz;
+    }
+
+    // ---------------------------------------------------------------- taking a quiz
+
+    /**
+     * Start/submit checks for a participant: the exam window (409 EXAM_NOT_OPEN / EXAM_CLOSED), the attempt limit
+     * (409 ATTEMPTS_EXHAUSTED) and whether the old exam page can show every question (409 REQUIRES_EXAM_ENGINE).
+     * Staff previewing their own quiz are exempt. A submit is accepted until the window end plus the quiz duration,
+     * because a student who started at the last minute still gets their time.
+     */
+    public void requireCanTake(Quiz quiz, Access access, boolean submitting) {
+        if (access == Access.STAFF) return;
+        Instant now = Instant.now();
+        QuizAccessPolicy.WindowState state = QuizAccessPolicy.windowState(quiz, now);
+        if (state == QuizAccessPolicy.WindowState.UPCOMING) {
+            throw new ApiException(HttpStatus.CONFLICT, "EXAM_NOT_OPEN", "This exam has not opened yet.",
+                    Map.of("startsAt", quiz.getStartsAt().toString()));
+        }
+        if (state == QuizAccessPolicy.WindowState.CLOSED && !(submitting && withinSubmitGrace(quiz, now))) {
+            throw new ApiException(HttpStatus.CONFLICT, "EXAM_CLOSED", "This exam is closed.", Map.of("endsAt", quiz.getEndsAt().toString()));
+        }
+        if (quiz.getMaxAttempts() != null) {
+            long used = attemptsUsed(quiz.getQuizId());
+            if (used >= quiz.getMaxAttempts()) {
+                throw new ApiException(HttpStatus.CONFLICT, "ATTEMPTS_EXHAUSTED", "You have used all attempts for this exam.",
+                        Map.of("maxAttempts", String.valueOf(quiz.getMaxAttempts()), "attemptsUsed", String.valueOf(used)));
+            }
+        }
+        if (!links.quizIdsNeedingEngine(List.of(quiz.getQuizId())).isEmpty()) {
+            throw new ApiException(HttpStatus.CONFLICT, "REQUIRES_EXAM_ENGINE", "This quiz opens with the new exam engine.");
+        }
+    }
+
+    /** Same checks without throwing: true when a participant can start the quiz now (lists of questions use it to hide closed quizzes). */
+    public boolean canTake(Quiz quiz, Access access) {
+        try {
+            requireCanTake(quiz, access, false);
+            return true;
+        } catch (ApiException e) {
+            return false;
+        }
+    }
+
+    private static boolean withinSubmitGrace(Quiz quiz, Instant now) {
+        int minutes = quiz.getDurationMinutes() == null ? 0 : quiz.getDurationMinutes();
+        return !now.isAfter(quiz.getEndsAt().plus(Duration.ofMinutes(minutes)));
+    }
+
+    public long attemptsUsed(long quizId) {
+        QuizViewer v = viewer();
+        return v == null ? 0 : results.countByQuiz_QuizIdAndUserId(quizId, v.userId());
+    }
+}

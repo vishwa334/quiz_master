@@ -265,7 +265,7 @@ public class QuizManagementService {
         return quizzes.findByQuizIdAndOwnerOrganisationId(id, actor.organisationId()).orElseThrow(() -> new NotFoundException("Quiz", id));
     }
 
-    private static void requireEditor(QuizActor actor, Quiz quiz) {
+    static void requireEditor(QuizActor actor, Quiz quiz) {
         if (!actor.canEdit(quiz.getCreatedBy())) throw new AccessDeniedException("Only the author or an admin can change this quiz");
     }
 

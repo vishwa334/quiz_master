@@ -37,6 +37,16 @@ public interface QuizQuestionRepository extends JpaRepository<QuizQuestion, Long
             + "where qq.questionId = :questionId and z.status = com.project.quizmasterbackend.models.QuizStatus.PUBLISHED")
     boolean usedInPublishedQuiz(@Param("questionId") long questionId);
 
+    /**
+     * The quizzes among the given ones that the old exam page cannot show: an ACTIVE question that is not single-answer
+     * (multiple choice, short answer, descriptive) or has an option beyond the fourth slot.
+     */
+    @Query("select distinct qq.quizId from QuizQuestion qq join Question q on q.quesId = qq.questionId "
+            + "where qq.quizId in :ids and q.status = com.project.quizmasterbackend.models.QuestionStatus.ACTIVE and ("
+            + "q.type not in (com.project.quizmasterbackend.models.QuestionType.SINGLE_CHOICE, com.project.quizmasterbackend.models.QuestionType.TRUE_FALSE) "
+            + "or exists (select 1 from QuestionOption o where o.question = q and o.position > 4))")
+    List<Long> quizIdsNeedingEngine(@Param("ids") Collection<Long> ids);
+
     @Query("select coalesce(max(qq.position), 0) from QuizQuestion qq where qq.quizId = :quizId")
     int maxPosition(@Param("quizId") long quizId);
 

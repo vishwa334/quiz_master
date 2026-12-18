@@ -27,5 +27,10 @@ public interface QuizRepository extends JpaRepository<Quiz, Long>, JpaSpecificat
 
     List<Quiz> findByOwnerOrganisationIdAndStatusAndCategoryInOrderByQuizId(Long ownerOrganisationId, QuizStatus status, List<Category> categories);
 
+    /** The quiz row locked for the rest of the transaction (attempt limit checks must not race). */
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("select q from Quiz q where q.quizId = :id")
+    Optional<Quiz> lockById(@org.springframework.data.repository.query.Param("id") Long id);
+
     boolean existsByCategory(Category category);
 }

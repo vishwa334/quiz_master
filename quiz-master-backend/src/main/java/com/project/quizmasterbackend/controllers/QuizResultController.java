@@ -46,15 +46,8 @@ public class QuizResultController {
                                         @RequestParam(required = false) Long userId,
                                         @RequestParam Long quizId,
                                         @RequestBody(required = false) HashMap<String, String> answers) {
-        Quiz quiz = quizService.requireVisible(quizId);
-        QuizResult quizResult = new QuizResult();
-        quizResult.setUserId(currentUser.getUserId());
-        quizResult.setQuiz(quiz);
-        quizResult.setTotalObtainedMarks(exam.score(quizId, answers));
-        final ZonedDateTime now = ZonedDateTime.now(ZoneId.of("Asia/Kolkata"));
-        quizResult.setAttemptDatetime(now.toLocalDate().toString() + " " + now.toLocalTime().toString().substring(0, 8));
-        quizResultService.addQuizResult(quizResult);
-        return ResponseEntity.ok(LegacyResultView.of(quizResult, views.quiz(quiz)));
+        QuizResult quizResult = exam.submit(currentUser, quizId, answers);
+        return ResponseEntity.ok(LegacyResultView.of(quizResult, views.quiz(quizResult.getQuiz())));
     }
 
     /** Students always get their own results; an admin may look up any user. */

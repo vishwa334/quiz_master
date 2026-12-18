@@ -84,6 +84,11 @@ public final class TenantContext {
         return teacherDepartmentIds;
     }
 
+    /** Departments of the caller's ACTIVE STUDENT membership. */
+    public Set<Long> studentDepartmentIds() {
+        return studentDepartmentIds;
+    }
+
     /** Departments the caller belongs to as teacher or student. */
     public Set<Long> ownDepartmentIds() {
         Set<Long> all = new HashSet<>(teacherDepartmentIds);
