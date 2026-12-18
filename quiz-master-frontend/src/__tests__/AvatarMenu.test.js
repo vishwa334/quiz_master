@@ -13,7 +13,7 @@ test("shows name, role badge and the account links", () => {
   open();
   expect(screen.getAllByText("Asha Rao").length).toBeGreaterThan(0);
   expect(screen.getAllByText("Teacher").length).toBeGreaterThan(0);
-  expect(screen.getByRole("menuitem", { name: "My dashboard" })).toHaveAttribute("href", "/profile");
+  expect(screen.getByRole("menuitem", { name: "My dashboard" })).toHaveAttribute("href", "/teacher/students");
   expect(screen.getByRole("menuitem", { name: "Change password" })).toHaveAttribute("href", "/change-password");
   expect(screen.getByRole("menuitem", { name: "Logout" })).toBeInTheDocument();
 });
@@ -23,7 +23,7 @@ test("platform admin sees the admin badge and dashboard link", () => {
   renderAt(<AvatarMenu />);
   open();
   expect(screen.getAllByText("Platform admin").length).toBeGreaterThan(0);
-  expect(screen.getByRole("menuitem", { name: "My dashboard" })).toHaveAttribute("href", "/adminProfile");
+  expect(screen.getByRole("menuitem", { name: "My dashboard" })).toHaveAttribute("href", "/admin/dashboard");
 });
 
 test("college switcher is hidden with one college and shown with two", () => {
