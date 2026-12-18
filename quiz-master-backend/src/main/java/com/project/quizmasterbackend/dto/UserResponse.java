@@ -14,6 +14,7 @@ public class UserResponse {
     private final String lastName;
     private final String username;
     private final String phoneNumber;
+    private final String email;
     private final boolean active;
     private final List<RoleView> roles;
 
@@ -23,6 +24,7 @@ public class UserResponse {
         this.lastName = user.getLastName();
         this.username = user.getUsername();
         this.phoneNumber = user.getPhoneNumber();
+        this.email = user.getEmail();
         this.active = user.isActive();
         this.roles = user.getRoles() == null ? List.of()
                 : user.getRoles().stream().filter(r -> r != null).map(r -> new RoleView(r.getRoleName())).collect(Collectors.toList());

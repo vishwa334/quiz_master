@@ -16,6 +16,7 @@ import java.util.function.Function;
 public class JwtUtil {
 
     static final int MIN_SECRET_BYTES = 32;
+    static final String ORG_CLAIM = "org";
 
     private final SecretKey key;
     private final long expirationMs;
@@ -43,13 +44,24 @@ public class JwtUtil {
     }
 
     public String generateToken(UserDetails userDetails) {
+        return generateToken(userDetails, null);
+    }
+
+    /** The optional "org" claim is the active organisation id; it is re-checked against the database on every request. */
+    public String generateToken(UserDetails userDetails, Long organisationId) {
         long now = System.currentTimeMillis();
-        return Jwts.builder()
+        var builder = Jwts.builder()
                 .setSubject(userDetails.getUsername())
                 .setIssuedAt(new Date(now))
-                .setExpiration(new Date(now + expirationMs))
-                .signWith(key)
-                .compact();
+                .setExpiration(new Date(now + expirationMs));
+        if (organisationId != null) builder.claim(ORG_CLAIM, organisationId);
+        return builder.signWith(key).compact();
+    }
+
+    /** Null when the token carries no active organisation. */
+    public Long extractOrganisationId(String token) {
+        Object org = extractAllClaims(token).get(ORG_CLAIM);
+        return org instanceof Number n ? Long.valueOf(n.longValue()) : null;
     }
 
     public boolean validateToken(String token, UserDetails userDetails) {

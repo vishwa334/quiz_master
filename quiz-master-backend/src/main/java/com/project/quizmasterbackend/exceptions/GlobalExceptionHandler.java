@@ -44,6 +44,24 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiError.of("CONFLICT", e.getMessage()));
     }
 
+    @ExceptionHandler(FieldValidationException.class)
+    public ResponseEntity<ApiError> fieldValidation(FieldValidationException e) {
+        return ResponseEntity.badRequest().body(ApiError.of("VALIDATION_FAILED", "Request has invalid fields", e.getFields()));
+    }
+
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiError> tooLarge(Exception e) {
+        return ResponseEntity.badRequest().body(ApiError.of("VALIDATION_FAILED", "Request has invalid fields",
+                Map.of("file", "Image must be 2 MB or smaller")));
+    }
+
+    @ExceptionHandler({org.springframework.web.multipart.MultipartException.class,
+            org.springframework.web.multipart.support.MissingServletRequestPartException.class})
+    public ResponseEntity<ApiError> badUpload(Exception e) {
+        return ResponseEntity.badRequest().body(ApiError.of("VALIDATION_FAILED", "Request has invalid fields",
+                Map.of("file", "Choose an image to upload")));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> invalid(MethodArgumentNotValidException e) {
         Map<String, String> fields = new LinkedHashMap<>();

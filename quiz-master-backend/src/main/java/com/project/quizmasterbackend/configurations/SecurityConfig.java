@@ -44,20 +44,31 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtRequestFilter jwtRequestFilter) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtRequestFilter jwtRequestFilter,
+                                                   ApiErrorWriter errors) throws Exception {
         http.cors(c -> {})
             .csrf(c -> c.disable()) // stateless bearer tokens, no cookies
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+            .exceptionHandling(e -> e
+                .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+                .accessDeniedHandler((req, res, ex) -> errors.write(res, HttpStatus.FORBIDDEN, "FORBIDDEN", "Access denied")))
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/api/register", "/api/login", "/error").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/public/college-applications").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/public/site-content/*", "/api/public/media/*").permitAll()
+                // Phase 3: identity, organisations. Finer rules are @PreAuthorize on the controllers.
+                .requestMatchers("/api/me/memberships").hasAuthority("USER")
+                .requestMatchers("/api/me", "/api/me/**", "/api/auth/switch-organisation").authenticated()
+                .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
+                .requestMatchers("/api/org/**").hasAnyAuthority("ORG_COLLEGE_ADMIN", "ORG_TEACHER", "ORG_STUDENT")
                 .requestMatchers(HttpMethod.GET, "/api/category/**", "/api/quiz/**", "/api/question/**").hasAnyAuthority("USER", "ADMIN")
                 .requestMatchers("/api/category/**", "/api/quiz/**", "/api/question/**").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/quizResult/**").hasAuthority("USER")
                 .requestMatchers(HttpMethod.GET, "/api/quizResult/all/**").hasAuthority("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/quizResult/**").hasAnyAuthority("USER", "ADMIN")
                 .anyRequest().denyAll())
-            .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class)
+            .addFilterAfter(new PasswordChangeRequiredFilter(errors), JwtRequestFilter.class);
         return http.build();
     }
 

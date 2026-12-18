@@ -1,0 +1,78 @@
+/* Quiz Master design system tokens ("Clean education"). One place for colour, type, radius, shadow, spacing. */
+:root {
+  --qm-primary: #3730a3;
+  --qm-primary-600: #4f46e5;
+  --qm-accent: #0d9488;
+  /* Accessible text/button variants: the base accent, success and muted tokens are below 4.5:1 for small text. */
+  --qm-accent-700: #0f766e;
+  --qm-bg: #f8fafc;
+  --qm-surface: #ffffff;
+  --qm-text: #0f172a;
+  --qm-muted: #64748b;
+  --qm-muted-text: #475569;
+  --qm-border: #e2e8f0;
+  --qm-danger: #dc2626;
+  --qm-success: #16a34a;
+  --qm-success-700: #15803d;
+  --qm-radius: 12px;
+  --qm-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.08);
+  --qm-shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.1), 0 2px 4px -2px rgba(15, 23, 42, 0.08);
+  --qm-space-1: 4px;
+  --qm-space-2: 8px;
+  --qm-space-3: 12px;
+  --qm-space-4: 16px;
+  --qm-space-6: 24px;
+  --qm-space-8: 32px;
+  --qm-space-12: 48px;
+  --qm-font-heading: "Quicksand", "Artifakt Element", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --qm-font-body: "Artifakt Element", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+  background: var(--qm-bg);
+  color: var(--qm-text);
+  font-family: var(--qm-font-body);
+}
+
+h1, h2, h3, h4, h5, h6, .qm-heading {
+  font-family: var(--qm-font-heading);
+}
+
+/* Visible keyboard focus everywhere (WCAG 2.4.7). */
+:focus-visible {
+  outline: 2px solid var(--qm-primary-600);
+  outline-offset: 2px;
+}
+
+.qm-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  background: var(--qm-surface);
+  color: var(--qm-primary);
+  padding: 8px 16px;
+  border-radius: 8px;
+  z-index: 100;
+}
+.qm-skip-link:focus {
+  left: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---- Restyle of the existing (react-bootstrap) quiz pages with the design tokens. Behaviour is unchanged. ---- */
+.btn { border-radius: var(--qm-radius); font-family: var(--qm-font-heading); font-weight: 600; }
+.btn-primary, .btn-success { background-color: var(--qm-primary); border-color: var(--qm-primary); }
+.btn-primary:hover, .btn-success:hover, .btn-primary:focus, .btn-success:focus { background-color: var(--qm-primary-600); border-color: var(--qm-primary-600); }
+.btn-outline-primary { color: var(--qm-primary); border-color: var(--qm-primary); }
+.btn-outline-primary:hover { background-color: var(--qm-primary); border-color: var(--qm-primary); }
+.btn-danger { background-color: var(--qm-danger); border-color: var(--qm-danger); }
+.form-control, .form-select { border-radius: var(--qm-radius); border-color: #94a3b8; }
+.form-control:focus, .form-select:focus { border-color: var(--qm-primary-600); box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.25); }
+.card { border-radius: var(--qm-radius); border-color: var(--qm-border); box-shadow: var(--qm-shadow-sm); }
+.table { color: var(--qm-text); }
+.list-group-item { border-color: var(--qm-border); }
+[class$="Page__content"], [class$="Page__container"] { color: var(--qm-text); }
+[class$="Page__content"] > h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; }

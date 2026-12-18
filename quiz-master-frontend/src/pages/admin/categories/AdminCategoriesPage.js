@@ -6,7 +6,6 @@ import { Button, ListGroup } from "react-bootstrap";
 import * as categoriesConstants from "../../../constants/categoriesConstants";
 import Loader from "../../../components/Loader";
 import Message from "../../../components/Message";
-import Sidebar from "../../../components/Sidebar";
 import {
   deleteCategory,
   fetchCategories,
@@ -79,9 +78,6 @@ const AdminCategoriesPage = () => {
 
   return (
     <div className="adminCategoriesPage__container">
-      <div className="adminCategoriesPage__sidebar">
-        <Sidebar />
-      </div>
       <div className="adminCategoriesPage__content">
         <h2>Categories</h2>
         {categories ? (
@@ -118,7 +114,7 @@ const AdminCategoriesPage = () => {
                         style={{
                           margin: "2px 8px",
                           textAlign: "center",
-                          color: "rgb(68 177 49)",
+                          color: "var(--qm-accent-700)",
                           fontWeight: "500",
                           cursor:"pointer"
                         }}

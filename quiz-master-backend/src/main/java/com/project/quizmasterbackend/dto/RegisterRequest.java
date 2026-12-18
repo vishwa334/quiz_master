@@ -1,5 +1,7 @@
 package com.project.quizmasterbackend.dto;
 
+import com.project.quizmasterbackend.models.MembershipRole;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -30,4 +32,21 @@ public class RegisterRequest {
 
     @Size(max = 20)
     private String phoneNumber;
+
+    /** Required for every new account; unique, case-insensitive. Also accepted as login name. */
+    @NotBlank
+    @Email
+    @Size(max = 255)
+    private String email;
+
+    /** Optional: a department join code. With it the account also asks to join that college (membership PENDING). */
+    @Size(max = 12)
+    private String joinCode;
+
+    /** STUDENT or TEACHER; required with joinCode. */
+    private MembershipRole joinAs;
+
+    /** Required when joinAs is STUDENT; unique within the college. */
+    @Size(max = 50)
+    private String registrationNo;
 }

@@ -4,7 +4,6 @@ import { Button, Form } from "react-bootstrap";
 import "./AdminUpdateQuiz.css";
 import swal from "sweetalert";
 import { useDispatch, useSelector } from "react-redux";
-import Sidebar from "../../../components/Sidebar";
 import FormContainer from "../../../components/FormContainer";
 import * as quizzesConstants from "../../../constants/quizzesConstants";
 import { fetchCategories } from "../../../actions/categoriesActions";
@@ -89,9 +88,6 @@ const AdminUpdateQuiz = () => {
 
   return (
     <div className="adminUpdateQuizPage__container">
-      <div className="adminUpdateQuizPage__sidebar">
-        <Sidebar />
-      </div>
       <div className="adminUpdateQuizPage__content">
         <FormContainer>
           <h2>Update Quiz</h2>
@@ -148,7 +144,7 @@ const AdminUpdateQuiz = () => {
             </Form.Group> */}
 
             <Form.Check
-            style={{borderColor:"rgb(68 177 49)"}}
+            style={{borderColor:"var(--qm-accent-700)"}}
               className="my-3"
               type="switch"
               id="publish-switch"

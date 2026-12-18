@@ -36,3 +36,6 @@ build/
 .env
 
 setup-postgres.local.sql
+
+### Uploaded media (MEDIA_DIR) ###
+media/

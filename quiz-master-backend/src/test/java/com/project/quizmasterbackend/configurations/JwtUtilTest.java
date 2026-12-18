@@ -47,4 +47,14 @@ class JwtUtilTest {
         disabled.setActive(false);
         assertThat(jwt.validateToken(token, disabled)).isFalse();
     }
+
+    @Test
+    void organisationClaimRoundTripsAndIsOptional() {
+        JwtUtil jwt = new JwtUtil(SECRET, 60_000);
+        assertThat(jwt.extractOrganisationId(jwt.generateToken(user("alice")))).isNull();
+        String token = jwt.generateToken(user("alice"), 42L);
+        assertThat(jwt.extractOrganisationId(token)).isEqualTo(42L);
+        assertThat(jwt.extractUsername(token)).isEqualTo("alice");
+        assertThat(jwt.validateToken(token, user("alice"))).isTrue();
+    }
 }

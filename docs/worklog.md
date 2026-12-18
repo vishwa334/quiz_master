@@ -6,3 +6,4 @@
 | 20261218-0002 | Phase 1: critical security & stability | Opus 5.5 | low | 2026-12-18 11:20 | 2026-12-18 11:48 | ~28 min (incl. runtime verification) | 1: BUG-18 exam page fix found in browser check |
 | 20261218-0003 | Switch to PostgreSQL 18 | Opus 5.5 | low | 2026-12-18 11:35 | 2026-12-18 11:48 | ~13 min (incl. owner DB setup) | none |
 | 20261218-0004 | Phase 2: platform foundation (Boot 3, Flyway, errors, validation) | Opus 5.5 | low | 2026-12-18 11:50 | 2026-12-18 12:13 | ~23 min | 2: question-delete bug found by API check; test helper name clash |
+| 20261218-0005 | Phase 3 multi-tenant identity, public site, redesign, site content | Opus (lead) low; Sonnet high (3b, 3b-2), medium (3d-1, 3d-2) | 2026-12-18 | 2026-12-18 13:19 | same day | 3b-2/3d none; 2 minor UI findings open |

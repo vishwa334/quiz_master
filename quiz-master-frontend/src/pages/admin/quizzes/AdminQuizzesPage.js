@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Button, ListGroup } from "react-bootstrap";
 import Message from "../../../components/Message";
-import Sidebar from "../../../components/Sidebar";
 import Loader from "../../../components/Loader";
 import { deleteQuiz, fetchQuizzes } from "../../../actions/quizzesActions";
 import * as quizzesConstants from "../../../constants/quizzesConstants";
@@ -70,9 +69,6 @@ const AdminQuizzesPage = () => {
 
   return (
     <div className="adminQuizzesPage__container">
-      <div className="adminQuizzesPage__sidebar">
-        <Sidebar />
-      </div>
       <div className="adminQuizzesPage__content">
         <h2>Quizzes</h2>
         {quizzes ? (
@@ -104,7 +100,7 @@ const AdminQuizzesPage = () => {
                               textAlign: "center",
                               borderRadius: "5px",
                               color: "white",
-                              backgroundColor: "rgb(68 177 49)",
+                              backgroundColor: "var(--qm-accent-700)",
                               margin: "0px 4px",
                             }}
                           >{`Questions`}</div>
@@ -137,7 +133,7 @@ const AdminQuizzesPage = () => {
                             style={{
                               border: "1px solid grey",
                               color: "white",
-                              backgroundColor: "rgb(68 177 49)",
+                              backgroundColor: "var(--qm-accent-700)",
                               width: "100px",
                               padding: "1px",
                               textAlign: "center",

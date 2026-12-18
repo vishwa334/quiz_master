@@ -1,6 +1,6 @@
-import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { BrowserRouter as Router, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import "./App.css";
-import Header from "./components/Header";
 import AdminAddCategoryPage from "./pages/admin/categories/AdminAddCategoryPage";
 import AdminCategoriesPage from "./pages/admin/categories/AdminCategoriesPage";
 import AdminUpdateCategoryPage from "./pages/admin/categories/AdminUpdateCategoryPage";
@@ -13,54 +13,136 @@ import AdminUpdateQuiz from "./pages/admin/quizzes/AdminUpdateQuiz";
 import AdminQuestionsPage from "./pages/admin/questions/AdminQuestionsPage";
 import AdminAddQuestionsPage from "./pages/admin/questions/AdminAddQuestionsPage";
 import AdminUpdateQuestionPage from "./pages/admin/questions/AdminUpdateQuestionPage";
-import UserProfilePage from "./pages/users/UserProfilePage";
 import UserQuizzesPage from "./pages/users/UserQuizzesPage";
 import UserQuizManualPage from "./pages/users/UserQuizManualPage";
 import UserQuestionsPage from "./pages/users/UserQuestionsPage";
 import UserQuizResultPage from "./pages/users/UserQuizResultPage";
 import AdminQuizResultPage from "./pages/admin/AdminQuizResultPage";
 import { ToastContainer } from "react-toastify";
+import "./theme";
+import AppShell from "./components/ui/AppShell";
+import ProtectedRoute from "./components/ui/ProtectedRoute";
+import HomePage from "./pages/public/HomePage";
+import ExplorePage from "./pages/public/ExplorePage";
+import CollegeRegistrationPage from "./pages/public/CollegeRegistrationPage";
+import {
+  AboutPage, PricingPage, ContactPage, TermsPage, PrivacyPage, RefundPage, BecomeCreatorPage,
+} from "./pages/public/ContentPages";
+import ChangePasswordPage from "./pages/ChangePasswordPage";
+import ProfilePage from "./pages/ProfilePage";
+import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
+import AdminUsersPage from "./pages/admin/AdminUsersPage";
+import AdminAuditPage from "./pages/admin/AdminAuditPage";
+import CollegesPage from "./pages/admin/colleges/CollegesPage";
+import ApplicationsPage from "./pages/admin/colleges/ApplicationsPage";
+import CollegeDetailPage from "./pages/admin/colleges/CollegeDetailPage";
+import CreateCollegePage from "./pages/admin/colleges/CreateCollegePage";
+import WebsiteContentPage from "./pages/admin/website/WebsiteContentPage";
+import CollegeDashboardPage from "./pages/college/CollegeDashboardPage";
+import CollegeProfilePage from "./pages/college/CollegeProfilePage";
+import CollegeDepartmentsPage from "./pages/college/CollegeDepartmentsPage";
+import CollegeMembersPage from "./pages/college/CollegeMembersPage";
+import CollegeAuditPage from "./pages/college/CollegeAuditPage";
+import TeacherStudentsPage from "./pages/teacher/TeacherStudentsPage";
+import TeacherDepartmentsPage from "./pages/teacher/TeacherDepartmentsPage";
+import StudentDashboardPage from "./pages/student/StudentDashboardPage";
+import { setApiNavigator } from "./services/apiClient";
 
 
+
+const Area = ({ roles }) => (
+  <ProtectedRoute roles={roles}>
+    <AppShell />
+  </ProtectedRoute>
+);
+
+/** Lets the shared API helper move around the app without a page reload (401 -> login, forced password change). */
+const ApiNavigator = () => {
+  const navigate = useNavigate();
+  useEffect(() => {
+    setApiNavigator((path) => navigate(path, { replace: true }));
+    return () => setApiNavigator(null);
+  }, [navigate]);
+  return null;
+};
 
 const App = () => {
   return (
-    // className="bg-gray-900 min-h-screen"
-    <div > 
-      <Router>
-      
-      <Header />
-      <ToastContainer/>
+    <Router>
+      <ToastContainer />
+      <ApiNavigator />
       <Routes>
-        <Route path="/" element={<LoginPage />} />
+        {/* Public website */}
+        <Route path="/" element={<HomePage />} />
+        <Route path="/explore" element={<ExplorePage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/pricing" element={<PricingPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/refund-policy" element={<RefundPage />} />
+        <Route path="/become-a-creator" element={<BecomeCreatorPage />} />
+        <Route path="/college-registration" element={<CollegeRegistrationPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        <Route path="/adminProfile" element={<AdminProfilePage />} />
-        <Route path="/adminCategories" element={<AdminCategoriesPage />} />
-        <Route path="/adminAddCategory" element={<AdminAddCategoryPage />} />
-        <Route
-          path="/adminUpdateCategory/:catId"
-          element={<AdminUpdateCategoryPage />}
-        />
-        <Route path="/adminQuizzes" element={<AdminQuizzesPage />} />
-        <Route path="/adminAddQuiz" element={<AdminAddQuiz />} />
-        <Route path="/adminUpdateQuiz/:quizId" element={<AdminUpdateQuiz />} />
-        <Route path="/adminQuestions" element={<AdminQuestionsPage />} />
-        <Route path="/adminAddQuestion" element={<AdminAddQuestionsPage />} />
-        <Route path="/adminallResult" element={<AdminQuizResultPage />} />
-        <Route
-          path="/adminUpdateQuestion/:quesId"
-          element={<AdminUpdateQuestionPage />}
-        />
-        <Route path="/profile" element={<UserProfilePage />} />
-        <Route path="/quizzes" element={<UserQuizzesPage />} />
-        <Route path="/quiz/*" element={<UserQuizzesPage />} />
-        <Route path="/quizManual/" element={<UserQuizManualPage />} />
-        <Route path="/questions/" element={<UserQuestionsPage />} />
-        <Route path="/quizResults/" element={<UserQuizResultPage />} />
+
+        {/* Any logged-in person */}
+        <Route element={<Area />}>
+          <Route path="/change-password" element={<ChangePasswordPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/quizzes" element={<UserQuizzesPage />} />
+          <Route path="/quiz/*" element={<UserQuizzesPage />} />
+          <Route path="/quizManual/" element={<UserQuizManualPage />} />
+          <Route path="/questions/" element={<UserQuestionsPage />} />
+          <Route path="/quizResults/" element={<UserQuizResultPage />} />
+        </Route>
+
+        {/* Platform admin */}
+        <Route element={<Area roles={["ADMIN"]} />}>
+          <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+          <Route path="/admin/colleges" element={<CollegesPage />} />
+          <Route path="/admin/colleges/new" element={<CreateCollegePage />} />
+          <Route path="/admin/colleges/:id" element={<CollegeDetailPage />} />
+          <Route path="/admin/applications" element={<ApplicationsPage />} />
+          <Route path="/admin/users" element={<AdminUsersPage />} />
+          <Route path="/admin/audit-log" element={<AdminAuditPage />} />
+          <Route path="/admin/website" element={<WebsiteContentPage />} />
+          <Route path="/adminProfile" element={<AdminProfilePage />} />
+          <Route path="/adminCategories" element={<AdminCategoriesPage />} />
+          <Route path="/adminAddCategory" element={<AdminAddCategoryPage />} />
+          <Route path="/adminUpdateCategory/:catId" element={<AdminUpdateCategoryPage />} />
+          <Route path="/adminQuizzes" element={<AdminQuizzesPage />} />
+          <Route path="/adminAddQuiz" element={<AdminAddQuiz />} />
+          <Route path="/adminUpdateQuiz/:quizId" element={<AdminUpdateQuiz />} />
+          <Route path="/adminQuestions" element={<AdminQuestionsPage />} />
+          <Route path="/adminAddQuestion" element={<AdminAddQuestionsPage />} />
+          <Route path="/adminallResult" element={<AdminQuizResultPage />} />
+          <Route path="/adminUpdateQuestion/:quesId" element={<AdminUpdateQuestionPage />} />
+        </Route>
+
+        {/* College admin */}
+        <Route element={<Area roles={["COLLEGE_ADMIN"]} />}>
+          <Route path="/college/dashboard" element={<CollegeDashboardPage />} />
+          <Route path="/college/profile" element={<CollegeProfilePage />} />
+          <Route path="/college/departments" element={<CollegeDepartmentsPage />} />
+          <Route path="/college/members" element={<CollegeMembersPage />} />
+          <Route path="/college/audit-log" element={<CollegeAuditPage />} />
+        </Route>
+
+        {/* Teacher */}
+        <Route element={<Area roles={["TEACHER"]} />}>
+          <Route path="/teacher/students" element={<TeacherStudentsPage />} />
+          <Route path="/teacher/departments" element={<TeacherDepartmentsPage />} />
+        </Route>
+
+        {/* Student */}
+        <Route element={<Area roles={["STUDENT"]} />}>
+          <Route path="/student/dashboard" element={<StudentDashboardPage />} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
-    </div>
   );
 };
 

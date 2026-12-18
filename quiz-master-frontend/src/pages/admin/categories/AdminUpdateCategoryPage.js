@@ -6,7 +6,6 @@ import swal from "sweetalert";
 import { useParams } from "react-router-dom";
 import * as categoriesConstants from "../../../constants/categoriesConstants";
 import FormContainer from "../../../components/FormContainer";
-import Sidebar from "../../../components/Sidebar";
 import { updateCategory } from "../../../actions/categoriesActions";
 import { useNavigate } from "react-router-dom";
 
@@ -40,9 +39,6 @@ const AdminUpdateCategoryPage = () => {
 
   return (
     <div className="adminUpdateCategoryPage__container">
-      <div className="adminUpdateCategoryPage__sidebar">
-        <Sidebar />
-      </div>
       <div className="adminUpdateCategoryPage__content">
         <FormContainer>
           <h2>Update Category</h2>

@@ -1,11 +1,5 @@
 .adminCategoriesPage__container {
-    display: flex;
-}
-
-.adminCategoriesPage__sidebar {
-    position: sticky;
-    top: 0;
-    height: 100vh;
+    display: block;
 }
 
 .adminCategoriesPage__content {
@@ -27,6 +21,6 @@
     display: block;
     width: 20%;
     margin: 20px auto;
-    background-color: rgb(68 177 49);
+    background-color: var(--qm-accent-700);
     color: white;
 }

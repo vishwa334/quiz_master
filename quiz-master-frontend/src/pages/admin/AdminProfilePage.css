@@ -1,10 +1,5 @@
 .adminProfilePage__container {
-    display: flex;
-}
-
-.adminProfilePage__sidebar {
-    position: sticky;
-    top: 0;
+    display: block;
 }
 
 .adminProfilePage__content {
@@ -15,7 +10,7 @@
 }
 
 .adminProfilePage__content--profilePic {
-    border: 2px solid rgb(68 177 49);
+    border: 2px solid var(--qm-accent-700);
 }
 
 .adminProfilePage__content--table {

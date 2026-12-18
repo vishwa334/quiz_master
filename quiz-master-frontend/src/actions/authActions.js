@@ -28,6 +28,7 @@ export const login = async (dispatch, username, password) => {
     return dispatch({
       type: authConstants.USER_LOGIN_SUCCESS,
       payload: data.user,
+      session: data,
     });
   } else {
     return dispatch({

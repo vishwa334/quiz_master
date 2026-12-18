@@ -4,7 +4,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { Button } from "react-bootstrap";
 import { fetchQuestionsByQuiz } from "../../../actions/questionsActions";
-import Sidebar from "../../../components/Sidebar";
 import Question from "../../../components/Question";
 import Loader from "../../../components/Loader";
 
@@ -36,9 +35,6 @@ const AdminQuestionsPage = () => {
 
   return (
     <div className="adminQuestionsPage__container">
-      <div className="adminQuestionsPage__sidebar">
-        <Sidebar />
-      </div>
       <div className="adminQuestionsPage__content">
         <h2>{`Questions : ${quizTitle}`}</h2>
         <Button

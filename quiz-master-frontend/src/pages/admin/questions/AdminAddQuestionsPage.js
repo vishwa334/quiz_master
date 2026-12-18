@@ -3,7 +3,6 @@ import { Button, Form } from "react-bootstrap";
 import swal from "sweetalert";
 import { addQuestion } from "../../../actions/questionsActions";
 import FormContainer from "../../../components/FormContainer";
-import Sidebar from "../../../components/Sidebar";
 import * as questionsConstants from "../../../constants/questionsConstants";
 import "./AdminAddQuestionsPage.css";
 import { useNavigate } from "react-router-dom";
@@ -58,9 +57,6 @@ const AdminAddQuestionsPage = () => {
 
   return (
     <div className="adminAddQuestionPage__container">
-      <div className="adminAddQuestionPage__sidebar">
-        <Sidebar />
-      </div>
       <div className="adminAddQuestionPage__content">
         <FormContainer>
           <h2>Add Question</h2>

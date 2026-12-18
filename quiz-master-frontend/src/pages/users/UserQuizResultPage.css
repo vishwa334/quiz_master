@@ -1,11 +1,5 @@
 .userQuizResultPage__container {
-    display: flex;
-}
-
-.userQuizResultPage__sidebar {
-    position: sticky;
-    top: 0;
-    height: 100vh;
+    display: block;
 }
 
 .userQuizResultPage__content {

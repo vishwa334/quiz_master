@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import SidebarUser from "../../components/SidebarUser";
 import "./UserQuizzesPage.css";
 import { fetchQuizzes } from "../../actions/quizzesActions";
 import { Card, Col, Row } from "react-bootstrap";
@@ -30,9 +29,6 @@ const UserQuizzesPage = () => {
 
   return (
     <div className="userQuizzesPage__container">
-      <div className="userQuizzesPage__sidebar">
-        <SidebarUser />
-      </div>
 
       <div className="userQuizzesPage__content">
         {quizzes ? (
