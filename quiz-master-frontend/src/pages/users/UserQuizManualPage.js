@@ -12,6 +12,7 @@ const UserQuizManualPage = () => {
   const dispatch = useDispatch();
   const urlParams = new URLSearchParams(window.location.search);
   const quizId = urlParams.get("quizId");
+  const minutesParam = Number(urlParams.get("minutes")) || 0;
 
   const quizzesReducer = useSelector((state) => state.quizzesReducer);
   const [quizzes, setQuizzes] = useState(quizzesReducer.quizzes);
@@ -21,7 +22,7 @@ const UserQuizManualPage = () => {
   const token = JSON.parse(localStorage.getItem("jwtToken"));
 
   const startQuizHandler = (quizTitle, quizId) => {
-    navigate(`/questions/?quizId=${quizId}&quizTitle=${quizTitle}`);
+    navigate(`/questions/?quizId=${quizId}&quizTitle=${encodeURIComponent(quizTitle)}${minutesParam ? `&minutes=${minutesParam}` : ""}`);
   };
 
   useEffect(() => {
@@ -59,7 +60,7 @@ const UserQuizManualPage = () => {
             <ul>
               <li>This quiz is only for practice purpose.</li>
               <li>
-                You have to submit quiz within <strong>{quiz.numOfQuestions * 1}</strong>.
+                You have to submit quiz within <strong>{minutesParam || quiz.numOfQuestions * 2} minutes</strong>.
               </li>
               <li>You can attempt the quiz any number of time.</li>
               <li>
