@@ -7,6 +7,8 @@ import Button from "../../components/ui/Button";
 import { ContentButton, ContentImage, PageIntro } from "./parts";
 import useSiteContent, { visibleSection } from "../../content/useSiteContent";
 import { ILLUSTRATIONS } from "../../assets/illustrations";
+import useSession from "../../lib/useSession";
+import { creatorWorkspace } from "../../lib/session";
 
 /** Wraps a content page: fetches the page content (or uses `sections` for previews) and renders `View`. */
 const makePage = (page, label, View) => {
@@ -121,6 +123,23 @@ export const TermsPage = makePage("terms", "Terms of use", LegalView);
 export const PrivacyPage = makePage("privacy", "Privacy policy", LegalView);
 export const RefundPage = makePage("refund", "Refund policy", LegalView);
 
+/**
+ * "Become a creator" button. The default content link (/register) is smart: logged in -> create the creator profile
+ * (or open the existing one); logged out -> register, then continue to creating the profile. A different link
+ * set by an administrator is used as written.
+ */
+export const CreatorCta = ({ label, link }) => {
+  const { loggedIn, memberships } = useSession();
+  if (!label) return null;
+  if (link && link !== "/register") return <ContentButton label={label} link={link} size="lg" />;
+  if (loggedIn) {
+    return creatorWorkspace(memberships)
+      ? <Button to="/creator/dashboard" size="lg">Go to my creator dashboard</Button>
+      : <Button to="/become-a-creator/start" size="lg">{label}</Button>;
+  }
+  return <Button to="/register" state={{ from: "/become-a-creator/start" }} size="lg">{label}</Button>;
+};
+
 export const BecomeCreatorView = ({ main }) => (
   <>
     <PageIntro title={main.title} intro={main.intro} />
@@ -132,7 +151,7 @@ export const BecomeCreatorView = ({ main }) => (
         ))}
       </div>
       {main.comingSoonNote && <p role="note" className="mt-qm-6 whitespace-pre-line rounded-qm bg-teal-50 px-qm-4 py-qm-3 text-teal-900">{main.comingSoonNote}</p>}
-      <div className="mt-qm-6"><ContentButton label={main.ctaLabel} link={main.ctaLink} size="lg" /></div>
+      <div className="mt-qm-6"><CreatorCta label={main.ctaLabel} link={main.ctaLink} /></div>
     </div>
   </>
 );
