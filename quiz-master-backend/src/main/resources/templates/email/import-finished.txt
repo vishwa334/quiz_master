@@ -1,0 +1,13 @@
+Subject: Member import finished for {{collegeName}}
+
+Hello {{recipientName}},
+
+The member import for {{collegeName}} has finished.
+
+New accounts created: {{createdCount}}
+Existing users added to the college: {{addedCount}}
+Rows skipped: {{skippedCount}}
+
+Review the import here: {{reviewLink}}
+
+Quiz Master

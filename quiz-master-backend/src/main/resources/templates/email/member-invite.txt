@@ -1,0 +1,13 @@
+Subject: You have been added to {{collegeName}} on Quiz Master
+
+Hello {{recipientName}},
+
+You have been added to {{collegeName}} on Quiz Master as {{roleLabel}}.
+
+Your username: {{username}}
+Sign in here: {{loginLink}}
+
+If you were given a temporary password separately, you will be asked to choose a new one after you sign in.
+For your safety this email never contains a password.
+
+Quiz Master
