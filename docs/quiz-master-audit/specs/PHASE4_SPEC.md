@@ -55,6 +55,8 @@ Timeouts 10 s connect / 30 s read for all HTTP/SMTP providers. Logs never includ
 `templates/email/<name>.txt` + `.html` (Thymeleaf or simple `{{var}}` replacement with HTML escaping of all variables). Initial templates: `member-invite` (college name, login link, username — never a password), `import-finished` (to the college admin: counts), `test-email`. Branding: Quiz Master name, indigo header, plain-text alternative always included.
 
 ### 2.6 Cloudflare
+**Deferred by owner 2026-12-18: not built in Phase 4.** Only the CLOUDFLARE enum value + provider extension point exist; selecting it fails startup with "Cloudflare provider not available yet". Research notes kept for later:
+
 Cloudflare Email Service – Email Sending (Beta, researched 2026-12-18 from developers.cloudflare.com/email-service). REST, no Worker needed, no Java SDK → Spring RestClient.
 - `POST https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/email/sending/send`, headers `Authorization: Bearer CLOUDFLARE_API_TOKEN` (permission "Email Sending: Edit"), JSON `{to, from, subject, html, text}`.
 - Success: `{"success":true,"result":{"message_id","delivered":[],"permanent_bounces":[],"queued":[],"suppressed_recipients":[]}}`; treat recipient in permanent_bounces or suppressed_recipients as PERMANENT failure even on HTTP 200; message id = result.message_id.
