@@ -1,5 +1,6 @@
 import axios from "axios";
 import { authHeader } from "../lib/session";
+import { get } from "./apiClient";
 
 /** Turns an ApiError response into one readable message plus a field map. */
 export const readApiError = (error, fallback = "Something went wrong. Please try again.") => {
@@ -8,7 +9,8 @@ export const readApiError = (error, fallback = "Something went wrong. Please try
   return { message: apiError.message || fallback, fields: apiError.fields || {}, status: error.response.status };
 };
 
-const fetchMe = async () => (await axios.get("/api/me", authHeader())).data;
+// fetchMe goes through the shared client: a 401 logs out, a forced password change redirects.
+const fetchMe = () => get("/api/me");
 
 const changePassword = async (currentPassword, newPassword) => {
   await axios.post("/api/me/password", { currentPassword, newPassword }, authHeader());

@@ -82,7 +82,21 @@ export const roleKeys = (user, memberships, activeOrganisationId) => {
   return keys;
 };
 
-export const dashboardPath = (user) => (isPlatformAdmin(user) ? "/adminProfile" : "/profile");
+/** Where "My dashboard" goes for a role key. */
+export const DASHBOARD_BY_ROLE = {
+  PLATFORM_ADMIN: "/admin/dashboard",
+  COLLEGE_ADMIN: "/college/dashboard",
+  TEACHER: "/teacher/students",
+  STUDENT: "/student/dashboard",
+  CREATOR: "/profile",
+  PARTICIPANT: "/profile",
+};
+
+/** Own dashboard of the person; `roleKey` defaults to the role in the stored session. */
+export const dashboardPath = (user, roleKey) => {
+  const key = roleKey || currentRoleKey(user, getMemberships(), getActiveOrganisationId());
+  return DASHBOARD_BY_ROLE[key] || "/profile";
+};
 
 export const fullName = (user) => (user ? [user.firstName, user.lastName].filter(Boolean).join(" ") || user.username || "" : "");
 

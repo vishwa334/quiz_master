@@ -1,0 +1,74 @@
+import axios from "axios";
+import { clearSession, getToken, updateSession } from "../lib/session";
+
+/**
+ * The one HTTP helper for the Phase 3 screens.
+ *  - adds the bearer token,
+ *  - 401 -> the session is cleared and the person goes to /login,
+ *  - 403 PASSWORD_CHANGE_REQUIRED -> the person goes to /change-password,
+ *  - every failure carries `error.api = { message, fields, status, code }` for the screens to show.
+ * Nothing here logs request or response bodies (they can contain temporary passwords and tokens).
+ */
+let navigator = (path) => window.location.assign(path);
+/** Lets the app route without a full reload (App registers its router navigate here). */
+export const setApiNavigator = (fn) => {
+  navigator = fn || ((path) => window.location.assign(path));
+};
+
+export const readApi = (error, fallback = "Something went wrong. Please try again.") => {
+  const body = error && error.response && error.response.data && error.response.data.error;
+  const status = error && error.response ? error.response.status : 0;
+  if (!body) {
+    return { message: status === 0 ? "Cannot reach the server. Check your connection and try again." : fallback, fields: {}, status, code: null };
+  }
+  return { message: body.message || fallback, fields: body.fields || {}, status, code: body.code || null };
+};
+
+let instance = null;
+// Built on first use, so importing this module never touches axios (tests that mock axios keep working).
+const client = () => {
+  if (instance) return instance;
+  instance = axios.create();
+  instance.interceptors.request.use((config) => {
+    const token = getToken();
+    if (token) config.headers = { ...(config.headers || {}), Authorization: `Bearer ${token}` };
+    return config;
+  });
+  instance.interceptors.response.use(
+    (res) => res,
+    (error) => {
+      const api = readApi(error);
+      error.api = api;
+      if (api.status === 401) {
+        clearSession();
+        navigator("/login");
+      } else if (api.status === 403 && api.code === "PASSWORD_CHANGE_REQUIRED") {
+        updateSession({ mustChangePassword: true });
+        navigator("/change-password");
+      }
+      return Promise.reject(error);
+    }
+  );
+  return instance;
+};
+
+/** Query string without empty values. Never put personal data here beyond search text. */
+export const withParams = (params) => {
+  const clean = {};
+  Object.entries(params || {}).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== "") clean[k] = v;
+  });
+  return { params: clean };
+};
+
+export const get = async (url, params) => (await client().get(url, withParams(params))).data;
+export const post = async (url, body) => (await client().post(url, body === undefined ? {} : body)).data;
+export const put = async (url, body) => (await client().put(url, body)).data;
+export const upload = async (url, file) => {
+  const form = new FormData();
+  form.append("file", file);
+  return (await client().post(url, form)).data;
+};
+
+const api = { get, post, put, upload, readApi };
+export default api;
