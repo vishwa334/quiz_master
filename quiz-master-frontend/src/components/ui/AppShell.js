@@ -15,6 +15,7 @@ const NAV = {
     { to: "/admin/dashboard", label: "Dashboard" },
     { to: "/admin/colleges", label: "Colleges" },
     { to: "/admin/applications", label: "Applications" },
+    { to: "/admin/creators", label: "Creators" },
     { to: "/admin/users", label: "Users" },
     { to: "/admin/audit-log", label: "Audit log" },
     { to: "/admin/emails", label: "Email log" },
@@ -48,6 +49,12 @@ const NAV = {
     ...QUIZ_NAV,
     { to: "/explore", label: "Explore" },
     { to: "/profile", label: "My profile" },
+  ],
+  CREATOR: [
+    { to: "/creator/dashboard", label: "Dashboard" },
+    { to: "/creator/profile", label: "Creator profile" },
+    { to: "/creator/link", label: "Public link" },
+    { to: "/profile", label: "My account" },
   ],
   OTHER: [
     { to: "/profile", label: "My profile" },

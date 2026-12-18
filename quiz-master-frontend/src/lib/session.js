@@ -58,6 +58,10 @@ export const switchableMemberships = (memberships) => {
   });
 };
 
+/** Workspace types: a college or an individual creator's own workspace (membership.organisationType). */
+export const isCreatorWorkspace = (m) => !!m && m.organisationType === "INDIVIDUAL";
+export const workspaceTypeLabel = (m) => (isCreatorWorkspace(m) ? "Creator" : "College");
+
 export const ROLE_LABELS = {
   PLATFORM_ADMIN: "Platform admin",
   COLLEGE_ADMIN: "College admin",
@@ -88,7 +92,7 @@ export const DASHBOARD_BY_ROLE = {
   COLLEGE_ADMIN: "/college/dashboard",
   TEACHER: "/teacher/students",
   STUDENT: "/student/dashboard",
-  CREATOR: "/profile",
+  CREATOR: "/creator/dashboard",
   PARTICIPANT: "/profile",
 };
 
@@ -105,3 +109,7 @@ export const initials = (user) => {
   const b = (user && user.lastName ? user.lastName.trim()[0] : "") || "";
   return (a + b || (user && user.username ? user.username[0] : "?")).toUpperCase();
 };
+
+/** The person's own creator workspace (ACTIVE membership of type INDIVIDUAL), or null. */
+export const creatorWorkspace = (memberships) =>
+  switchableMemberships(memberships).find((m) => m.organisationType === "INDIVIDUAL" && m.role === "CREATOR") || null;

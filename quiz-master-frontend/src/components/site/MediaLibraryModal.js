@@ -7,9 +7,12 @@ import siteContentServices from "../../services/siteContentServices";
 import useCursorList from "../../lib/useCursorList";
 import { checkImageFile, IMAGE_RULES } from "../../content/siteContentSchema";
 
-/** Media library: cursor-paged grid of uploaded images, with upload. Calls onSelect(storageKey) when one is chosen. */
-const MediaLibraryModal = ({ open, onClose, onSelect }) => {
-  const { items, loading, error, hasMore, loadMore, setItems } = useCursorList(siteContentServices.listMedia, {}, { limit: 24, enabled: open });
+/**
+ * Media library: cursor-paged grid of uploaded images, with upload. Calls onSelect(storageKey) when one is chosen.
+ * Defaults to the website media library; pass listMedia / uploadMedia for another library (the creator's own images).
+ */
+const MediaLibraryModal = ({ open, onClose, onSelect, listMedia = siteContentServices.listMedia, uploadMedia = siteContentServices.uploadMedia, title = "Media library", emptyText = "Upload your first image to use it on the website." }) => {
+  const { items, loading, error, hasMore, loadMore, setItems } = useCursorList(listMedia, {}, { limit: 24, enabled: open });
   const [uploading, setUploading] = useState(false);
   const [problem, setProblem] = useState(null);
   const input = useRef(null);
@@ -23,7 +26,7 @@ const MediaLibraryModal = ({ open, onClose, onSelect }) => {
     if (precheck) return;
     setUploading(true);
     try {
-      const media = await siteContentServices.uploadMedia(file);
+      const media = await uploadMedia(file);
       setItems((old) => [media, ...old]);
       toast.success("Image uploaded", { position: "top-center" });
       onSelect(media.storageKey);
@@ -35,7 +38,7 @@ const MediaLibraryModal = ({ open, onClose, onSelect }) => {
   };
 
   return (
-    <Modal open={open} title="Media library" onClose={onClose} wide labelledBy="qm-media-title">
+    <Modal open={open} title={title} onClose={onClose} wide labelledBy="qm-media-title">
       <div className="mb-qm-4 flex flex-wrap items-center gap-qm-3">
         <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" id="qm-media-file" onChange={onFile} aria-label="Upload an image" />
         <Button loading={uploading} onClick={() => input.current && input.current.click()}>Upload new image</Button>
@@ -49,7 +52,7 @@ const MediaLibraryModal = ({ open, onClose, onSelect }) => {
         hasMore={hasMore}
         onLoadMore={loadMore}
         emptyTitle="No images yet"
-        emptyText="Upload your first image to use it on the website."
+        emptyText={emptyText}
         renderItem={(m) => (
           <button type="button" onClick={() => onSelect(m.storageKey)} className="block w-full rounded-qm border border-qm-border p-qm-2 text-left hover:border-qm-primary-600">
             <img src={m.url} alt="" loading="lazy" className="h-28 w-full rounded-qm object-cover" />

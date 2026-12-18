@@ -35,3 +35,10 @@ export const canEditMember = (member) => member.status !== "REMOVED";
 export const ACTION_LABELS = {
   approve: "Approve", reject: "Reject", suspend: "Suspend", reactivate: "Reactivate", remove: "Remove from college",
 };
+
+/** Creator workspace (platform admin only): ACTIVE <-> SUSPENDED. */
+export const CREATOR_ACTIONS = {
+  ACTIVE: ["suspend"],
+  SUSPENDED: ["reactivate"],
+};
+export const creatorActions = (status) => CREATOR_ACTIONS[status] || [];
