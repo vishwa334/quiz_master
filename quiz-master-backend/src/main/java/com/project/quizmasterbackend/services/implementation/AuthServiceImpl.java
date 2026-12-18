@@ -1,5 +1,8 @@
 package com.project.quizmasterbackend.services.implementation;
 
+import com.project.quizmasterbackend.dto.RegisterRequest;
+import com.project.quizmasterbackend.dto.UserResponse;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -39,17 +42,24 @@ public class AuthServiceImpl implements AuthService {
     private AuthenticationManager authenticationManager;
 
     @Override
-    public User registerUserService(User user) throws Exception {
-        User temp = userRepository.findByUsername(user.getUsername());
+    public UserResponse registerUserService(RegisterRequest request) throws Exception {
+        User temp = userRepository.findByUsername(request.getUsername());
         if (temp != null) {
             throw new Exception("User Already Exists");
         } else {
             Role role = roleRepository.findById("USER").isPresent() ? roleRepository.findById("USER").get() : null;
             Set<Role> userRoles = new HashSet<>();
             userRoles.add(role);
+            // Build a new entity: id, roles and status can never come from the request.
+            User user = new User();
+            user.setFirstName(request.getFirstName());
+            user.setLastName(request.getLastName());
+            user.setUsername(request.getUsername());
+            user.setPhoneNumber(request.getPhoneNumber());
+            user.setActive(true);
             user.setRoles(userRoles);
-            user.setPassword(passwordEncoder.encode(user.getPassword()));
-            return userRepository.save(user);
+            user.setPassword(passwordEncoder.encode(request.getPassword()));
+            return UserResponse.from(userRepository.save(user));
         }
     }
 
@@ -58,7 +68,7 @@ public class AuthServiceImpl implements AuthService {
         authenticate(loginRequest.getUsername(), loginRequest.getPassword());
         UserDetails userDetails = userDetailsServiceImpl.loadUserByUsername(loginRequest.getUsername());
         String token = jwtUtil.generateToken(userDetails);
-        return new LoginResponse(userRepository.findByUsername(loginRequest.getUsername()), token);
+        return new LoginResponse(UserResponse.from(userRepository.findByUsername(loginRequest.getUsername())), token);
     }
 
     private void authenticate(String username, String password) throws Exception {

@@ -1,5 +1,7 @@
 package com.project.quizmasterbackend.models;
 
+import com.project.quizmasterbackend.dto.UserResponse;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
@@ -8,6 +10,6 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 public class LoginResponse {
-    private User user;
+    private UserResponse user;
     private String jwtToken;
 }
