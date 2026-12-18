@@ -61,3 +61,18 @@ h1, h2, h3, h4, h5, h6, .qm-heading {
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---- Restyle of the existing (react-bootstrap) quiz pages with the design tokens. Behaviour is unchanged. ---- */
+.btn { border-radius: var(--qm-radius); font-family: var(--qm-font-heading); font-weight: 600; }
+.btn-primary, .btn-success { background-color: var(--qm-primary); border-color: var(--qm-primary); }
+.btn-primary:hover, .btn-success:hover, .btn-primary:focus, .btn-success:focus { background-color: var(--qm-primary-600); border-color: var(--qm-primary-600); }
+.btn-outline-primary { color: var(--qm-primary); border-color: var(--qm-primary); }
+.btn-outline-primary:hover { background-color: var(--qm-primary); border-color: var(--qm-primary); }
+.btn-danger { background-color: var(--qm-danger); border-color: var(--qm-danger); }
+.form-control, .form-select { border-radius: var(--qm-radius); border-color: #94a3b8; }
+.form-control:focus, .form-select:focus { border-color: var(--qm-primary-600); box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.25); }
+.card { border-radius: var(--qm-radius); border-color: var(--qm-border); box-shadow: var(--qm-shadow-sm); }
+.table { color: var(--qm-text); }
+.list-group-item { border-color: var(--qm-border); }
+[class$="Page__content"], [class$="Page__container"] { color: var(--qm-text); }
+[class$="Page__content"] > h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; }

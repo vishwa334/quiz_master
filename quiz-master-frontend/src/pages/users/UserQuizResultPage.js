@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import SidebarUser from "../../components/SidebarUser";
 import "./UserQuizResultPage.css";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -34,9 +33,6 @@ const UserQuizResultPage = () => {
 
   return (
     <div className="userQuizResultPage__container">
-      <div className="userQuizResultPage__sidebar">
-        <SidebarUser />
-      </div>
 
       <div className="userQuizResultPage__content">
         { 

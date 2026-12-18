@@ -1,11 +1,5 @@
 .userQuestionsPage__container {
-    display: flex;
-}
-
-.userQuestionsPage__sidebar {
-    position: sticky;
-    top: 0;
-    height: 100vh;
+    display: block;
 }
 
 .userQuestionsPage__content {
@@ -26,7 +20,7 @@
     width: 20%;
     height: 2.5em;
     margin: 20px auto;
-    background-color: rgb(68 177 49);
+    background-color: var(--qm-accent-700);
     color: white;
     justify-content: flex-start;
 }

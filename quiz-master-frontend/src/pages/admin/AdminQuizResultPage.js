@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import SidebarUser from "../../components/SidebarUser";
 import "../users/UserQuizResultPage.css";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -8,7 +7,6 @@ import * as quizResultConstants from "../../constants/quizResultConstants";
 import Message from "../../components/Message";
 import { Link } from "react-router-dom";
 import { Table } from "react-bootstrap";
-import Sidebar from "../../components/Sidebar";
 
 const AdminQuizResultPage = () => {
   const dispatch = useDispatch();
@@ -38,9 +36,6 @@ const AdminQuizResultPage = () => {
 
   return (
     <div className="userQuizResultPage__container">
-      <div className="userQuizResultPage__sidebar">
-        <Sidebar />
-      </div>
 
       <div className="userQuizResultPage__content">
         {quizResults && quizResults.length !== 0 ? (
