@@ -8,6 +8,7 @@ import AdminEmailsPage from "../pages/admin/AdminEmailsPage";
 import AdminDevMailboxPage from "../pages/admin/AdminDevMailboxPage";
 import { navFor } from "../components/ui/AppShell";
 import orgServices from "../services/orgServices";
+import { fmtDateTime } from "../lib/format";
 import adminServices from "../services/adminServices";
 import { renderAt, setSession, membership } from "../testUtils";
 
@@ -61,7 +62,7 @@ test("wizard: upload, preview counts, import, credentials download once", async 
   fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Import" }));
 
   expect(await screen.findByText(/Download now - available once/)).toBeInTheDocument();
-  expect(screen.getByText(/expires 2026-12-19 09:30/)).toBeInTheDocument();
+  expect(screen.getByText(new RegExp(`expires ${fmtDateTime("2026-12-19T09:30:00Z")}`))).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Download credentials (CSV)" }));
   const done = await screen.findByRole("button", { name: "Downloaded" });
   expect(done).toBeDisabled();
@@ -152,4 +153,11 @@ test("navigation items per role", () => {
   expect(links("TEACHER")).not.toContain("/college/imports");
   expect(links("STUDENT")).not.toContain("/admin/emails");
   expect(links("COLLEGE_ADMIN")).not.toContain("/admin/emails");
+});
+
+test("dates show in the viewer's local time as YYYY-MM-DD", () => {
+  const d = new Date("2026-12-19T09:30:00Z");
+  const p = (n) => String(n).padStart(2, "0");
+  expect(fmtDateTime("2026-12-19T09:30:00Z")).toBe(`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`);
+  expect(fmtDateTime(null)).toBe("-");
 });
