@@ -1,0 +1,158 @@
+# Requirements coverage: Modules 1–11 vs phases
+
+Checked 2026-12-18 against the source on branch `feat/20261218-0008-phase5` (Phases 0–5 built) and IMPLEMENTATION_ROADMAP.md. Status per owner's scale: EXISTING / PARTIALLY IMPLEMENTED / MISSING / BROKEN / NEEDS IMPROVEMENT. "Phase" = where it was built or is planned. **NEW** = was not assigned to any phase before this check; now assigned.
+
+## Module 1: Platform administration
+| # | Feature | Status | Phase | Note |
+|---|---|---|---|---|
+| 1 | Admin login | EXISTING | 1–3 | |
+| 2 | Admin dashboard | PARTIALLY | 3 → 13 | Colleges/applications/users counts only; full metrics list in 13 |
+| 3 | Manage colleges | EXISTING | 3 | Create, approve, reject, suspend, reactivate |
+| 4 | Manage individual creators | EXISTING | 5 | List, suspend, reactivate |
+| 5 | Manage teachers (platform-wide) | PARTIALLY | 3 → 13 | Via users list + college detail; per-college teacher drill-down view in 13 |
+| 6 | Manage students (platform-wide) | PARTIALLY | 3 → 13 | Same as 5 |
+| 7 | Manage users and roles | PARTIALLY | 3 | Users list, suspend/reactivate; changing platform roles not built → 13 **NEW** |
+| 8 | Manage departments (platform view) | PARTIALLY | 3 → 13 | College admins manage; read-only platform view in 13 **NEW** |
+| 9 | Categories and subjects | PARTIALLY | 1–2 → 6, 12 | Flat categories exist; subjects/subcategory tree in 6 (quiz) and 12 (LMS) |
+| 10 | Manage all quizzes | PARTIALLY | 1 → 6 | Legacy admin quizzes; owner org + states in 6 |
+| 11 | Public/private quizzes | MISSING | 6, 7 | |
+| 12 | Tutorials, blogs, notes | MISSING | 12 | |
+| 13 | Subscriptions and payments | MISSING | 11 | Subscription model evaluation **NEW** in 11 |
+| 14 | Creator earnings and commissions | MISSING | 11 | |
+| 15 | Refunds and transactions | MISSING | 11 | |
+| 16 | Email templates and notifications | PARTIALLY | 4 → 10 | Templates are files; admin-editable templates **NEW** in 10; email log/retry EXISTING |
+| 17 | Platform settings | MISSING | **NEW** → 13 | Settings screen (sender name, commission default, feature flags) |
+| 18 | Reports and analytics | MISSING | 13 | |
+| 19 | Activate/deactivate/suspend accounts | EXISTING | 3, 5 | Users, colleges, creators |
+| 20 | Platform activity logs | EXISTING | 3 | Audit log with filters |
+| D | Dashboard metrics (15 listed) | MISSING except colleges/users | 13 | Needs quizzes/attempts/payments data from 6, 8, 11 |
+| — | Monitor without touching tenant data | EXISTING | 3 | Platform admin has no college role; read-only views |
+
+## Module 2: College / institution
+| Feature | Status | Phase | Note |
+|---|---|---|---|
+| College → departments → teachers/students hierarchy | EXISTING | 3 | Teacher many departments, student one |
+| College admin per college | EXISTING | 3 | |
+| College profile, departments, teachers, students, assignments | EXISTING | 3, 4, 4f | Incl. CSV import, bulk, edit, remove |
+| Create/manage college quizzes; assign to departments/students | MISSING | 6 | `quiz_assignment` |
+| Schedule examinations, monitor attempts | MISSING | 6, 8 | |
+| Department/teacher/student-wise results, download reports | MISSING | 13 | |
+| Report cards; send results by email | MISSING | 9, 10 | |
+| Teacher: quizzes, question banks, time limit, pass marks, negative marking | MISSING | 6 | |
+| Teacher: view attempts, evaluate descriptive, publish results, result cards, PDF | MISSING | 8, 9 | |
+| Teacher: tutorials, PDF notes, blogs, category-wise | MISSING | 12 | |
+| Teacher isolation (other college, unassigned students) | EXISTING | 3 | Tested; extends to quizzes in 6 |
+| Student: login, profile | EXISTING | 3 | |
+| Student: assigned/upcoming/completed exams, attempt | PARTIALLY | 1 → 6, 8 | Legacy quiz taking works; assignment/scheduling missing |
+| Student: results, performance history | PARTIALLY | 1 → 9, 13 | Own results list exists |
+| Student: result cards, certificates | MISSING | 9 | Certificates **NEW** in 9 |
+| Student: LMS view/download | MISSING | 12 | |
+| Student: exam notification emails | MISSING | 10 | Queue exists |
+| Students see only own results | EXISTING | 1 | Tested |
+
+## Module 3: Individual creator + public landing page
+| Feature | Status | Phase |
+|---|---|---|
+| Independent account, no college | EXISTING | 5 |
+| Quizzes, questions, banks, difficulty, duration, attempts, pass marks | MISSING | 6 |
+| Paid or free quizzes | MISSING | 6 (price field), 11 (payment) |
+| Publish publicly, share link, landing page `/quiz/{creator}/{quiz}` with all listed fields, SEO | MISSING | 7 |
+| Participants, attempts, results, reports, report cards | MISSING | 8, 9, 13 |
+| Earnings reports, payment details | MISSING | 11 (placeholder card EXISTING in 5) |
+| Public creator profile page | EXISTING | 5 (extra, not in brief) |
+| Paid: pay before attempt; free: registration/attempt rules | MISSING | 8 + 11 |
+
+## Module 4: Payments and monetisation
+| Feature | Status | Phase | Note |
+|---|---|---|---|
+| Paid quiz workflow (11 steps) | MISSING | 6, 7, 8, 11 | |
+| Gateway for India | DECIDED | 11 | Owner chose **Stripe + demo fallback**. ⚠ Stripe India: UPI/netbanking support and onboarding are restricted — brief asked for UPI, cards, netbanking. Re-confirm before Phase 11 (Razorpay/Cashfree support all three natively). |
+| Status, history, failed, refunds, transaction ids, receipts | MISSING | 11 | |
+| Webhook verification, idempotency, duplicate prevention, backend verification | MISSING | 11 | Designed in roadmap |
+| Configurable commission, earnings, settlements, refund deductions, dashboards | MISSING | 11, 13 | |
+| Marketplace/split payouts, KYC, tax analysis | MISSING | 11 | Stripe Connect; owner legal/tax input |
+| Subscription model evaluation | MISSING | **NEW** → 11 | Recommend start with per-quiz payments only |
+
+## Module 5: Results, report cards, analytics
+| Feature | Status | Phase | Note |
+|---|---|---|---|
+| Accurate calculation and storage | NEEDS IMPROVEMENT | 1 → 8, 9 | Fixed 5 marks/question today; marks, negative marking, attempted/unattempted, time taken in 8–9 |
+| Result card with all 20 fields, preview, PDF, print, verification id | MISSING | 9 | Logo + grading scheme from owner |
+| Reports per role (admin, college, teacher, creator) | MISSING | 13 | |
+| PDF / Excel / CSV export with 9 filters | MISSING | 13 | CSV export pattern EXISTING (imports) |
+
+## Module 6: Email and notifications
+| Feature | Status | Phase | Note |
+|---|---|---|---|
+| Async queue, retry, failure logging, delivery status, dedupe, configurable sender, never blocks business action | EXISTING | 4 | Real providers need owner credentials |
+| Reusable templates with dynamic data | PARTIALLY | 4 → 10 | 5 templates exist (invite, import-finished, test, creator-welcome) |
+| Welcome, account activation | PARTIALLY | 4–5 | Invite + creator welcome only |
+| **Email verification** | MISSING | **NEW** → 10 | Not in any phase before |
+| **Password reset (forgot password)** | MISSING | **NEW** → 10 | Not in any phase before; users currently cannot recover a password |
+| Exam events (assigned, reminder, scheduled, cancelled, attempt, result) | MISSING | 10 (needs 6, 8, 9) | |
+| Payment events, receipts | MISSING | 11 | |
+| LMS events | MISSING | 12 | |
+| PDF attachments (result card, receipt) | MISSING | 10 | Attachments support in queue **NEW** |
+
+## Module 7: LMS
+All MISSING → Phase 12: categories/subcategories (admin), tutorials (all fields), blogs (rich text, SEO URLs, draft/publish, visibility, search), PDF notes (upload, thumbnail, visibility, download stats, replace, unpublish), per-role permissions, secure storage (local dev, S3 prod), magic-byte checks. Image upload checks and StorageService EXISTING (Phase 3) and will be reused.
+
+## Module 8: Multi-tenant database and authorisation
+| Requirement | Status | Phase |
+|---|---|---|
+| 1 College isolation | EXISTING | 3 (tested) |
+| 2 Teachers only authorised students | EXISTING | 3 (tested) |
+| 3 Students only own results | EXISTING | 1 (tested) |
+| 4 Creators isolated from each other | EXISTING | 5 (media tested); quizzes in 6 |
+| 5 Enforced in Spring Boot | EXISTING | 3 |
+| 6 Ownership checks every API | EXISTING for built APIs | each phase |
+| 7 DB constraints | EXISTING | 2–5 (FKs, uniques, CHECKs) |
+| 8 One user, many roles | EXISTING | 3, 5 |
+| 9 Audit trail admin + financial | EXISTING admin; financial in 11 | 3, 11 |
+| Entities: User, Role, College, Department, membership (teacher/student/creator) | EXISTING | 3, 5 |
+| Quiz, Question, Option, QuizAttempt, AttemptAnswer, Result | PARTIALLY / MISSING | 6, 8, 9 |
+| Tutorial, Blog, LearningNote | MISSING | 12 |
+| Payment, Transaction, Refund, CreatorEarning, Commission, Settlement | MISSING | 11 |
+| EmailNotification | EXISTING (email_outbox) | 4 |
+| Certificate | MISSING | **NEW** → 9 |
+
+## Module 9: Public website
+| Page / block | Status | Phase |
+|---|---|---|
+| Home, About, Explore, Become a creator, College registration, Individual registration, Login, Pricing, Contact, Terms, Privacy, Refund | EXISTING | 3, 4e, 5 (admin-editable) |
+| Public quiz details | MISSING | 7 |
+| Learning resources, Tutorials, Blogs, PDF notes pages | MISSING | 12 |
+| Home: featured/popular/latest quizzes | MISSING | 7 |
+| Home: learning categories, latest tutorials/blogs, popular notes | MISSING | 12 |
+| CTAs for college and creator registration | EXISTING | 3 |
+| Responsive, SEO | PARTIALLY | 3 → 7 | Titles/meta per page; pre-rendering in 7 |
+| Contact form | PARTIALLY | 3 → 10 | Disabled until email (queue now exists) **NEW** in 10 |
+
+## Module 10: Audit and checklist
+| Item | Status | Note |
+|---|---|---|
+| Functionality matrix (Module, Feature, Status, Files, Gap, Priority, Fix) | NEEDS IMPROVEMENT | FUNCTIONALITY_CHECKLIST.md was made in Phase 0 and is now out of date; this file is the current status. **NEW**: refresh FUNCTIONALITY_CHECKLIST with file paths at every phase close |
+| End-to-end verification (frontend → backend → DB) | EXISTING practice | Each phase: tests + real DB + browser |
+
+## Module 11: Phase-wise roadmap
+| Item | Status | Note |
+|---|---|---|
+| Phases 0–15 in suggested order | EXISTING | Roadmap follows it (email core and public site pulled forward) |
+| Per phase: objective, business req., DB, backend, frontend, APIs, security, tests, acceptance, risks, dependencies, DoD | PARTIALLY | Full detail exists in the frozen spec written before each phase (Phases 3, 4, 5). Phases 6–15 in the roadmap are short; each gets its full spec before it starts |
+| Wait for approval, one phase at a time, test before done | EXISTING | Followed |
+
+## Gaps that had no phase (now assigned)
+| Gap | Assigned to |
+|---|---|
+| Forgot password / password reset | Phase 10 (recommend pulling earlier: small, high user value) |
+| Email verification | Phase 10 |
+| Certificates | Phase 9 |
+| Platform settings screen | Phase 13 |
+| Admin-editable email templates | Phase 10 |
+| Change platform roles of a user | Phase 13 |
+| Platform-wide read-only department/teacher/student views | Phase 13 |
+| Subscription model evaluation | Phase 11 |
+| Email attachments (PDF) | Phase 10 |
+| Contact form enable | Phase 10 |
+| Payment gateway re-check (Stripe vs UPI requirement) | Before Phase 11 (owner decision) |
+| Functionality checklist refresh each phase | Every phase close |

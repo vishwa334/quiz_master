@@ -65,16 +65,18 @@ Self-registration as CREATOR creates personal INDIVIDUAL organisation; creator p
 `quiz_attempt` (states NOT_STARTED→IN_PROGRESS→SUBMITTED|EXPIRED→EVALUATED→PUBLISHED; transitions by student, system timer, evaluator), `attempt_answer`, server deadline, autosave API, idempotent submit (unique attempt + version), resume, randomisation per attempt, scheduled expiry job; React: palette, next/prev, mark-for-review, server-synced timer.
 
 ### Phase 9: Results & report cards
+**Added 2026-12-18 (coverage check):** certificates (template, issue on pass, verification id).
 Result fields per Module 5; manual evaluation for descriptive answers; publication settings; PDF (OpenPDF) result card with verification id + public verify endpoint; answer review after publication.
 
 ### Phase 10: Email
-**Status 2026-12-18:** core delivered in Phase 4 (outbox queue, scheduler, retry + fallback, DEV/Gmail/SES/SendGrid, admin log). Remaining here: templates and triggers for every Module 6 event, user notification preferences.
+**Status 2026-12-18:** core delivered in Phase 4 (outbox queue, scheduler, retry + fallback, DEV/Gmail/SES/SendGrid, admin log). Remaining here: templates and triggers for every Module 6 event, user notification preferences. **Added 2026-12-18 (coverage check):** forgot password / password reset, email verification, admin-editable email templates, PDF attachments, enable the public contact form.
 Spring Mail, `email_template`, `email_outbox` (status, retries, dedupe key), async scheduler; all Module 6 events emitted as domain events after commit.
 
 ### Phase 11: Payments & monetisation (+ Cloudflare email)
 **Owner decision 2026-12-18: Stripe replaces Razorpay.** One `PaymentGateway` interface, chosen at startup:
 - **STRIPE** when `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` are set: Stripe Checkout Session (server-created, price from DB never from the client), webhook `checkout.session.completed` / `charge.refunded` verified with the Stripe signature, idempotency keys, refunds via API. Creator payouts later via Stripe Connect (KYC by Stripe).
 - **DEMO** when no Stripe credentials: "Purchase (demo)" completes instantly with no money taken; every demo payment is stored with `gateway=DEMO`, shown with a DEMO badge in the UI and excluded from earnings/settlement reports. A startup warning is logged; DEMO is refused when `APP_ENV=production`.
+**Added 2026-12-18 (coverage check):** subscription model evaluation (recommend per-quiz payments first); re-confirm gateway: the requirement lists UPI, cards and netbanking for India, which Stripe India supports only partly.
 Common: `payment` state machine (CREATED → PENDING → PAID | FAILED | CANCELLED; PAID → REFUNDED/PARTIALLY_REFUNDED), `refund`, `creator_earning`, `commission_config`, `settlement` tables, entitlement check before attempt start, receipts by email through the Phase 4 queue, admin financial dashboard. Note: Stripe accounts in India have onboarding restrictions; confirm eligibility before going live. Real payments still need owner legal/tax guidance.
 
 **Cloudflare email provider (moved here from Phase 4 by owner):** add the `CLOUDFLARE` adapter to the Phase 4 email service using the research notes in specs/PHASE4_SPEC.md §2.6 (REST `…/accounts/{id}/email/sending/send`, Bearer token, beta product); needs the owner's sending domain on Cloudflare.
@@ -83,6 +85,7 @@ Common: `payment` state machine (CREATED → PENDING → PAID | FAILED | CANCELL
 Category tree, tutorials, blogs (rich text sanitised server-side), PDF notes with `StorageService` (local/S3), magic-byte check, size limit, download counter, visibility rules.
 
 ### Phase 13: Dashboards, reports, exports
+**Added 2026-12-18 (coverage check):** platform settings screen, change a user's platform roles, read-only platform-wide views of departments/teachers/students.
 Role dashboards (Admin 15 metrics, college, teacher, creator, student); filters; CSV/Excel (Apache POI)/PDF exports; cursor pagination; tenant isolation tests.
 
 ### Phase 14: Testing & performance
