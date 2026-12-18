@@ -4,7 +4,12 @@ import com.project.quizmasterbackend.dto.CreateMemberRequest;
 import com.project.quizmasterbackend.dto.CreateMemberResponse;
 import com.project.quizmasterbackend.dto.CursorPage;
 import com.project.quizmasterbackend.dto.DepartmentRef;
+import com.project.quizmasterbackend.dto.MemberDetailView;
 import com.project.quizmasterbackend.dto.MemberView;
+import com.project.quizmasterbackend.dto.UpdateMemberRequest;
+import com.project.quizmasterbackend.exceptions.ApiException;
+import org.springframework.http.HttpStatus;
+import com.project.quizmasterbackend.repository.UserRepository;
 import com.project.quizmasterbackend.exceptions.ConflictException;
 import com.project.quizmasterbackend.exceptions.FieldValidationException;
 import com.project.quizmasterbackend.exceptions.NotFoundException;
@@ -59,16 +64,18 @@ public class MembershipService {
     private final DepartmentRepository departments;
     private final OrganisationRepository organisations;
     private final UserProvisioningService provisioning;
+    private final UserRepository users;
     private final AuditService audit;
     private final TenantLookup lookup;
 
     public MembershipService(MembershipRepository memberships, DepartmentRepository departments,
-                             OrganisationRepository organisations, UserProvisioningService provisioning,
+                             OrganisationRepository organisations, UserProvisioningService provisioning, UserRepository users,
                              AuditService audit, TenantLookup lookup) {
         this.memberships = memberships;
         this.departments = departments;
         this.organisations = organisations;
         this.provisioning = provisioning;
+        this.users = users;
         this.audit = audit;
         this.lookup = lookup;
     }
@@ -128,10 +135,33 @@ public class MembershipService {
             regNo = req.registrationNo().trim();
         }
         Set<Department> depts = resolveDepartments(ids, orgId);
-        if (regNo != null) requireFreeRegistrationNo(orgId, regNo);
 
         User user = provisioning.findByEmail(req.email());
+        // A REMOVED membership of the same person and role is brought back (REMOVED -> ACTIVE): the row is reused.
+        Membership removed = null;
+        if (user != null) {
+            Membership existing = memberships.findByUser_UserIdAndOrganisation_IdAndRole(user.getUserId(), orgId, role).orElse(null);
+            if (existing != null && existing.getStatus() == MembershipStatus.REMOVED) removed = existing;
+        }
+        if (regNo != null) {
+            boolean taken = removed != null
+                    ? memberships.existsRegistrationNoExcept(orgId, regNo, removed.getId())
+                    : memberships.existsRegistrationNo(orgId, regNo);
+            if (taken) throw new ConflictException("Registration number is already used in this college");
+        }
         String temporaryPassword = null;
+        if (removed != null) {
+            requireNotPlatformAdmin(user);
+            removed.getStatus().requireReAdd();
+            removed.setStatus(MembershipStatus.ACTIVE);
+            removed.setRegistrationNo(regNo);
+            removed.getDepartments().clear();
+            removed.getDepartments().addAll(depts);
+            removed.setDecidedAt(Instant.now());
+            removed.setDecidedBy(ctx.userId());
+            audit.record(ctx.userId(), orgId, AuditAction.MEMBER_CREATED, "MEMBERSHIP", removed.getId(), "role=" + role + ", re-added");
+            return new CreateMemberResponse(MemberView.from(removed, refs(removed.getDepartments())), null);
+        }
         if (user != null) {
             requireNotPlatformAdmin(user);
             if (memberships.existsByUser_UserIdAndOrganisation_IdAndRole(user.getUserId(), orgId, role)) {
@@ -169,6 +199,98 @@ public class MembershipService {
     @Transactional
     public MemberView reactivate(long id) {
         return move(id, MembershipStatus.ACTIVE, AuditAction.MEMBER_REACTIVATED);
+    }
+
+    /** Removes a member from the college (terminal REMOVED). History, results and the user account are kept. */
+    @Transactional
+    public MemberView remove(long id, String reason) {
+        TenantContext ctx = lookup.requireOrganisation();
+        Membership m = lookup.membership(id);
+        String clean = SpecSupport.hasText(reason) ? reason.trim() : null;
+        if (clean != null && clean.length() > 500) throw new FieldValidationException("reason", "must be 500 characters or fewer");
+        long admins = memberships.countByOrganisation_IdAndRoleAndStatus(ctx.organisationId(), MembershipRole.COLLEGE_ADMIN, MembershipStatus.ACTIVE);
+        applyMove(m, MembershipStatus.REMOVED, AuditAction.MEMBER_REMOVED, ctx, admins, clean == null ? "" : ", reason=" + clean);
+        return MemberView.from(m, refs(m.getDepartments()));
+    }
+
+    // ---------------------------------------------------------------- college admin: edit details
+
+    /** User fields that cannot be edited here: the account is shared with other colleges, or is a platform admin. */
+    public static final List<String> USER_FIELDS = List.of("firstName", "lastName", "email", "phone");
+
+    private List<String> lockedFields(Membership m, long orgId) {
+        User u = m.getUser();
+        boolean locked = isPlatformAdmin(u) || memberships.existsByUser_UserIdAndOrganisation_IdNot(u.getUserId(), orgId);
+        return locked ? USER_FIELDS : List.of();
+    }
+
+    /** What the edit screen needs: the member, the phone number and the locked fields. */
+    @Transactional(readOnly = true)
+    public MemberDetailView detail(long id) {
+        TenantContext ctx = lookup.requireOrganisation();
+        Membership m = lookup.membership(id);
+        return new MemberDetailView(MemberView.from(m, refs(m.getDepartments())), m.getUser().getPhoneNumber(),
+                lockedFields(m, ctx.organisationId()));
+    }
+
+    /**
+     * Edits a member. User fields change the person's account everywhere, so they are applied only when the user has
+     * no memberships in other organisations and is not a platform admin (otherwise they are ignored and listed in
+     * lockedFields); the registration number belongs to this college and is always editable (required for students).
+     * The audit row lists the names of the changed fields only, never the values.
+     */
+    @Transactional
+    public MemberDetailView update(long id, UpdateMemberRequest req) {
+        TenantContext ctx = lookup.requireOrganisation();
+        long orgId = ctx.organisationId();
+        Membership m = lookup.membership(id);
+        if (m.getStatus() == MembershipStatus.REMOVED) {
+            throw new ConflictException("A removed member cannot be edited", "MEMBER_REMOVED");
+        }
+        User u = m.getUser();
+        List<String> locked = lockedFields(m, orgId);
+        List<String> changed = new ArrayList<>();
+
+        String regNo = null;
+        if (m.getRole() == MembershipRole.STUDENT) {
+            if (!SpecSupport.hasText(req.registrationNo())) {
+                throw new FieldValidationException("registrationNo", "is required for students");
+            }
+            regNo = req.registrationNo().trim();
+            if (!regNo.equalsIgnoreCase(m.getRegistrationNo() == null ? "" : m.getRegistrationNo())
+                    && memberships.existsRegistrationNoExcept(orgId, regNo, m.getId())) {
+                throw new ApiException(HttpStatus.CONFLICT, "REGISTRATION_NO_TAKEN",
+                        "Registration number is already used in this college", Map.of("registrationNo", "is already used in this college"));
+            }
+            if (!regNo.equals(m.getRegistrationNo())) changed.add("registrationNo");
+        }
+
+        if (locked.isEmpty()) {
+            String email = req.email().trim();
+            User other = provisioning.findByEmail(email);
+            if (other != null && other.getUserId() != u.getUserId()) {
+                throw new ApiException(HttpStatus.CONFLICT, "EMAIL_TAKEN", "Email is already registered",
+                        Map.of("email", "is already registered"));
+            }
+            String first = req.firstName().trim();
+            String last = SpecSupport.hasText(req.lastName()) ? req.lastName().trim() : null;
+            String phone = SpecSupport.hasText(req.phone()) ? req.phone().trim() : null;
+            if (!first.equals(u.getFirstName())) changed.add("firstName");
+            if (!java.util.Objects.equals(last, u.getLastName())) changed.add("lastName");
+            if (!email.equals(u.getEmail())) changed.add("email");
+            if (!java.util.Objects.equals(phone, u.getPhoneNumber())) changed.add("phone");
+            u.setFirstName(first);
+            u.setLastName(last);
+            u.setEmail(email);
+            u.setPhoneNumber(phone);
+            users.save(u);
+        }
+        if (regNo != null) m.setRegistrationNo(regNo);
+        if (!changed.isEmpty()) {
+            audit.record(ctx.userId(), orgId, AuditAction.MEMBER_UPDATED, "MEMBERSHIP", m.getId(),
+                    "role=" + m.getRole() + ", fields=" + String.join("|", changed));
+        }
+        return new MemberDetailView(MemberView.from(m, refs(m.getDepartments())), u.getPhoneNumber(), locked);
     }
 
     private MemberView move(long id, MembershipStatus next, AuditAction action) {
@@ -267,7 +389,7 @@ public class MembershipService {
 
     /**
      * College admin: all members of the organisation. Teacher: only STUDENT memberships in the teacher's own
-     * departments. Filters: role, status, departmentId (an id of another organisation is a 404), q.
+     * departments. Removed members are hidden unless status=REMOVED is asked for. Filters: role, status, departmentId (an id of another organisation is a 404), q.
      */
     @Transactional(readOnly = true)
     public CursorPage<MemberView> list(MembershipRole role, MembershipStatus status, Long departmentId, String q,
@@ -285,6 +407,7 @@ public class MembershipService {
             Join<Membership, User> user = userJoin(root, query);
             if (role != null) p.add(cb.equal(root.get("role"), role));
             if (status != null) p.add(cb.equal(root.get("status"), status));
+            else p.add(cb.notEqual(root.get("status"), MembershipStatus.REMOVED)); // removed members only on request
             if (departmentId != null) p.add(inDepartments(root, query, cb, Set.of(departmentId)));
             if (teacherOnly) {
                 p.add(cb.equal(root.get("role"), MembershipRole.STUDENT));

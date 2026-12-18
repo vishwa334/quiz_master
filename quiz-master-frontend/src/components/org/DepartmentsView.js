@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { toast } from "react-toastify";
 import PageHeader from "../ui/PageHeader";
 import Button from "../ui/Button";
-import DataTable from "../ui/DataTable";
+import CollectionView from "../ui/CollectionView";
 import FormField from "../ui/FormField";
 import StatusBadge from "../ui/StatusBadge";
 import ActionMenu from "../ui/ActionMenu";
@@ -122,7 +122,7 @@ const DepartmentsView = ({ mode = "admin" }) => {
         </Card>
       )}
       {list.error && <p role="alert" className="mb-qm-3 font-semibold text-qm-danger">{list.error}</p>}
-      <DataTable caption="Departments" columns={columns} rows={list.items} getRowId={(d) => d.id} loading={list.loading} hasMore={list.hasMore} onLoadMore={list.loadMore} emptyTitle={admin ? "No departments yet" : "You are not in any department yet"} emptyText={admin ? "Create your first department above." : "Ask your college admin to add you to a department."} />
+      <CollectionView storageKey={admin ? "departments" : "teacher-departments"} caption="Departments" columns={columns} items={list.items} getKey={(d) => d.id} loading={list.loading} hasMore={list.hasMore} onLoadMore={list.loadMore} emptyTitle={admin ? "No departments yet" : "You are not in any department yet"} emptyText={admin ? "Create your first department above." : "Ask your college admin to add you to a department."} />
       {admin && (
         <>
           <Modal open={!!renaming} title="Rename department" onClose={() => setRenaming(null)} labelledBy="qm-rename-title" footer={<><Button variant="ghost" onClick={() => setRenaming(null)}>Cancel</Button><Button loading={busy} onClick={rename}>Save name</Button></>}>

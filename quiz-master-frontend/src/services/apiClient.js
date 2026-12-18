@@ -21,7 +21,7 @@ export const readApi = (error, fallback = "Something went wrong. Please try agai
   if (!body) {
     return { message: status === 0 ? "Cannot reach the server. Check your connection and try again." : fallback, fields: {}, status, code: null };
   }
-  return { message: body.message || fallback, fields: body.fields || {}, status, code: body.code || null };
+  return { message: body.message || fallback, fields: body.fields || {}, data: body.data || {}, status, code: body.code || null };
 };
 
 let instance = null;

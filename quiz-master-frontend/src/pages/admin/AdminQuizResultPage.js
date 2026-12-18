@@ -1,78 +1,61 @@
+import { fmtDateTime } from "../../lib/format";
 import React, { useEffect, useState } from "react";
-import "../users/UserQuizResultPage.css";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { fetchQuizResult } from "../../actions/quizResultActions";
 import * as quizResultConstants from "../../constants/quizResultConstants";
-import Message from "../../components/Message";
-import { Link } from "react-router-dom";
-import { Table } from "react-bootstrap";
+import PageHeader from "../../components/ui/PageHeader";
+import CollectionView from "../../components/ui/CollectionView";
+import { quizFigures } from "../../components/ui/QuizCard";
+import usePageMeta from "../../lib/usePageMeta";
 
 const AdminQuizResultPage = () => {
+  usePageMeta("All results");
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const quizResultReducer = useSelector((state) => state.quizResultReducer);
   const [quizResults, setQuizResults] = useState(null);
   const token = JSON.parse(localStorage.getItem("jwtToken"));
-  const user = JSON.parse(localStorage.getItem("user"));
-  const userId = user ? user.userId : null;
-
-  const loginReducer = useSelector((state) => state.loginReducer);
-    const user1 = loginReducer.user;
 
   useEffect(() => {
     if (quizResults == null)
       fetchQuizResult(dispatch, null, token).then((data) => {
         if (data.type === quizResultConstants.FETCH_QUIZ_RESULT_SUCCESS) {
           setQuizResults(data.payload);
+        } else {
+          setQuizResults([]);
         }
       });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (!localStorage.getItem("jwtToken")) navigate("/");
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return (
-    <div className="userQuizResultPage__container">
+  const columns = [
+    { key: "quiz", header: "Quiz", render: (r) => <span className="font-semibold">{r.quiz.title}</span> },
+    { key: "quizId", header: "Quiz Id", render: (r) => r.quiz.quizId },
+    { key: "category", header: "Category", render: (r) => (r.quiz.category ? r.quiz.category.title : "-") },
+    { key: "obtained", header: "Obtained marks", render: (r) => r.totalObtainedMarks },
+    { key: "total", header: "Total marks", render: (r) => quizFigures(r.quiz).marks },
+    { key: "date", header: "Date", render: (r) => fmtDateTime(r.attemptDatetime) },
+  ];
 
-      <div className="userQuizResultPage__content">
-        {quizResults && quizResults.length !== 0 ? (
-          <Table bordered className="userQuizResultPage__content--table">
-            <thead>
-              <tr>
-                
-                <th>Quiz Id</th>
-                <th>Quiz Name</th>
-                <th>Category Name</th>
-                <th>Obtained Marks</th>
-                <th>Total Marks</th>
-                <th>Date</th>
-              </tr>
-            </thead>
-            {quizResults.map((r, index) => {
-              return (
-                <tbody key={index}>
-                  <tr>
-                   
-                    <td>{r.quiz.quizId}</td>
-                    <td>{r.quiz.title}</td>
-                    <td>{r.quiz.category.title}</td>
-                    <td>{r.totalObtainedMarks}</td>
-                    <td>{r.quiz.numOfQuestions * 5}</td>
-                    <td>{r.attemptDatetime}</td>
-                  </tr>
-                </tbody>
-              );
-            })}
-          </Table>
-        ) : (
-          <Message>
-            No results to display.
-          </Message>
-        )}
-      </div>
+  return (
+    <div>
+      <PageHeader title="All results" subtitle="Every quiz attempt, newest data first as the server sends it." />
+      <CollectionView
+        storageKey="admin-results"
+        caption="All results"
+        columns={columns}
+        items={quizResults || []}
+        getKey={(r) => r.quizResId ?? `${r.quiz.quizId}-${r.attemptDatetime}`}
+        loading={quizResults === null}
+        emptyTitle="No results to display"
+        emptyText="Results appear here once people attempt quizzes."
+      />
     </div>
   );
 };

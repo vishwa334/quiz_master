@@ -8,3 +8,4 @@
 | 20261218-0004 | Phase 2: platform foundation (Boot 3, Flyway, errors, validation) | Opus 5.5 | low | 2026-12-18 11:50 | 2026-12-18 12:13 | ~23 min | 2: question-delete bug found by API check; test helper name clash |
 | 20261218-0005 | Phase 3 multi-tenant identity, public site, redesign, site content | Opus (lead) low; Sonnet high (3b, 3b-2), medium (3d-1, 3d-2) | 2026-12-18 | 2026-12-18 13:19 | same day | 3b-2/3d none; 2 minor UI findings open |
 | 20261218-0007 | Phase 4 bulk import, email queue + providers, demo site content | Opus low (lead, research); Sonnet high (4b-2, 4b), medium (4e, 4c) | 2026-12-18 | 2026-12-18 16:21 | same day | 2 defects found in browser test, fixed by lead; 4b resumed after usage limit |
+| 20261218-0008 | Phase 5 creators (+4f, 5e) | Opus low (lead); Sonnet high (5b), medium (4f, 5c, 5e) | 2026-12-18 | 2026-12-18 17:28 | same day | 3 small UI defects found in browser, fixed by lead; 1 flaky RTL test under parallel load (Phase 14) |

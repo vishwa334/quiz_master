@@ -53,6 +53,13 @@ import AdminDevMailboxPage from "./pages/admin/AdminDevMailboxPage";
 import TeacherStudentsPage from "./pages/teacher/TeacherStudentsPage";
 import TeacherDepartmentsPage from "./pages/teacher/TeacherDepartmentsPage";
 import StudentDashboardPage from "./pages/student/StudentDashboardPage";
+import AdminCreatorsPage from "./pages/admin/AdminCreatorsPage";
+import CreateCreatorPage from "./pages/creator/CreateCreatorPage";
+import CreatorDashboardPage from "./pages/creator/CreatorDashboardPage";
+import CreatorProfilePage from "./pages/creator/CreatorProfilePage";
+import CreatorLinkPage from "./pages/creator/CreatorLinkPage";
+import PublicCreatorPage from "./pages/creator/PublicCreatorPage";
+import ChooseWorkspacePage from "./pages/ChooseWorkspacePage";
 import { setApiNavigator } from "./services/apiClient";
 
 
@@ -89,12 +96,15 @@ const App = () => {
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/refund-policy" element={<RefundPage />} />
         <Route path="/become-a-creator" element={<BecomeCreatorPage />} />
+        <Route path="/creator/:slug" element={<PublicCreatorPage />} />
+        <Route path="/choose-workspace" element={<ProtectedRoute><ChooseWorkspacePage /></ProtectedRoute>} />
         <Route path="/college-registration" element={<CollegeRegistrationPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 
         {/* Any logged-in person */}
         <Route element={<Area />}>
+          <Route path="/become-a-creator/start" element={<CreateCreatorPage />} />
           <Route path="/change-password" element={<ChangePasswordPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/quizzes" element={<UserQuizzesPage />} />
@@ -111,6 +121,7 @@ const App = () => {
           <Route path="/admin/colleges/new" element={<CreateCollegePage />} />
           <Route path="/admin/colleges/:id" element={<CollegeDetailPage />} />
           <Route path="/admin/applications" element={<ApplicationsPage />} />
+          <Route path="/admin/creators" element={<AdminCreatorsPage />} />
           <Route path="/admin/users" element={<AdminUsersPage />} />
           <Route path="/admin/audit-log" element={<AdminAuditPage />} />
           <Route path="/admin/emails" element={<AdminEmailsPage />} />
@@ -141,6 +152,13 @@ const App = () => {
           <Route path="/college/imports/:id" element={<ImportDetailPage />} />
           <Route path="/college/emails" element={<CollegeEmailsPage />} />
           <Route path="/college/audit-log" element={<CollegeAuditPage />} />
+        </Route>
+
+        {/* Creator (own workspace) */}
+        <Route element={<Area roles={["CREATOR"]} />}>
+          <Route path="/creator/dashboard" element={<CreatorDashboardPage />} />
+          <Route path="/creator/profile" element={<CreatorProfilePage />} />
+          <Route path="/creator/link" element={<CreatorLinkPage />} />
         </Route>
 
         {/* Teacher */}

@@ -2,10 +2,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import PublicLayout from "./PublicLayout";
 import AppShell from "../../components/ui/AppShell";
-import Card from "../../components/ui/Card";
 import Button from "../../components/ui/Button";
-import Badge from "../../components/ui/Badge";
-import EmptyState from "../../components/ui/EmptyState";
+import QuizCollection from "../../components/quiz/QuizCollection";
 import PageHeader from "../../components/ui/PageHeader";
 import FormField from "../../components/ui/FormField";
 import { PageIntro } from "./parts";
@@ -57,25 +55,13 @@ export const QuizExplorer = () => {
           ))}
         </FormField>
       </div>
-      {quizzes === null ? (
-        <p className="text-qm-muted-text" role="status">Loading quizzes...</p>
-      ) : shown.length === 0 ? (
-        <EmptyState title="No quizzes found" text={category ? "There are no quizzes in this category yet." : "No quizzes are available to you yet."} />
-      ) : (
-        <ul className="grid gap-qm-4 sm:grid-cols-2 lg:grid-cols-3">
-          {shown.map((q) => (
-            <li key={q.quizId}>
-              <Card className="flex h-full flex-col">
-                <Badge tone="accent" className="self-start">{q.category && q.category.title}</Badge>
-                <h2 className="mt-2 text-lg font-bold">{q.title}</h2>
-                <p className="mt-1 flex-1 text-sm text-qm-muted-text">{q.description}</p>
-                <p className="mt-2 text-sm text-qm-muted-text">{q.numOfQuestions} questions</p>
-                <Button to={`/quizManual?quizId=${q.quizId}`} className="mt-qm-4">Start quiz</Button>
-              </Card>
-            </li>
-          ))}
-        </ul>
-      )}
+      <QuizCollection
+        quizzes={shown}
+        loading={quizzes === null}
+        storageKey="explore-quizzes"
+        emptyTitle="No quizzes found"
+        emptyText={category ? "There are no quizzes in this category yet." : "No quizzes are available to you yet."}
+      />
     </>
   );
 };

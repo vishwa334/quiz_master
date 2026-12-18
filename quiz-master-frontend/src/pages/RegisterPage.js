@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import PublicLayout from "./public/PublicLayout";
 import Card from "../components/ui/Card";
@@ -16,6 +16,7 @@ const RegisterPage = () => {
   const [busy, setBusy] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const submit = (e) => {
@@ -42,7 +43,7 @@ const RegisterPage = () => {
     setBusy(true);
     register(dispatch, user).then((action) => {
       setBusy(false);
-      if (action.type === authConstants.USER_REGISTER_SUCCESS) navigate("/login");
+      if (action.type === authConstants.USER_REGISTER_SUCCESS) navigate("/login", { state: location.state }); // keeps "continue to ..." (for example becoming a creator)
     });
   };
 
@@ -82,7 +83,7 @@ const RegisterPage = () => {
           </fieldset>
           <Button type="submit" loading={busy} className="w-full">Create account</Button>
         </form>
-        <p className="mt-qm-6 text-sm text-qm-muted-text">Already have an account? <Link to="/login" className="font-semibold text-qm-primary">Log in</Link></p>
+        <p className="mt-qm-6 text-sm text-qm-muted-text">Already have an account? <Link to="/login" state={location.state} className="font-semibold text-qm-primary">Log in</Link></p>
       </Card>
     </PublicLayout>
   );

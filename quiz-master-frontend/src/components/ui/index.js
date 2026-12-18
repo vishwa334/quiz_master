@@ -24,3 +24,5 @@ export { default as LoadingBlock } from "./LoadingBlock";
 export { default as DataGrid } from "./DataGrid";
 export { default as ActionMenu } from "./ActionMenu";
 export { default as FilterBar } from "./FilterBar";
+export { default as CollectionView } from "./CollectionView";
+export { default as QuizCard } from "./QuizCard";

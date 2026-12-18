@@ -5,7 +5,7 @@ import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import FormField from "../components/ui/FormField";
 import StatusBadge from "../components/ui/StatusBadge";
-import DataTable from "../components/ui/DataTable";
+import CollectionView from "../components/ui/CollectionView";
 import LoadingBlock from "../components/ui/LoadingBlock";
 import accountServices from "../services/accountServices";
 import orgServices from "../services/orgServices";
@@ -125,7 +125,7 @@ const ProfilePage = () => {
           <>
             <h2 className="mb-qm-3 text-lg font-bold">My colleges</h2>
             <div className="mb-qm-6">
-              <DataTable caption="My colleges" columns={columns} rows={memberships} getRowId={(m) => m.membershipId} loading={state.loading} emptyTitle="You are not in a college yet" emptyText="Use the form below with a join code from your college." />
+              <CollectionView storageKey="my-colleges" caption="My colleges" columns={columns} items={memberships} getKey={(m) => m.membershipId} loading={state.loading} emptyTitle="You are not in a college yet" emptyText="Use the form below with a join code from your college." />
             </div>
             <JoinCollegeForm onJoined={load} />
           </>

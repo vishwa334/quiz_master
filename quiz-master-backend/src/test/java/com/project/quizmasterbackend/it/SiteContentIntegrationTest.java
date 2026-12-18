@@ -130,7 +130,8 @@ class SiteContentIntegrationTest {
     }
 
     int auditCount(String action) throws Exception {
-        return get(adminToken, "/api/admin/audit-log?action=" + action + "&limit=100", 200).get("items").size();
+        // counted in the database: the API page is capped at 100 rows, which repeated runs on one database exceed
+        return jdbc.queryForObject("select count(*) from audit_log where action = ?", Integer.class, action);
     }
 
     // ------------------------------------------------------------------ public
@@ -406,6 +407,40 @@ class SiteContentIntegrationTest {
             // a missing new section is recreated, an existing one is left alone (ON CONFLICT DO NOTHING)
             assertThat(jdbc.queryForObject("select published_version from site_content where page='home' and section='faq'", Integer.class)).isEqualTo(1);
             assertThat(jdbc.queryForObject("select count(*) from site_content where page='home' and section='subjects'", Integer.class)).isEqualTo(1);
+        });
+    }
+
+    // ------------------------------------------------------------------ V9 creator page copy
+
+    @Test
+    void creatorPageCopyMigrationUpdatesOnlyTheUntouchedV6Seed() throws Exception {
+        String script = new String(getClass().getResourceAsStream("/db/migration/postgresql/V9__creator_page_copy.sql").readAllBytes(), StandardCharsets.UTF_8);
+        var tx = new org.springframework.transaction.support.TransactionTemplate(txManager);
+        String old = "{\"visible\":true,\"title\":\"Become a creator\",\"intro\":\"Creator tools will arrive in a later release.\"}";
+        // untouched V6 state: version 2, draft = published, old intro -> updated to version 3 with a history row
+        tx.executeWithoutResult(status -> {
+            status.setRollbackOnly();
+            jdbc.update("delete from site_content_history where version > 2 and site_content_id = (select id from site_content where page='become_creator' and section='main')");
+            jdbc.update("update site_content set published_version=2, draft_json=?, published_json=? where page='become_creator' and section='main'", old, old);
+            jdbc.execute(script);
+            Map<String, Object> row = jdbc.queryForMap("select published_version, draft_json, published_json from site_content where page='become_creator' and section='main'");
+            assertThat(row.get("published_version")).isEqualTo(3);
+            assertThat(row.get("draft_json").toString()).isEqualTo(row.get("published_json").toString()).contains("free creator profile").doesNotContain("later release");
+            assertThat(jdbc.queryForObject("select count(*) from site_content_history h join site_content c on c.id=h.site_content_id where c.page='become_creator' and c.section='main' and h.version=3", Integer.class)).isEqualTo(1);
+        });
+        // edited by an administrator (draft differs, or published further): left alone
+        tx.executeWithoutResult(status -> {
+            status.setRollbackOnly();
+            jdbc.update("update site_content set published_version=2, draft_json=?, published_json=? where page='become_creator' and section='main'", "{\"visible\":true,\"title\":\"ADMIN DRAFT\"}", old);
+            jdbc.execute(script);
+            assertThat(jdbc.queryForObject("select published_version from site_content where page='become_creator' and section='main'", Integer.class)).isEqualTo(2);
+            assertThat(jdbc.queryForObject("select draft_json from site_content where page='become_creator' and section='main'", String.class)).contains("ADMIN DRAFT");
+        });
+        tx.executeWithoutResult(status -> {
+            status.setRollbackOnly();
+            jdbc.update("update site_content set published_version=3, draft_json=?, published_json=? where page='become_creator' and section='main'", old, old);
+            jdbc.execute(script);
+            assertThat(jdbc.queryForObject("select published_version from site_content where page='become_creator' and section='main'", Integer.class)).isEqualTo(3);
         });
     }
 

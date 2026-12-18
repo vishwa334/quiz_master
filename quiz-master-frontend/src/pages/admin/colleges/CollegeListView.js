@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import PageHeader from "../../../components/ui/PageHeader";
 import Button from "../../../components/ui/Button";
-import DataTable from "../../../components/ui/DataTable";
+import CollectionView from "../../../components/ui/CollectionView";
 import FormField from "../../../components/ui/FormField";
 import FilterBar from "../../../components/ui/FilterBar";
 import StatusBadge from "../../../components/ui/StatusBadge";
@@ -49,11 +49,11 @@ const CollegeListView = ({ title, subtitle, fixedStatus, showCreate }) => {
         )}
       </FilterBar>
       {list.error && <p role="alert" className="mb-qm-3 font-semibold text-qm-danger">{list.error}</p>}
-      <DataTable
+      <CollectionView storageKey={fixedStatus ? "applications" : "colleges"}
         caption={title}
         columns={columns}
-        rows={list.items}
-        getRowId={(c) => c.id}
+        items={list.items}
+        getKey={(c) => c.id}
         loading={list.loading}
         hasMore={list.hasMore}
         onLoadMore={list.loadMore}

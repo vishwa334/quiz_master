@@ -13,10 +13,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class StateMachineTest {
 
     private static final Map<MembershipStatus, Set<MembershipStatus>> MEMBERSHIP_LEGAL = Map.of(
-            MembershipStatus.PENDING, Set.of(MembershipStatus.ACTIVE, MembershipStatus.REJECTED),
-            MembershipStatus.ACTIVE, Set.of(MembershipStatus.SUSPENDED),
-            MembershipStatus.SUSPENDED, Set.of(MembershipStatus.ACTIVE),
-            MembershipStatus.REJECTED, Set.of());
+            MembershipStatus.PENDING, Set.of(MembershipStatus.ACTIVE, MembershipStatus.REJECTED, MembershipStatus.REMOVED),
+            MembershipStatus.ACTIVE, Set.of(MembershipStatus.SUSPENDED, MembershipStatus.REMOVED),
+            MembershipStatus.SUSPENDED, Set.of(MembershipStatus.ACTIVE, MembershipStatus.REMOVED),
+            MembershipStatus.REJECTED, Set.of(),
+            MembershipStatus.REMOVED, Set.of());
 
     private static final Map<OrganisationStatus, Set<OrganisationStatus>> ORGANISATION_LEGAL = Map.of(
             OrganisationStatus.APPLIED, Set.of(OrganisationStatus.ACTIVE, OrganisationStatus.REJECTED),

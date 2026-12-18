@@ -5,7 +5,7 @@ import { toast } from "react-toastify";
 import Avatar from "./Avatar";
 import Badge from "./Badge";
 import useSession from "../../lib/useSession";
-import { ROLE_LABELS, clearSession, currentRoleKey, dashboardPath, fullName, switchableMemberships, updateSession } from "../../lib/session";
+import { ROLE_LABELS, clearSession, currentRoleKey, dashboardPath, fullName, isCreatorWorkspace, switchableMemberships, updateSession, workspaceTypeLabel } from "../../lib/session";
 import accountServices, { readApiError } from "../../services/accountServices";
 import { USER_LOGOUT } from "../../constants/authConstants";
 
@@ -46,6 +46,7 @@ const AvatarMenu = ({ onSwitched }) => {
 
   const orgs = switchableMemberships(memberships);
   const showSwitcher = orgs.length > 1;
+  const switcherTitle = orgs.every((m) => !isCreatorWorkspace(m)) ? "Switch college" : "Switch workspace";
   const name = fullName(user);
 
   const onMenuKey = (e) => {
@@ -95,7 +96,7 @@ const AvatarMenu = ({ onSwitched }) => {
       if (onSwitched) onSwitched(data);
       else window.location.assign(dashboardPath(user, roleKeyAfterSwitch(memberships, organisationId, user))); // full reload so every screen loads the new college's data
     } catch (err) {
-      toast.error(readApiError(err, "Could not switch college.").message, { position: "top-center" });
+      toast.error(readApiError(err, "Could not switch workspace.").message, { position: "top-center" });
     } finally {
       setSwitching(false);
     }
@@ -136,8 +137,8 @@ const AvatarMenu = ({ onSwitched }) => {
             </div>
           </div>
           {showSwitcher && (
-            <div className="border-b border-qm-border py-qm-2" role="group" aria-label="Switch college">
-              <p className="px-qm-4 pb-1 text-xs font-semibold uppercase tracking-wide text-qm-muted-text">Switch college</p>
+            <div className="border-b border-qm-border py-qm-2" role="group" aria-label={switcherTitle}>
+              <p className="px-qm-4 pb-1 text-xs font-semibold uppercase tracking-wide text-qm-muted-text">{switcherTitle}</p>
               {orgs.map((m) => (
                 <button
                   key={m.organisationId}
@@ -149,7 +150,9 @@ const AvatarMenu = ({ onSwitched }) => {
                   onClick={() => switchTo(m.organisationId)}
                 >
                   <span className="font-semibold">{m.organisationName}</span>
-                  <span className="ml-2 text-xs text-qm-muted-text">{ROLE_LABELS[m.role] || m.role}</span>
+                  <span className="ml-2 text-xs text-qm-muted-text">
+                    {m.role === "CREATOR" ? workspaceTypeLabel(m) : `${m.organisationType ? `${workspaceTypeLabel(m)} \u00b7 ` : ""}${ROLE_LABELS[m.role] || m.role}`}
+                  </span>
                   {m.organisationId === activeOrganisationId && <span className="ml-2 text-xs font-semibold text-qm-accent-700">Current</span>}
                 </button>
               ))}
