@@ -41,10 +41,12 @@ public class QuizLifecycleService {
     private final AuditService audit;
     private final QuizActors actors;
     private final CatalogViews views;
+    private final PublicQuizEvents publicEvents;
 
     public QuizLifecycleService(QuizManagementService management, QuizRepository quizzes, QuizQuestionRepository links,
                                 QuestionRepository questions, QuizResultRepository results, QuizAssignmentService assignments,
-                                AuditService audit, QuizActors actors, CatalogViews views) {
+                                AuditService audit, QuizActors actors, CatalogViews views, PublicQuizEvents publicEvents) {
+        this.publicEvents = publicEvents;
         this.management = management;
         this.quizzes = quizzes;
         this.links = links;
@@ -70,6 +72,7 @@ public class QuizLifecycleService {
         quiz.moveTo(QuizStatus.PUBLISHED);
         quizzes.save(quiz);
         audit.record(actor.author(), actor.organisationId(), AuditAction.QUIZ_PUBLISHED, "QUIZ", id, "title=" + quiz.getTitle());
+        publicEvents.quizChanged(quiz, actor.author());
         assignments.notifyExistingAssignments(quiz);
         return views.quiz(quiz, actor);
     }
@@ -87,6 +90,7 @@ public class QuizLifecycleService {
         quiz.moveTo(QuizStatus.DRAFT);
         quizzes.save(quiz);
         audit.record(actor.author(), actor.organisationId(), AuditAction.QUIZ_UNPUBLISHED, "QUIZ", id, "title=" + quiz.getTitle());
+        publicEvents.quizChanged(quiz, actor.author());
         return views.quiz(quiz, actor);
     }
 
@@ -99,6 +103,7 @@ public class QuizLifecycleService {
         quiz.moveTo(QuizStatus.ARCHIVED);
         quizzes.save(quiz);
         audit.record(actor.author(), actor.organisationId(), AuditAction.QUIZ_ARCHIVED, "QUIZ", id, "title=" + quiz.getTitle());
+        publicEvents.quizChanged(quiz, actor.author());
         return views.quiz(quiz, actor);
     }
 
@@ -111,6 +116,7 @@ public class QuizLifecycleService {
         quiz.moveTo(QuizStatus.DRAFT);
         quizzes.save(quiz);
         audit.record(actor.author(), actor.organisationId(), AuditAction.QUIZ_RESTORED, "QUIZ", id, "title=" + quiz.getTitle());
+        publicEvents.quizChanged(quiz, actor.author());
         return views.quiz(quiz, actor);
     }
 

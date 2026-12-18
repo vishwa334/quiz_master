@@ -15,7 +15,7 @@ Last updated 2026-12-18 (Phase 6 close) ; 17:28 IST (Phase 5 close: verified in 
 | 8 | Manage departments (platform view) | PARTIALLY | 3 → 13 | College admins manage; read-only platform view in 13 **NEW** |
 | 9 | Categories and subjects | EXISTING (quiz) | 6 → 12 | Subject → subcategory tree, admin-managed (Phase 6); LMS reuse in 12 |
 | 10 | Manage all quizzes | EXISTING | 6 | Owner org, draft/published/archived, admin read-only view of every quiz |
-| 11 | Public/private quizzes | PARTIALLY | 6 → 7 | Visibility PUBLIC/PLATFORM_MEMBERS/ORGANISATION/PRIVATE enforced (6); public landing page in 7 |
+| 11 | Public/private quizzes | EXISTING | 6, 7 | Visibility enforced (6); public landing pages, Explore, featured admin (7) |
 | 12 | Tutorials, blogs, notes | MISSING | 12 | |
 | 13 | Subscriptions and payments | MISSING | 11 | Subscription model evaluation **NEW** in 11 |
 | 14 | Creator earnings and commissions | MISSING | 11 | |
@@ -56,11 +56,11 @@ Last updated 2026-12-18 (Phase 6 close) ; 17:28 IST (Phase 5 close: verified in 
 | Independent account, no college | EXISTING | 5 |
 | Quizzes, questions, banks, difficulty, duration, attempts, pass marks | EXISTING | 6 |
 | Paid or free quizzes | PARTIALLY | 6 (price field done), 11 (payment) |
-| Publish publicly, share link, landing page `/quiz/{creator}/{quiz}` with all listed fields, SEO | MISSING | 7 |
+| Publish publicly, share link, landing page `/quiz/{quiz}` (owner choice) with all listed fields, SEO | EXISTING | 7 (browser-verified; production proxy routing for meta pages in 15) |
 | Participants, attempts, results, reports, report cards | MISSING | 8, 9, 13 |
 | Earnings reports, payment details | MISSING | 11 (placeholder card EXISTING in 5) |
 | Public creator profile page | EXISTING | 5 (extra, not in brief) |
-| Paid: pay before attempt; free: registration/attempt rules | MISSING | 8 + 11 |
+| Paid: pay before attempt; free: registration/attempt rules | PARTIALLY | Free: sign-up + attempt rules done (7); paid: 11 |
 
 ## Module 4: Payments and monetisation
 | Feature | Status | Phase | Note |
@@ -120,9 +120,9 @@ All MISSING → Phase 12: categories/subcategories (admin), tutorials (all field
 | Page / block | Status | Phase |
 |---|---|---|
 | Home, About, Explore, Become a creator, College registration, Individual registration, Login, Pricing, Contact, Terms, Privacy, Refund | EXISTING | 3, 4e, 5 (admin-editable) |
-| Public quiz details | MISSING | 7 |
+| Public quiz details | EXISTING | 7 |
 | Learning resources, Tutorials, Blogs, PDF notes pages | MISSING | 12 |
-| Home: featured/popular/latest quizzes | MISSING | 7 |
+| Home: featured/popular/latest quizzes | EXISTING | 7 |
 | Home: learning categories, latest tutorials/blogs, popular notes | MISSING | 12 |
 | CTAs for college and creator registration | EXISTING | 3 |
 | Responsive, SEO | PARTIALLY | 3 → 7 | Titles/meta per page; pre-rendering in 7 |
@@ -167,7 +167,7 @@ All MISSING → Phase 12: categories/subcategories (admin), tutorials (all field
 | 5 | Result integrity (cards from verified, finalised records) | PLANNED | Phase 8 attempt state machine (SUBMITTED → EVALUATED → PUBLISHED); Phase 9 cards only from PUBLISHED results + verification id. Today's legacy scoring is server-side and owner-bound (Phase 1) but has no finalise step |
 | 6 | Content ownership (teacher notes) | PARTIALLY | Ownership model exists for media (owner organisation, creators isolated, Phase 5); notes ownership + visibility rules in Phase 12 |
 | 7 | Email reliability | FULFILLED | Background scheduler, retries with backoff, backup provider, dedupe, never blocks the action (Phase 4) |
-| 8 | Public access rules for quizzes and learning materials | PARTIALLY | Public read APIs only return published content (site content, creator profiles); quiz visibility in Phases 6–7, learning materials in 12 |
+| 8 | Public access rules for quizzes and learning materials | PARTIALLY | Quizzes FULFILLED (6–7: only PUBLIC+PUBLISHED of active owners, identical 404 otherwise, no answers exposed); learning materials in 12 |
 | B | Payments go to the platform's gateway first; commissions/payouts from verified transactions; settlement per gateway model and law | AGREED, PLANNED | Phase 11 design: platform-owned gateway account, webhook-verified payments only, earnings computed from verified records, payouts via the gateway's supported marketplace product (Stripe Connect, or Razorpay Route if the gateway changes) after KYC/tax sign-off |
 
 ## Owner additions
@@ -176,3 +176,4 @@ All MISSING → Phase 12: categories/subcategories (admin), tutorials (all field
 | 2026-12-18 | Modern quiz window with question palette (green answered, yellow opened, red skipped, purple review, grey not opened), timer, progress, review-before-submit | DONE in 6 (browser-verified); 8 adds new types, autosave, resume |
 | 2026-12-18 | Application-level API security: RSA + AES-256-GCM hybrid encryption, RSA-PSS signatures, client key management, replay protection, docs/security (owner master prompt) | 16 (new, after all existing phases) |
 | 2026-12-18 | Question images for college teachers/admins (only creators and platform admin have media storage today) | 12 (with LMS file storage) |
+| 2026-12-19 | Production: route /quiz/*, /creator/*, /explore, /sitemap.xml, /robots.txt to the backend meta pages; set public base URL and default share image | 15 |

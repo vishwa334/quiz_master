@@ -99,10 +99,12 @@ class QuizAccessPolicyTest {
     }
 
     @Test
-    void aPaidPublicQuizWaitsForThePurchaseFlow() {
+    void aPaidPublicQuizIsSeenButStartingItWaitsForThePurchaseFlow() {
+        // The policy only says who may see it; QuizAccessService.requireCanTake answers 409 PAYMENT_REQUIRED when starting.
         Quiz q = quiz(CREATOR_ORG, QuizVisibility.PUBLIC, QuizStatus.PUBLISHED);
         q.setPricePaise(4900);
-        assertThat(decide(q, plainUser, false)).isEqualTo(Access.NONE);
+        assertThat(decide(q, plainUser, false)).isEqualTo(Access.PARTICIPANT);
+        assertThat(decide(q, null, false)).isEqualTo(Access.PARTICIPANT);
         assertThat(decide(q, creator, false)).isEqualTo(Access.STAFF);
     }
 

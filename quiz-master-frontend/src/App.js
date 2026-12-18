@@ -61,6 +61,8 @@ import CreatorLinkPage from "./pages/creator/CreatorLinkPage";
 import PublicCreatorPage from "./pages/creator/PublicCreatorPage";
 import QuizzesPage from "./pages/quizzes/QuizzesPage";
 import QuizBuilderPage from "./pages/quizzes/QuizBuilderPage";
+import AdminFeaturedQuizzesPage from "./pages/admin/AdminFeaturedQuizzesPage";
+import QuizLandingPage from "./pages/public/QuizLandingPage";
 import AllQuizzesPage from "./pages/quizzes/AllQuizzesPage";
 import QuestionBankPage from "./pages/questions/QuestionBankPage";
 import QuestionImportPage from "./pages/questions/QuestionImportPage";
@@ -104,6 +106,7 @@ const App = () => {
         <Route path="/refund-policy" element={<RefundPage />} />
         <Route path="/become-a-creator" element={<BecomeCreatorPage />} />
         <Route path="/creator/:slug" element={<PublicCreatorPage />} />
+        <Route path="/quiz/:slug" element={<QuizLandingPage />} />
         <Route path="/choose-workspace" element={<ProtectedRoute><ChooseWorkspacePage /></ProtectedRoute>} />
         <Route path="/college-registration" element={<CollegeRegistrationPage />} />
         <Route path="/login" element={<LoginPage />} />
@@ -115,7 +118,9 @@ const App = () => {
           <Route path="/change-password" element={<ChangePasswordPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/quizzes" element={<UserQuizzesPage />} />
-          <Route path="/quiz/*" element={<UserQuizzesPage />} />
+          <Route path="/quizzes/browse/*" element={<UserQuizzesPage />} />
+          {/* Old address of the learner's quiz list: /quiz and /quiz/ still lead there (a slug after it is the public quiz page) */}
+          <Route path="/quiz" element={<Navigate to="/quizzes" replace />} />
           <Route path="/quizManual/" element={<UserQuizManualPage />} />
           <Route path="/my-exams" element={<MyExamsPage />} />
           <Route path="/quizResults/" element={<UserQuizResultPage />} />
@@ -148,6 +153,7 @@ const App = () => {
           <Route path="/admin/dev-mailbox" element={<AdminDevMailboxPage />} />
           <Route path="/admin/website" element={<WebsiteContentPage />} />
           <Route path="/admin/all-quizzes" element={<AllQuizzesPage />} />
+          <Route path="/admin/featured-quizzes" element={<AdminFeaturedQuizzesPage />} />
           <Route path="/manage/categories" element={<CategoryTreePage />} />
           <Route path="/adminProfile" element={<AdminProfilePage />} />
           <Route path="/adminCategories" element={<AdminCategoriesPage />} />

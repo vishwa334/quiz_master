@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import PublicLayout from "./PublicLayout";
 import Card from "../../components/ui/Card";
 import Badge from "../../components/ui/Badge";
@@ -8,43 +8,15 @@ import { ContentButton, ContentImage, FaqList, Section } from "./parts";
 import { defaultFor, ILLUSTRATIONS } from "../../assets/illustrations";
 import useSiteContent, { visibleSection } from "../../content/useSiteContent";
 import useSession from "../../lib/useSession";
-import { getToken } from "../../lib/session";
-import quizzesServices from "../../services/quizzesServices";
+import HomeQuizRows from "../../components/quiz/HomeQuizRows";
 
-const LatestQuizzes = () => {
+/** Logged-out visitors get a nudge to sign up; the quiz rows (Featured / Popular / Latest) are shown to everyone. */
+const SignUpNudge = () => {
   const { loggedIn } = useSession();
-  const [quizzes, setQuizzes] = useState(null);
-  useEffect(() => {
-    if (!loggedIn) return undefined;
-    let live = true;
-    quizzesServices
-      .fetchQuizzes(getToken(), null)
-      .then((data) => live && setQuizzes(Array.isArray(data) ? data.slice(0, 3) : []))
-      .catch(() => live && setQuizzes([]));
-    return () => {
-      live = false;
-    };
-  }, [loggedIn]);
-
-  if (!loggedIn) {
-    return (
-      <Section title="Quizzes" subtitle="Create a free account to see and take the quizzes available to you.">
-        <div className="text-center"><Button to="/register">Create an account</Button></div>
-      </Section>
-    );
-  }
-  if (!quizzes || quizzes.length === 0) return null;
+  if (loggedIn) return null;
   return (
-    <Section title="Latest quizzes">
-      <div className="grid gap-qm-4 md:grid-cols-3">
-        {quizzes.map((q) => (
-          <Card key={q.quizId}>
-            <h3 className="text-lg font-bold">{q.title}</h3>
-            <p className="text-sm text-qm-muted-text">{q.category && q.category.title}</p>
-            <Button to={`/quizManual?quizId=${q.quizId}`} size="sm" className="mt-qm-4">Start</Button>
-          </Card>
-        ))}
-      </div>
+    <Section title="Quizzes" subtitle="Create a free account to take public quizzes and track your results.">
+      <div className="text-center"><Button to="/register">Create an account</Button></div>
     </Section>
   );
 };
@@ -142,7 +114,8 @@ export const HomeView = ({ sections }) => {
           <FaqList items={faq.items} />
         </Section>
       )}
-      <LatestQuizzes />
+      <HomeQuizRows />
+      <SignUpNudge />
       {cta && (
         <section className="bg-qm-primary py-qm-12 text-white">
           <div className="mx-auto max-w-3xl px-qm-4 text-center">

@@ -96,6 +96,18 @@ public class Quiz {
     @Column(name = "published_at")
     private Instant publishedAt;
 
+    /** The {slug} of /quiz/{slug}; unique platform-wide. Set once the quiz is PUBLIC and PUBLISHED and kept afterwards. */
+    @Column(name = "public_slug")
+    private String publicSlug;
+
+    /** When the owner last changed the public link; null = never (the first change is allowed at once, then one per 30 days). */
+    @Column(name = "public_slug_changed_at")
+    private Instant publicSlugChangedAt;
+
+    /** Position among the admin's featured quizzes (1 = first); null = not featured. Only PUBLIC and PUBLISHED quizzes. */
+    @Column(name = "featured_rank")
+    private Integer featuredRank;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 

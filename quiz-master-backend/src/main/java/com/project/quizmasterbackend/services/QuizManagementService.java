@@ -7,6 +7,7 @@ import com.project.quizmasterbackend.dto.QuizQuestionView;
 import com.project.quizmasterbackend.dto.QuizQuestionsRequest;
 import com.project.quizmasterbackend.dto.QuizRequest;
 import com.project.quizmasterbackend.dto.QuizView;
+import com.project.quizmasterbackend.dto.SlugAvailabilityView;
 import com.project.quizmasterbackend.exceptions.ApiException;
 import com.project.quizmasterbackend.exceptions.FieldValidationException;
 import com.project.quizmasterbackend.exceptions.NotFoundException;
@@ -65,10 +66,15 @@ public class QuizManagementService {
     private final AuditService audit;
     private final QuizActors actors;
     private final CatalogViews views;
+    private final PublicSlugService publicSlugs;
+    private final PublicQuizEvents publicEvents;
 
     public QuizManagementService(QuizRepository quizzes, QuestionRepository questions, QuizQuestionRepository links,
                                  CategoryRepository categories, CategoryTreeService categoryTree, QuestionBankService bank,
-                                 AuditService audit, QuizActors actors, CatalogViews views) {
+                                 AuditService audit, QuizActors actors, CatalogViews views, PublicSlugService publicSlugs,
+                                 PublicQuizEvents publicEvents) {
+        this.publicSlugs = publicSlugs;
+        this.publicEvents = publicEvents;
         this.quizzes = quizzes;
         this.questions = questions;
         this.links = links;
@@ -145,6 +151,37 @@ public class QuizManagementService {
         apply(quiz, s, actor, s.slug() == null ? quiz.getSlug() : s.slug());
         quizzes.save(quiz);
         audit.record(actor.author(), actor.organisationId(), AuditAction.QUIZ_UPDATED, "QUIZ", id, "title=" + quiz.getTitle());
+        publicEvents.quizChanged(quiz, actor.author()); // a published quiz that became PUBLIC gets its link; the home rows refresh
+        return views.quiz(quiz, actor);
+    }
+
+    // ---------------------------------------------------------------- public link (Phase 7)
+
+    /** Whether the link could be used for the quiz (quizId, when given, is the quiz being edited; another organisation's id is a 404). */
+    @Transactional(readOnly = true)
+    public SlugAvailabilityView publicSlugAvailable(String slug, Long quizId) {
+        QuizActor actor = actors.current();
+        Quiz own = quizId == null ? null : load(actor, quizId);
+        QuizSlugs.Problem p = publicSlugs.problem(QuizSlugs.normalise(slug), own);
+        return p == null ? new SlugAvailabilityView(true, null, null) : new SlugAvailabilityView(false, p.name(), p.message());
+    }
+
+    /**
+     * Sets or changes the quiz's public link (only for a PUBLIC quiz; the first link may be reserved before publishing).
+     * A change is allowed once every 30 days; the old link keeps redirecting.
+     */
+    @Transactional
+    public QuizView changePublicSlug(long id, String slug) {
+        QuizActor actor = actors.current();
+        Quiz quiz = load(actor, id);
+        requireEditor(actor, quiz);
+        if (quiz.getStatus() == QuizStatus.ARCHIVED) throw locked("QUIZ_ARCHIVED", "This quiz is archived. Restore it before editing.");
+        if (quiz.getVisibility() != QuizVisibility.PUBLIC) {
+            throw new ApiException(HttpStatus.CONFLICT, "QUIZ_NOT_PUBLIC", "Only a public quiz has a public link. Set its visibility to Public first.");
+        }
+        publicSlugs.change(quiz, slug, actor.author(), actor.organisationId());
+        quizzes.save(quiz);
+        publicEvents.quizChanged(quiz, actor.author());
         return views.quiz(quiz, actor);
     }
 

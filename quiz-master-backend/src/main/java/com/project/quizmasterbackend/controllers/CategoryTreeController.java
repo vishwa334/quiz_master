@@ -24,6 +24,7 @@ public class CategoryTreeController {
         this.categories = categories;
     }
 
+    /** Active subject tree; public so logged-out visitors can filter Explore (names only, no private data). */
     @GetMapping("/api/categories/tree")
     public List<CategoryNodeView> tree() {
         return categories.tree(false);

@@ -61,6 +61,7 @@ Self-registration as CREATOR creates personal INDIVIDUAL organisation; creator p
 
 ### Phase 7: Public landing pages & site
 **Status 2026-12-18:** public site pages, admin-editable content and demo content delivered in Phases 3–4; remaining here: public quiz pages, explore with real public quizzes, pre-rendered meta.
+**Status 2026-12-19: done.** /quiz/{slug} landing pages (unique public slugs + redirects), Explore with real public quizzes, home Featured/Popular/Latest, admin featured screen, creator page quizzes, sign-up-to-start with auto sign-in, server meta + sitemap + robots. Production routing of meta pages → Phase 15.
 `/quiz/{creator-slug}/{quiz-slug}`, explore, home, legal pages; public read APIs (no auth, published+public only, no answers); pre-rendered meta tags; responsive.
 
 ### Phase 8: Examination engine

@@ -214,7 +214,7 @@ const QuizBuilder = () => {
       {(active === "details" || active === "settings") && (
         <TabPanel id={active}>
           {active === "details"
-            ? <QuizDetailsTab form={form} set={set} errors={shownErrors} categories={categories.options} kind={kind} disabled={detailsLocked} />
+            ? <QuizDetailsTab form={form} set={set} errors={shownErrors} categories={categories.options} kind={kind} disabled={detailsLocked} quiz={quiz} onQuizChanged={(view) => setQuiz(view)} />
             : <QuizSettingsTab form={form} set={set} errors={shownErrors} kind={kind} disabled={detailsLocked} />}
           {!detailsLocked && (
             <div className="mt-qm-4 flex flex-wrap items-center gap-qm-3">

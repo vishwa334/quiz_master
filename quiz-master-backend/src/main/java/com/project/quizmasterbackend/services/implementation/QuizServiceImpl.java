@@ -17,6 +17,7 @@ import com.project.quizmasterbackend.repository.QuizRepository;
 import com.project.quizmasterbackend.repository.QuizResultRepository;
 import com.project.quizmasterbackend.services.AuditService;
 import com.project.quizmasterbackend.services.LegacyQuizAccess;
+import com.project.quizmasterbackend.services.PublicQuizEvents;
 import com.project.quizmasterbackend.exceptions.ApiException;
 import org.springframework.http.HttpStatus;
 import com.project.quizmasterbackend.services.LegacyViews;
@@ -44,10 +45,13 @@ public class QuizServiceImpl implements QuizService {
     private final LegacyViews views;
     private final AuditService audit;
     private final QuizActors actors;
+    private final PublicQuizEvents publicEvents;
 
     public QuizServiceImpl(QuizRepository quizRepository, CategoryRepository categoryRepository,
                            QuizResultRepository quizResultRepository, QuizQuestionRepository links, QuestionRepository questions,
-                           LegacyQuizAccess access, LegacyViews views, AuditService audit, QuizActors actors) {
+                           LegacyQuizAccess access, LegacyViews views, AuditService audit, QuizActors actors,
+                           PublicQuizEvents publicEvents) {
+        this.publicEvents = publicEvents;
         this.quizRepository = quizRepository;
         this.categoryRepository = categoryRepository;
         this.quizResultRepository = quizResultRepository;
@@ -122,6 +126,7 @@ public class QuizServiceImpl implements QuizService {
         existing.setCategory(resolveCategory(changes.category()));
         quizRepository.save(existing);
         audit.record(actor.author(), actor.organisationId(), AuditAction.QUIZ_UPDATED, "QUIZ", quizId, "title=" + existing.getTitle() + ", legacy");
+        publicEvents.quizChanged(existing, actor.author());
         if (before != existing.getStatus()) {
             AuditAction moved = existing.getStatus() == QuizStatus.PUBLISHED ? AuditAction.QUIZ_PUBLISHED : AuditAction.QUIZ_UNPUBLISHED;
             audit.record(actor.author(), actor.organisationId(), moved, "QUIZ", quizId, "legacy isActive flag");
@@ -143,6 +148,7 @@ public class QuizServiceImpl implements QuizService {
         List<Question> orphans = questions.findAllById(own).stream()
                 .filter(q -> q.getOwnerOrganisationId() == actor.organisationId()).collect(Collectors.toList());
         questions.deleteAll(orphans);
+        publicEvents.homeChanged();
         audit.record(actor.author(), actor.organisationId(), AuditAction.QUIZ_DELETED, "QUIZ", quizId, "title=" + existing.getTitle() + ", questions=" + orphans.size());
     }
 

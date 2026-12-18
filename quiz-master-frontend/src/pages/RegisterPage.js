@@ -6,8 +6,9 @@ import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import FormField from "../components/ui/FormField";
 import PasswordField from "../components/ui/PasswordField";
-import { register } from "../actions/authActions";
+import { register, login } from "../actions/authActions";
 import * as authConstants from "../constants/authConstants";
+import { readReturnTo, returnToQuery } from "../lib/returnTo";
 
 const RegisterPage = () => {
   const [form, setForm] = useState({ firstName: "", lastName: "", username: "", email: "", phoneNumber: "", password: "", confirm: "", joinCode: "", joinAs: "STUDENT", registrationNo: "" });
@@ -43,7 +44,14 @@ const RegisterPage = () => {
     setBusy(true);
     register(dispatch, user).then((action) => {
       setBusy(false);
-      if (action.type === authConstants.USER_REGISTER_SUCCESS) navigate("/login", { state: location.state }); // keeps "continue to ..." (for example becoming a creator)
+      if (action.type !== authConstants.USER_REGISTER_SUCCESS) return;
+      const toLogin = () => navigate(`/login${returnToQuery(readReturnTo(location.search))}`, { state: location.state }); // keeps "continue to ..." (for example becoming a creator)
+      // Sign the new account in straight away so the person lands back where they started (one step fewer).
+      login(dispatch, user.username, user.password).then((res) => {
+        if (res.type !== authConstants.USER_LOGIN_SUCCESS) return toLogin();
+        const from = (location.state && location.state.from) || readReturnTo(location.search);
+        navigate(from || "/my-exams", { replace: true });
+      }).catch(toLogin);
     });
   };
 
@@ -83,7 +91,7 @@ const RegisterPage = () => {
           </fieldset>
           <Button type="submit" loading={busy} className="w-full">Create account</Button>
         </form>
-        <p className="mt-qm-6 text-sm text-qm-muted-text">Already have an account? <Link to="/login" state={location.state} className="font-semibold text-qm-primary">Log in</Link></p>
+        <p className="mt-qm-6 text-sm text-qm-muted-text">Already have an account? <Link to={`/login${returnToQuery(readReturnTo(location.search))}`} state={location.state} className="font-semibold text-qm-primary">Log in</Link></p>
       </Card>
     </PublicLayout>
   );

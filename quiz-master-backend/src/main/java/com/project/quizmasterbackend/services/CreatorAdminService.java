@@ -41,9 +41,12 @@ public class CreatorAdminService {
     private final CreatorProfileRepository profiles;
     private final AuditService audit;
     private final TenantLookup lookup;
+    private final PublicQuizEvents publicEvents;
 
     public CreatorAdminService(OrganisationRepository organisations, MembershipRepository memberships,
-                               CreatorProfileRepository profiles, AuditService audit, TenantLookup lookup) {
+                               CreatorProfileRepository profiles, AuditService audit, TenantLookup lookup,
+                               PublicQuizEvents publicEvents) {
+        this.publicEvents = publicEvents;
         this.organisations = organisations;
         this.memberships = memberships;
         this.profiles = profiles;
@@ -99,6 +102,7 @@ public class CreatorAdminService {
         o.setDecidedAt(Instant.now());
         o.setDecidedBy(actor);
         audit.record(actor, o.getId(), action, "ORGANISATION", o.getId(), "slug=" + o.getSlug());
+        publicEvents.ownerStatusChanged(o.getId(), next == OrganisationStatus.ACTIVE, actor); // pins go, the home rows refresh
         return o;
     }
 

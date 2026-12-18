@@ -61,6 +61,7 @@ public class LegacyExamService {
         result.setTotalObtainedMarks(score(quizId, answers));
         final ZonedDateTime now = ZonedDateTime.now(ZoneId.of("Asia/Kolkata"));
         result.setAttemptDatetime(now.toLocalDate().toString() + " " + now.toLocalTime().toString().substring(0, 8));
+        result.setAttemptedAt(now.toInstant()); // the real moment, used for "popular in the last 30 days"
         return results.save(result);
     }
 

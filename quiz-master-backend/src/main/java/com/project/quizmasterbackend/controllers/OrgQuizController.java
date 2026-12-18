@@ -9,6 +9,8 @@ import com.project.quizmasterbackend.dto.QuizQuestionView;
 import com.project.quizmasterbackend.dto.QuizQuestionsRequest;
 import com.project.quizmasterbackend.dto.QuizRequest;
 import com.project.quizmasterbackend.dto.QuizView;
+import com.project.quizmasterbackend.dto.SlugAvailabilityView;
+import com.project.quizmasterbackend.dto.SlugChangeRequest;
 import com.project.quizmasterbackend.models.QuizStatus;
 import com.project.quizmasterbackend.models.QuizVisibility;
 import com.project.quizmasterbackend.services.QuizAssignmentService;
@@ -53,6 +55,12 @@ public class OrgQuizController {
         return quizzes.list(status, visibility, categoryId, q, mine, cursor, CursorPaging.limit(limit));
     }
 
+    /** Live check for the public link field of the builder; quizId (the quiz being edited) is optional. */
+    @GetMapping("/public-slug-available")
+    public SlugAvailabilityView publicSlugAvailable(@RequestParam String slug, @RequestParam(required = false) Long quizId) {
+        return quizzes.publicSlugAvailable(slug, quizId);
+    }
+
     @PostMapping
     public QuizView create(@Valid @RequestBody QuizRequest request) {
         return quizzes.create(request);
@@ -66,6 +74,12 @@ public class OrgQuizController {
     @PutMapping("/{id}")
     public QuizView update(@PathVariable long id, @Valid @RequestBody QuizRequest request) {
         return quizzes.update(id, request);
+    }
+
+    /** Sets or changes the public link /quiz/{slug} (a PUBLIC quiz; a change is allowed once every 30 days). */
+    @PutMapping("/{id}/public-slug")
+    public QuizView changePublicSlug(@PathVariable long id, @RequestBody SlugChangeRequest request) {
+        return quizzes.changePublicSlug(id, request.slug());
     }
 
     @PostMapping("/{id}/duplicate")

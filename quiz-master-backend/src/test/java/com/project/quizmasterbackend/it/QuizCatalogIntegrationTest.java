@@ -207,7 +207,7 @@ class QuizCatalogIntegrationTest {
         for (JsonNode n : tree) if (n.get("id").asLong() == subjectId) node = n;
         assertThat(node).isNotNull();
         assertThat(node.get("children")).hasSize(2);
-        get(null, "/api/categories/tree", 401);
+        get(null, "/api/categories/tree", 200); // public since Phase 7: logged-out visitors filter Explore by subject
         post(college.admin().token(), "/api/admin/categories", Map.of("title", "Nope"), 403);
 
         // the old endpoint lists top-level subjects only

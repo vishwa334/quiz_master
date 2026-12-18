@@ -3,7 +3,10 @@ package com.project.quizmasterbackend.services;
 import com.project.quizmasterbackend.exceptions.ApiException;
 import com.project.quizmasterbackend.exceptions.NotFoundException;
 import com.project.quizmasterbackend.models.MembershipRole;
+import com.project.quizmasterbackend.models.OrganisationStatus;
 import com.project.quizmasterbackend.models.Quiz;
+import com.project.quizmasterbackend.models.QuizVisibility;
+import com.project.quizmasterbackend.repository.OrganisationRepository;
 import com.project.quizmasterbackend.repository.QuizAssignmentRepository;
 import com.project.quizmasterbackend.repository.QuizQuestionRepository;
 import com.project.quizmasterbackend.repository.QuizResultRepository;
@@ -40,9 +43,11 @@ public class QuizAccessService {
     private final QuizAssignmentRepository assignments;
     private final QuizResultRepository results;
     private final QuizQuestionRepository links;
+    private final OrganisationRepository organisations;
 
     public QuizAccessService(PlatformOrganisation platform, QuizAssignmentRepository assignments, QuizResultRepository results,
-                             QuizQuestionRepository links) {
+                             QuizQuestionRepository links, OrganisationRepository organisations) {
+        this.organisations = organisations;
         this.platform = platform;
         this.assignments = assignments;
         this.results = results;
@@ -66,7 +71,17 @@ public class QuizAccessService {
     }
 
     public Access access(Quiz quiz, QuizViewer viewer) {
-        return QuizAccessPolicy.decide(quiz, viewer, platform.id(), () -> isAssigned(quiz.getQuizId(), viewer));
+        Access decided = QuizAccessPolicy.decide(quiz, viewer, platform.id(), () -> isAssigned(quiz.getQuizId(), viewer));
+        // A suspended owner's public quizzes disappear for everyone but its own staff, like a quiz that does not exist.
+        if (decided == Access.PARTICIPANT && quiz.getVisibility() == QuizVisibility.PUBLIC
+                && quiz.getOwnerOrganisationId() != platform.id() && !ownerActive(quiz.getOwnerOrganisationId())) {
+            return Access.NONE;
+        }
+        return decided;
+    }
+
+    private boolean ownerActive(long organisationId) {
+        return organisations.findById(organisationId).map(o -> o.getStatus() == OrganisationStatus.ACTIVE).orElse(false);
     }
 
     public boolean isAssigned(long quizId, QuizViewer viewer) {
@@ -84,13 +99,17 @@ public class QuizAccessService {
     // ---------------------------------------------------------------- taking a quiz
 
     /**
-     * Start/submit checks for a participant: the exam window (409 EXAM_NOT_OPEN / EXAM_CLOSED), the attempt limit
+     * Start/submit checks for a participant: a paid public quiz (409 PAYMENT_REQUIRED until Phase 11), the exam window (409 EXAM_NOT_OPEN / EXAM_CLOSED), the attempt limit
      * (409 ATTEMPTS_EXHAUSTED) and whether the old exam page can show every question (409 REQUIRES_EXAM_ENGINE).
      * Staff previewing their own quiz are exempt. A submit is accepted until the window end plus the quiz duration,
      * because a student who started at the last minute still gets their time.
      */
     public void requireCanTake(Quiz quiz, Access access, boolean submitting) {
         if (access == Access.STAFF) return;
+        if (quiz.getVisibility() == QuizVisibility.PUBLIC && quiz.getPricePaise() > 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "PAYMENT_REQUIRED", "This quiz is paid; buying opens in a later release.",
+                    Map.of("pricePaise", String.valueOf(quiz.getPricePaise()), "currency", quiz.getCurrency()));
+        }
         Instant now = Instant.now();
         QuizAccessPolicy.WindowState state = QuizAccessPolicy.windowState(quiz, now);
         if (state == QuizAccessPolicy.WindowState.UPCOMING) {
