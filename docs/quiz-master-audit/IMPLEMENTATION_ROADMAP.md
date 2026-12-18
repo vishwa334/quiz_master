@@ -68,8 +68,13 @@ Result fields per Module 5; manual evaluation for descriptive answers; publicati
 ### Phase 10: Email
 Spring Mail, `email_template`, `email_outbox` (status, retries, dedupe key), async scheduler; all Module 6 events emitted as domain events after commit.
 
-### Phase 11: Payments & monetisation
-Razorpay Orders + Checkout (UPI/cards/netbanking), server signature verification, webhook (`payment.captured`, `refund.processed`) with HMAC check, `payment`, `refund`, `creator_earning`, `commission_config`, `settlement` tables, idempotency keys, entitlement check before attempt start, Route linked accounts for creator payouts (KYC by Razorpay). Admin financial dashboard. **Blocked until owner provides test keys and legal/tax guidance.**
+### Phase 11: Payments & monetisation (+ Cloudflare email)
+**Owner decision 2026-12-18: Stripe replaces Razorpay.** One `PaymentGateway` interface, chosen at startup:
+- **STRIPE** when `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` are set: Stripe Checkout Session (server-created, price from DB never from the client), webhook `checkout.session.completed` / `charge.refunded` verified with the Stripe signature, idempotency keys, refunds via API. Creator payouts later via Stripe Connect (KYC by Stripe).
+- **DEMO** when no Stripe credentials: "Purchase (demo)" completes instantly with no money taken; every demo payment is stored with `gateway=DEMO`, shown with a DEMO badge in the UI and excluded from earnings/settlement reports. A startup warning is logged; DEMO is refused when `APP_ENV=production`.
+Common: `payment` state machine (CREATED → PENDING → PAID | FAILED | CANCELLED; PAID → REFUNDED/PARTIALLY_REFUNDED), `refund`, `creator_earning`, `commission_config`, `settlement` tables, entitlement check before attempt start, receipts by email through the Phase 4 queue, admin financial dashboard. Note: Stripe accounts in India have onboarding restrictions; confirm eligibility before going live. Real payments still need owner legal/tax guidance.
+
+**Cloudflare email provider (moved here from Phase 4 by owner):** add the `CLOUDFLARE` adapter to the Phase 4 email service using the research notes in specs/PHASE4_SPEC.md §2.6 (REST `…/accounts/{id}/email/sending/send`, Bearer token, beta product); needs the owner's sending domain on Cloudflare.
 
 ### Phase 12: LMS
 Category tree, tutorials, blogs (rich text sanitised server-side), PDF notes with `StorageService` (local/S3), magic-byte check, size limit, download counter, visibility rules.
