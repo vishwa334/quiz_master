@@ -33,4 +33,17 @@ public interface QuizRepository extends JpaRepository<Quiz, Long>, JpaSpecificat
     Optional<Quiz> lockById(@org.springframework.data.repository.query.Param("id") Long id);
 
     boolean existsByCategory(Category category);
+
+    // Public links (Phase 7): unique across the platform.
+    Optional<Quiz> findByPublicSlug(String publicSlug);
+
+    boolean existsByPublicSlug(String publicSlug);
+
+    boolean existsByPublicSlugAndQuizIdNot(String publicSlug, Long quizId);
+
+    /** Quizzes of one organisation that are pinned (to unpin them when the owner is suspended). */
+    List<Quiz> findByOwnerOrganisationIdAndFeaturedRankIsNotNull(Long ownerOrganisationId);
+
+    /** Every pinned quiz, in pin order (the admin screen; may include ones that stopped being eligible). */
+    List<Quiz> findByFeaturedRankIsNotNullOrderByFeaturedRankAscQuizIdAsc();
 }

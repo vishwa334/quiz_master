@@ -4,6 +4,8 @@ import lombok.*;
 
 import jakarta.persistence.*;
 
+import java.time.Instant;
+
 @Entity
 @Getter
 @Setter
@@ -25,6 +27,10 @@ public class QuizResult {
 
     @Column(name = "attempt_datetime")
     private String attemptDatetime;
+
+    /** The real moment of the attempt (attempt_datetime is free text); null for old rows whose text could not be read. */
+    @Column(name = "attempted_at")
+    private Instant attemptedAt;
 
     @ManyToOne(fetch = FetchType.EAGER)
     private Quiz quiz;
