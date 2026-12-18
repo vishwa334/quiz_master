@@ -13,7 +13,7 @@ import usePageMeta from "../lib/usePageMeta";
 /** Change password. Forced (no menu, no skipping) when the account has a temporary password. */
 const ChangePasswordPage = () => {
   usePageMeta("Change password");
-  const { user, mustChangePassword } = useSession();
+  const { user, roleKey, mustChangePassword } = useSession();
   const navigate = useNavigate();
   const [form, setForm] = useState({ current: "", next: "", confirm: "" });
   const [errors, setErrors] = useState({});
@@ -32,7 +32,7 @@ const ChangePasswordPage = () => {
       await accountServices.changePassword(form.current, form.next);
       updateSession({ mustChangePassword: false });
       toast.success("Password changed", { position: "top-center" });
-      navigate(dashboardPath(user), { replace: true });
+      navigate(dashboardPath(user, roleKey), { replace: true });
     } catch (err) {
       const { message, fields } = readApiError(err, "Could not change the password.");
       setErrors({ current: fields.currentPassword, next: fields.newPassword, form: message });

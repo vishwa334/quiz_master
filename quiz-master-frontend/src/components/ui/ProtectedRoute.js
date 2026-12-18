@@ -9,11 +9,11 @@ import { dashboardPath } from "../../lib/session";
  * The backend enforces the same rules; this only keeps people off screens they cannot use.
  */
 const ProtectedRoute = ({ roles, children }) => {
-  const { loggedIn, user, roles: held, mustChangePassword } = useSession();
+  const { loggedIn, user, roles: held, roleKey, mustChangePassword } = useSession();
   const location = useLocation();
   if (!loggedIn) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   if (mustChangePassword && location.pathname !== "/change-password") return <Navigate to="/change-password" replace />;
-  if (roles && roles.length && !roles.some((r) => held.has(r))) return <Navigate to={dashboardPath(user)} replace />;
+  if (roles && roles.length && !roles.some((r) => held.has(r))) return <Navigate to={dashboardPath(user, roleKey)} replace />;
   return children;
 };
 export default ProtectedRoute;

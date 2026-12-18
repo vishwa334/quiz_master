@@ -3,26 +3,56 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import AvatarMenu from "./AvatarMenu";
 import cx from "./cx";
 import useSession from "../../lib/useSession";
-import { isPlatformAdmin, updateSession } from "../../lib/session";
+import { updateSession } from "../../lib/session";
 import accountServices from "../../services/accountServices";
 
-const ADMIN_NAV = [
-  { to: "/adminProfile", label: "Profile" },
-  { to: "/adminCategories", label: "Categories" },
-  { to: "/adminAddCategory", label: "Add category" },
-  { to: "/adminQuizzes", label: "Quizzes" },
-  { to: "/adminAddQuiz", label: "Add quiz" },
-  { to: "/adminallResult", label: "All results" },
-];
-const MEMBER_NAV = [
-  { to: "/profile", label: "Profile" },
+const QUIZ_NAV = [
   { to: "/quizzes", label: "All quizzes" },
   { to: "/quizResults", label: "Report card" },
-  { to: "/explore", label: "Explore" },
 ];
+const NAV = {
+  PLATFORM_ADMIN: [
+    { to: "/admin/dashboard", label: "Dashboard" },
+    { to: "/admin/colleges", label: "Colleges" },
+    { to: "/admin/applications", label: "Applications" },
+    { to: "/admin/users", label: "Users" },
+    { to: "/admin/audit-log", label: "Audit log" },
+    { to: "/admin/website", label: "Website content" },
+    { to: "/adminCategories", label: "Categories" },
+    { to: "/adminQuizzes", label: "Quizzes" },
+    { to: "/adminallResult", label: "All results" },
+    { to: "/adminProfile", label: "Profile" },
+  ],
+  COLLEGE_ADMIN: [
+    { to: "/college/dashboard", label: "Dashboard" },
+    { to: "/college/profile", label: "College profile" },
+    { to: "/college/departments", label: "Departments" },
+    { to: "/college/members", label: "Members" },
+    { to: "/college/audit-log", label: "Audit log" },
+    ...QUIZ_NAV,
+    { to: "/profile", label: "My profile" },
+  ],
+  TEACHER: [
+    { to: "/teacher/students", label: "My students" },
+    { to: "/teacher/departments", label: "My departments" },
+    ...QUIZ_NAV,
+    { to: "/profile", label: "My profile" },
+  ],
+  STUDENT: [
+    { to: "/student/dashboard", label: "My college" },
+    ...QUIZ_NAV,
+    { to: "/explore", label: "Explore" },
+    { to: "/profile", label: "My profile" },
+  ],
+  OTHER: [
+    { to: "/profile", label: "My profile" },
+    ...QUIZ_NAV,
+    { to: "/explore", label: "Explore" },
+  ],
+};
 
-/** Menu entries for the current person. Phase 3 role screens (3d-2) add their own entries here. */
-export const navFor = (user) => (isPlatformAdmin(user) ? ADMIN_NAV : MEMBER_NAV);
+/** Menu entries for the current role key (PLATFORM_ADMIN, COLLEGE_ADMIN, TEACHER, STUDENT; anyone else gets the basic menu). */
+export const navFor = (roleKey) => NAV[roleKey] || NAV.OTHER;
 
 const linkClass = ({ isActive }) =>
   cx(
@@ -32,15 +62,14 @@ const linkClass = ({ isActive }) =>
 
 /**
  * Logged-in layout: top bar with the avatar menu, role-aware sidebar (drawer under 768px).
- * `ownSidebar` is for existing pages that still draw their own sidebar (removed when they are restyled in 3d-2).
  * `forced` hides the menu (first-login password change). Renders children, or the matched child route.
  */
-const AppShell = ({ children, ownSidebar = false, forced = false }) => {
-  const { user, mustChangePassword } = useSession();
+const AppShell = ({ children, forced = false }) => {
+  const { roleKey, mustChangePassword } = useSession();
   const [drawer, setDrawer] = useState(false);
   const location = useLocation();
   const refreshed = useRef(false);
-  const showNav = !ownSidebar && !forced && !mustChangePassword;
+  const showNav = !forced && !mustChangePassword;
 
   useEffect(() => setDrawer(false), [location.pathname]);
 
@@ -62,7 +91,7 @@ const AppShell = ({ children, ownSidebar = false, forced = false }) => {
 
   const nav = (
     <nav aria-label="Main" className="space-y-1 p-qm-3">
-      {navFor(user).map((item) => (
+      {navFor(roleKey).map((item) => (
         <NavLink key={item.to} to={item.to} className={linkClass}>{item.label}</NavLink>
       ))}
     </nav>
@@ -102,7 +131,7 @@ const AppShell = ({ children, ownSidebar = false, forced = false }) => {
             </aside>
           </div>
         )}
-        <main id="qm-main" className={cx("min-w-0 flex-1", !ownSidebar && "p-qm-4 md:p-qm-6")}>
+        <main id="qm-main" className="min-w-0 flex-1 p-qm-4 md:p-qm-6">
           {children || <Outlet />}
         </main>
       </div>

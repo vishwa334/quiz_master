@@ -5,9 +5,11 @@ import { toast } from "react-toastify";
 import Avatar from "./Avatar";
 import Badge from "./Badge";
 import useSession from "../../lib/useSession";
-import { ROLE_LABELS, clearSession, dashboardPath, fullName, switchableMemberships, updateSession } from "../../lib/session";
+import { ROLE_LABELS, clearSession, currentRoleKey, dashboardPath, fullName, switchableMemberships, updateSession } from "../../lib/session";
 import accountServices, { readApiError } from "../../services/accountServices";
 import { USER_LOGOUT } from "../../constants/authConstants";
+
+const roleKeyAfterSwitch = (memberships, organisationId, user) => currentRoleKey(user, memberships, organisationId);
 
 const ITEM = "block w-full px-qm-4 py-qm-2 text-left text-sm text-qm-text hover:bg-slate-100 focus:bg-slate-100 no-underline";
 
@@ -91,7 +93,7 @@ const AvatarMenu = ({ onSwitched }) => {
       updateSession({ jwtToken: data.jwtToken, activeOrganisationId: data.activeOrganisationId });
       setOpen(false);
       if (onSwitched) onSwitched(data);
-      else window.location.assign(dashboardPath(user)); // full reload so every screen loads the new college's data
+      else window.location.assign(dashboardPath(user, roleKeyAfterSwitch(memberships, organisationId, user))); // full reload so every screen loads the new college's data
     } catch (err) {
       toast.error(readApiError(err, "Could not switch college.").message, { position: "top-center" });
     } finally {
@@ -154,7 +156,7 @@ const AvatarMenu = ({ onSwitched }) => {
             </div>
           )}
           <div className="py-qm-2">
-            <Link role="menuitem" to={dashboardPath(user)} className={ITEM} onClick={() => setOpen(false)}>My dashboard</Link>
+            <Link role="menuitem" to={dashboardPath(user, roleKey)} className={ITEM} onClick={() => setOpen(false)}>My dashboard</Link>
             <Link role="menuitem" to="/profile" className={ITEM} onClick={() => setOpen(false)}>Profile</Link>
             <Link role="menuitem" to="/change-password" className={ITEM} onClick={() => setOpen(false)}>Change password</Link>
             <button type="button" role="menuitem" className={ITEM} onClick={logout}>Logout</button>
