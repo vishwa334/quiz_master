@@ -16,7 +16,10 @@ const LatestQuizzes = () => {
   useEffect(() => {
     if (!loggedIn) return undefined;
     let live = true;
-    quizzesServices.fetchQuizzes(getToken(), null).then((data) => live && setQuizzes(Array.isArray(data) ? data.slice(0, 3) : []));
+    quizzesServices
+      .fetchQuizzes(getToken(), null)
+      .then((data) => live && setQuizzes(Array.isArray(data) ? data.slice(0, 3) : []))
+      .catch(() => live && setQuizzes([]));
     return () => {
       live = false;
     };
@@ -130,8 +133,8 @@ export const HomeView = ({ sections }) => {
   );
 };
 
-const HomePage = () => {
-  const { sections } = useSiteContent("home");
+const HomePage = ({ sections: override }) => {
+  const { sections } = useSiteContent("home", override);
   return (
     <PublicLayout title="Home" description="Quiz Master: quizzes, exams and learning for colleges, teachers and creators.">
       <HomeView sections={sections} />
