@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.*;
 import com.project.quizmasterbackend.models.Category;
 import com.project.quizmasterbackend.services.CategoryService;
 
-@CrossOrigin
 @RestController
 @RequestMapping("/api/category")
 

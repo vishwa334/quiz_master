@@ -10,7 +10,6 @@ import com.project.quizmasterbackend.models.Quiz;
 import com.project.quizmasterbackend.services.CategoryService;
 import com.project.quizmasterbackend.services.QuizService;
 
-@CrossOrigin
 @RestController
 @RequestMapping("/api/quiz")
 public class QuizController {
