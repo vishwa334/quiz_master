@@ -378,25 +378,25 @@
   "main": {
    "visible": true,
    "title": "Become a creator",
-   "intro": "Creators are independent educators, coaches and subject experts who publish their own quizzes. Creator tools are being built and will arrive in a later release.",
+   "intro": "Creators are independent educators, coaches and subject experts. Create your free creator profile today and get a public link to share with your learners. Publishing your own quizzes arrives with the quiz builder, which is coming soon.",
    "image": "",
    "benefits": [
     {
-     "title": "Build your own quizzes",
-     "text": "Write questions and organise them by category."
+     "title": "Create your profile",
+     "text": "Set up a free creator profile with your name, photo and a short introduction."
     },
     {
-     "title": "Reach your learners",
-     "text": "Share your quizzes with the people you teach."
+     "title": "Get a public link",
+     "text": "Share one page with your learners, wherever you teach."
     },
     {
-     "title": "Stay in control",
-     "text": "You decide what to publish and who can take it."
+     "title": "Publish quizzes soon",
+     "text": "Publishing quizzes arrives with the quiz builder. Your profile and link are ready when it does."
     }
    ],
-   "ctaLabel": "Create an account",
+   "ctaLabel": "Create your creator profile",
    "ctaLink": "/register",
-   "comingSoonNote": "Creator tools are coming soon. Create an account now so you are ready when they launch."
+   "comingSoonNote": "Publishing quizzes is coming with the quiz builder. Create your profile now and your public link works straight away."
   }
  },
  "college_registration": {

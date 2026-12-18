@@ -81,6 +81,6 @@ class CatalogIntegrationTest {
 
     @Test
     void migrationsApplied() {
-        org.assertj.core.api.Assertions.assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("8");
+        org.assertj.core.api.Assertions.assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("9");
     }
 }
