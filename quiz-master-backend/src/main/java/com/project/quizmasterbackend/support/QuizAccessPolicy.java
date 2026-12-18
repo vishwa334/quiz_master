@@ -12,7 +12,8 @@ import java.util.function.BooleanSupplier;
  * STAFF (owner organisation's staff, or the platform admin for platform quizzes: sees it in any state), PARTICIPANT
  * (may take it, once it is PUBLISHED and inside its window), or NONE (reported as 404, like a quiz that does not exist).
  * <ul>
- * <li>PUBLIC: anyone (paid ones need the purchase flow of a later phase, so they are not takeable yet).</li>
+ * <li>PUBLIC: anyone who is signed in may take a free one without any assignment; a paid one is seen but cannot be started
+ * until the purchase flow of Phase 11 (409 PAYMENT_REQUIRED, see QuizAccessService.requireCanTake).</li>
  * <li>PLATFORM_MEMBERS: any logged-in user, platform quizzes only.</li>
  * <li>ORGANISATION: students of the owning college the quiz is assigned to (directly or through their department).</li>
  * <li>PRIVATE: staff of the owning organisation only.</li>
@@ -37,7 +38,7 @@ public final class QuizAccessPolicy {
         }
         if (quiz.getStatus() != QuizStatus.PUBLISHED) return Access.NONE;
         return switch (quiz.getVisibility()) {
-            case PUBLIC -> quiz.getPricePaise() > 0 ? Access.NONE : Access.PARTICIPANT;
+            case PUBLIC -> Access.PARTICIPANT;
             case PLATFORM_MEMBERS -> viewer != null && quiz.getOwnerOrganisationId() == platformOrganisationId ? Access.PARTICIPANT : Access.NONE;
             case ORGANISATION -> viewer != null && viewer.isStudentOf(quiz.getOwnerOrganisationId()) && assigned.getAsBoolean()
                     ? Access.PARTICIPANT : Access.NONE;

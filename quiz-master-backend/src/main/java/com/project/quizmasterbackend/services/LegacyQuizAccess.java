@@ -71,6 +71,10 @@ public class LegacyQuizAccess {
 
     /** In the exam window for a participant; staff always pass. Used to keep closed quizzes out of the old lists. */
     public boolean listable(Quiz q) {
-        return accessOf(q) == Access.STAFF || QuizAccessPolicy.windowState(q, Instant.now()) == QuizAccessPolicy.WindowState.AVAILABLE;
+        Access a = accessOf(q);
+        if (a == Access.STAFF) return true;
+        // A paid public quiz cannot be started yet (Phase 11), so the old lists keep hiding it as before.
+        if (q.getVisibility() == com.project.quizmasterbackend.models.QuizVisibility.PUBLIC && q.getPricePaise() > 0) return false;
+        return QuizAccessPolicy.windowState(q, Instant.now()) == QuizAccessPolicy.WindowState.AVAILABLE;
     }
 }

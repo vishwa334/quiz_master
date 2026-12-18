@@ -10,7 +10,29 @@ public final class QuizSlugs {
     public static final String PATTERN = "^[a-z0-9]+(-[a-z0-9]+)*$";
     static final int MAX_BASE = 70; // room for a "-123456" suffix
 
+    /** Why a public quiz link cannot be used. */
+    public enum Problem {
+        INVALID("Use 3 to 80 lowercase letters, numbers or hyphens (no leading, trailing or double hyphen)"),
+        TAKEN("This link is already taken"),
+        CURRENT("This is already the link of this quiz");
+
+        private final String message;
+
+        Problem(String message) {
+            this.message = message;
+        }
+
+        public String message() {
+            return message;
+        }
+    }
+
     private QuizSlugs() {
+    }
+
+    /** Trimmed and lower-cased; null stays null. */
+    public static String normalise(String raw) {
+        return raw == null ? null : raw.trim().toLowerCase(java.util.Locale.ROOT);
     }
 
     public static boolean valid(String slug) {

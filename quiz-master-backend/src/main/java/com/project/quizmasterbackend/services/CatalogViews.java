@@ -12,6 +12,7 @@ import com.project.quizmasterbackend.repository.CategoryRepository;
 import com.project.quizmasterbackend.repository.OrganisationRepository;
 import com.project.quizmasterbackend.repository.QuizQuestionRepository;
 import com.project.quizmasterbackend.repository.UserRepository;
+import com.project.quizmasterbackend.support.CreatorSlugs;
 import com.project.quizmasterbackend.tenant.QuizActor;
 import org.springframework.stereotype.Component;
 
@@ -36,9 +37,12 @@ public class CatalogViews {
     private final OrganisationRepository organisations;
     private final CategoryRepository categories;
     private final QuizQuestionRepository links;
+    private final String publicBaseUrl;
 
     public CatalogViews(UserRepository users, OrganisationRepository organisations, CategoryRepository categories,
-                        QuizQuestionRepository links) {
+                        QuizQuestionRepository links,
+                        @org.springframework.beans.factory.annotation.Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
+        this.publicBaseUrl = publicBaseUrl.replaceAll("/+$", "");
         this.users = users;
         this.organisations = organisations;
         this.categories = categories;
@@ -93,10 +97,12 @@ public class CatalogViews {
         Map<Long, Organisation> owners = organisations.findAllById(
                 list.stream().map(Quiz::getOwnerOrganisationId).collect(Collectors.toSet())).stream()
                 .collect(Collectors.toMap(Organisation::getId, o -> o));
+        java.time.LocalDate today = java.time.LocalDate.now(java.time.ZoneOffset.UTC);
         return list.stream().map(q -> {
             Object[] s = stats.get(q.getQuizId());
             Organisation owner = owners.get(q.getOwnerOrganisationId());
             Category c = q.getCategory();
+            java.time.LocalDate nextChange = CreatorSlugs.nextChangeDate(q.getPublicSlugChangedAt());
             return new QuizView(q.getQuizId(), q.getTitle(), q.getSlug(), q.getDescription(), q.getInstructions(), q.getStatus(),
                     q.getVisibility(), q.getDifficulty(), c == null ? null : c.getCatId(), c == null ? null : c.getTitle(),
                     q.getOwnerOrganisationId(), owner == null ? null : owner.getName(), owner == null ? null : owner.getType(),
@@ -105,7 +111,11 @@ public class CatalogViews {
                     q.getPricePaise(), q.getCurrency(), q.getPublishedAt(), q.getCreatedAt(), q.getUpdatedAt(), q.getVersion(),
                     s == null ? 0 : ((Long) s[1]).intValue(), s == null ? BigDecimal.ZERO : (BigDecimal) s[2],
                     actor != null && actor.organisationId() == q.getOwnerOrganisationId() && actor.canEdit(q.getCreatedBy())
-                            && q.getStatus() != QuizStatus.ARCHIVED);
+                            && q.getStatus() != QuizStatus.ARCHIVED,
+                    q.getPublicSlug(), q.getPublicSlug() == null ? null : publicBaseUrl + "/quiz/" + q.getPublicSlug(),
+                    CreatorSlugs.canChange(q.getPublicSlugChangedAt(), today),
+                    nextChange == null || CreatorSlugs.canChange(q.getPublicSlugChangedAt(), today) ? null : nextChange.toString(),
+                    q.getFeaturedRank());
         }).toList();
     }
 

@@ -44,10 +44,12 @@ public class OrganisationService {
     private final MembershipService membershipService;
     private final AuditService audit;
     private final TenantLookup lookup;
+    private final PublicQuizEvents publicEvents;
 
     public OrganisationService(OrganisationRepository organisations, MembershipRepository memberships,
                                DepartmentRepository departments, UserProvisioningService provisioning,
-                               MembershipService membershipService, AuditService audit, TenantLookup lookup) {
+                               MembershipService membershipService, AuditService audit, TenantLookup lookup, PublicQuizEvents publicEvents) {
+        this.publicEvents = publicEvents;
         this.organisations = organisations;
         this.memberships = memberships;
         this.departments = departments;
@@ -154,6 +156,7 @@ public class OrganisationService {
         o.setDecidedAt(Instant.now());
         o.setDecidedBy(actor);
         audit.record(actor, o.getId(), action, "ORGANISATION", o.getId(), "name=" + o.getName());
+        publicEvents.ownerStatusChanged(o.getId(), next == OrganisationStatus.ACTIVE, actor); // pins go, the home rows refresh
         return o;
     }
 

@@ -11,6 +11,8 @@ import java.time.Instant;
 /**
  * A quiz for staff (and the platform admin's read-only list). questionCount / totalMarks cover every linked question.
  * editable: the caller may change this quiz's details now (author or manager, and the quiz is not archived).
+ * publicSlug / publicUrl: the shareable /quiz/{slug} link (null until the quiz is PUBLIC and published, or the owner reserved one);
+ * canChangePublicSlug / nextPublicSlugChangeAt (YYYY-MM-DD): the owner may change it once every 30 days.
  */
 public record QuizView(Long id, String title, String slug, String description, String instructions, QuizStatus status,
                        QuizVisibility visibility, Difficulty difficulty, Long categoryId, String categoryTitle,
@@ -18,5 +20,7 @@ public record QuizView(Long id, String title, String slug, String description, S
                        String createdByName, Integer durationMinutes, Instant startsAt, Instant endsAt,
                        Integer maxAttempts, BigDecimal passMarks, boolean negativeMarking, boolean shuffleQuestions,
                        boolean shuffleOptions, long pricePaise, String currency, Instant publishedAt, Instant createdAt,
-                       Instant updatedAt, long version, int questionCount, BigDecimal totalMarks, boolean editable) {
+                       Instant updatedAt, long version, int questionCount, BigDecimal totalMarks, boolean editable,
+                       String publicSlug, String publicUrl, boolean canChangePublicSlug, String nextPublicSlugChangeAt,
+                       Integer featuredRank) {
 }
