@@ -57,6 +57,7 @@ Self-registration as CREATOR creates personal INDIVIDUAL organisation; creator p
 
 ### Phase 6: Quiz & question management
 `quiz` gets owner org, status (DRAFT/PUBLISHED/ARCHIVED state machine), visibility, difficulty, instructions, start/end, duration, max attempts, pass marks, negative marking, shuffle flags, price; `question` (type, marks, negative marks, explanation, bank) + `question_option`; `quiz_question` link for banks/random selection; `quiz_assignment` (department/student). Data migration from option1–4 columns. CSV import/export.
+**Status 2026-12-18: done.** V10/V11; platform org; category tree; 5 question types; shared college bank / private creator bank; question CSV import/export; quiz builder; draft→published→archived with publish checks; visibility; assignments + emails; My exams; exam window + attempt limits; new quiz window with question palette (owner request). Remaining for Phase 8: descriptive/short/multi-choice taking, negative marking applied, autosave/resume.
 
 ### Phase 7: Public landing pages & site
 **Status 2026-12-18:** public site pages, admin-editable content and demo content delivered in Phases 3–4; remaining here: public quiz pages, explore with real public quizzes, pre-rendered meta.
