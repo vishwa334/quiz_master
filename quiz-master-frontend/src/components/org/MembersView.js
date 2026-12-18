@@ -109,7 +109,7 @@ const MembersView = ({ mode = "admin" }) => {
     ...(admin
       ? [{
           key: "select",
-          header: <input type="checkbox" aria-label="Select all people on this page" checked={allOnPage} onChange={toggleAll} className="h-4 w-4" />,
+          header: <input type="checkbox" aria-label="Select all people on this page" checked={allOnPage} disabled={list.items.length === 0} onChange={toggleAll} className="h-4 w-4" />,
           render: (m) => <input type="checkbox" aria-label={`Select ${name(m)}`} checked={selected.has(m.membershipId)} onChange={() => toggleOne(m.membershipId)} className="h-4 w-4" />,
         }]
       : []),
