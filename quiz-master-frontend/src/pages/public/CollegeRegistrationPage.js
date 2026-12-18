@@ -4,7 +4,8 @@ import Card from "../../components/ui/Card";
 import Button from "../../components/ui/Button";
 import FormField from "../../components/ui/FormField";
 import PasswordField from "../../components/ui/PasswordField";
-import { PageIntro } from "./parts";
+import { ContentImage, PageIntro } from "./parts";
+import { ILLUSTRATIONS } from "../../assets/illustrations";
 import useSiteContent, { visibleSection } from "../../content/useSiteContent";
 import accountServices, { readApiError } from "../../services/accountServices";
 
@@ -74,6 +75,7 @@ export const CollegeRegistrationView = ({ intro }) => {
     <>
       <PageIntro title={intro.title} intro={intro.intro} />
       <div className="mx-auto max-w-3xl px-qm-4 pb-qm-8">
+        <ContentImage storageKey={intro.image} fallback={ILLUSTRATIONS.collegeRegistration} className="mx-auto mt-qm-6 w-full max-w-md rounded-qm shadow-qm-sm" />
         {intro.notice && <p role="note" className="mt-qm-4 whitespace-pre-line rounded-qm bg-indigo-50 px-qm-4 py-qm-3 text-indigo-900">{intro.notice}</p>}
         <form onSubmit={submit} className="mt-qm-6" noValidate={false}>
           <Card>

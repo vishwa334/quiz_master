@@ -6,6 +6,7 @@ import FormField from "../../components/ui/FormField";
 import Button from "../../components/ui/Button";
 import { ContentButton, ContentImage, PageIntro } from "./parts";
 import useSiteContent, { visibleSection } from "../../content/useSiteContent";
+import { ILLUSTRATIONS } from "../../assets/illustrations";
 
 /** Wraps a content page: fetches the page content (or uses `sections` for previews) and renders `View`. */
 const makePage = (page, label, View) => {
@@ -26,7 +27,7 @@ export const AboutView = ({ main }) => (
   <>
     <PageIntro title={main.title} intro={main.intro} />
     <div className="mx-auto max-w-3xl px-qm-4 pb-qm-8">
-      <ContentImage storageKey={main.image} className="mt-qm-6 w-full rounded-qm shadow-qm-sm" />
+      <ContentImage storageKey={main.image} fallback={ILLUSTRATIONS.about} className="mt-qm-6 w-full rounded-qm shadow-qm-sm" />
       {(main.sections || []).map((s, i) => (
         <section key={i} className="mt-qm-8">
           <h2 className="text-2xl font-bold">{s.heading}</h2>
@@ -124,7 +125,7 @@ export const BecomeCreatorView = ({ main }) => (
   <>
     <PageIntro title={main.title} intro={main.intro} />
     <div className="mx-auto max-w-4xl px-qm-4 pb-qm-8">
-      <ContentImage storageKey={main.image} className="mt-qm-6 w-full rounded-qm shadow-qm-sm" />
+      <ContentImage storageKey={main.image} fallback={ILLUSTRATIONS.becomeCreator} className="mt-qm-6 w-full rounded-qm shadow-qm-sm" />
       <div className="mt-qm-8 grid gap-qm-4 md:grid-cols-3">
         {(main.benefits || []).map((b, i) => (
           <Card key={i}><h2 className="text-lg font-bold">{b.title}</h2><p className="mt-2 whitespace-pre-line text-sm text-qm-muted-text">{b.text}</p></Card>
