@@ -1,9 +1,10 @@
 import React from "react";
 import FormField from "../../ui/FormField";
+import PublicLinkField from "./PublicLinkField";
 import { allowedVisibility, VISIBILITY_LABEL } from "../../../lib/quizRules";
 
 /** Quiz builder, Details tab: what the quiz is and who can see it. `errors` = client and server field problems keyed by field. */
-const QuizDetailsTab = ({ form, set, errors, categories, kind, disabled }) => (
+const QuizDetailsTab = ({ form, set, errors, categories, kind, disabled, quiz, onQuizChanged }) => (
   <div className="max-w-3xl">
     <FormField label="Title" required value={form.title} disabled={disabled} error={errors.title} onChange={(e) => set({ title: e.target.value })} maxLength={400} />
     <FormField label="Link name" value={form.slug} disabled={disabled} error={errors.slug} hint="Lower-case letters, digits and hyphens. Leave empty to make one from the title."
@@ -28,6 +29,9 @@ const QuizDetailsTab = ({ form, set, errors, categories, kind, disabled }) => (
       onChange={(e) => set({ visibility: e.target.value })}>
       {allowedVisibility(kind).map((v) => <option key={v} value={v}>{VISIBILITY_LABEL[v]}</option>)}
     </FormField>
+    {form.visibility === "PUBLIC" && quiz && !disabled && onQuizChanged && (
+      <PublicLinkField quiz={quiz} savedPublic={quiz.visibility === "PUBLIC"} onSaved={onQuizChanged} />
+    )}
   </div>
 );
 export default QuizDetailsTab;

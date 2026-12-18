@@ -32,6 +32,7 @@ const NAV = {
     { to: "/adminQuizzes", label: "Quizzes" },
     ...STAFF_QUIZ_NAV,
     { to: "/admin/all-quizzes", label: "All quizzes (read-only)" },
+    { to: "/admin/featured-quizzes", label: "Featured quizzes" },
     { to: "/adminallResult", label: "All results" },
     { to: "/adminProfile", label: "Profile" },
   ],
