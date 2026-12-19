@@ -6,6 +6,7 @@ import "./AdminProfilePage.css";
 import Image from "react-bootstrap/Image";
 import { fetchCategories } from "../../actions/categoriesActions";
 import { fetchQuizzes } from "../../actions/quizzesActions";
+import NotificationPreferences from "../../components/account/NotificationPreferences";
 
 const AdminProfilePage = () => {
   const dispatch = useDispatch();
@@ -63,6 +64,7 @@ const AdminProfilePage = () => {
             </tr>
           </tbody>
         </Table>
+        <NotificationPreferences />
       </div>
     </div>
   );

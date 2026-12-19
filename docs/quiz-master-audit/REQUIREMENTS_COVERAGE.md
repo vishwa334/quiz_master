@@ -1,6 +1,6 @@
 # Requirements coverage: Modules 1–11 vs phases
 
-Last updated 2026-12-19 (Phase 9 close); 2026-12-19 (Phase 8 close); 2026-12-19 (Phase 7 close); 2026-12-18 (Phase 6 close) ; 17:28 IST (Phase 5 close: verified in browser). Checked against the source on branch `feat/20261218-0008-phase5` (Phases 0–5 built) and IMPLEMENTATION_ROADMAP.md. Status per owner's scale: EXISTING / PARTIALLY IMPLEMENTED / MISSING / BROKEN / NEEDS IMPROVEMENT. "Phase" = where it was built or is planned. **NEW** = was not assigned to any phase before this check; now assigned.
+Last updated 2026-12-19 (Phase 10 close); 2026-12-19 (Phase 9 close); 2026-12-19 (Phase 8 close); 2026-12-19 (Phase 7 close); 2026-12-18 (Phase 6 close) ; 17:28 IST (Phase 5 close: verified in browser). Checked against the source on branch `feat/20261218-0008-phase5` (Phases 0–5 built) and IMPLEMENTATION_ROADMAP.md. Status per owner's scale: EXISTING / PARTIALLY IMPLEMENTED / MISSING / BROKEN / NEEDS IMPROVEMENT. "Phase" = where it was built or is planned. **NEW** = was not assigned to any phase before this check; now assigned.
 
 ## Module 1: Platform administration
 | # | Feature | Status | Phase | Note |
@@ -37,7 +37,7 @@ Last updated 2026-12-19 (Phase 9 close); 2026-12-19 (Phase 8 close); 2026-12-19 
 | Create/manage college quizzes; assign to departments/students | EXISTING | 6 | Builder + assignments + emails |
 | Schedule examinations, monitor attempts | EXISTING | 6, 8 | Exam window + limits (6); attempts list, live monitor, integrity log (8) |
 | Department/teacher/student-wise results, download reports | MISSING | 13 | |
-| Report cards; send results by email | MISSING | 9, 10 | |
+| Report cards; send results by email | EXISTING | 9, 10 | Result email carries the PDF + link |
 | Teacher: quizzes, question banks, time limit, pass marks, negative marking | EXISTING | 6, 8 | Negative marking applied by the exam engine (8, browser-verified) |
 | Teacher: view attempts, evaluate descriptive, publish results, result cards, PDF | EXISTING | 8, 9 | View, mark, publish (8); result card + PDF, staff preview, results summary, CSV, certificates (9, browser-verified) |
 | Teacher: tutorials, PDF notes, blogs, category-wise | MISSING | 12 | |
@@ -47,7 +47,7 @@ Last updated 2026-12-19 (Phase 9 close); 2026-12-19 (Phase 8 close); 2026-12-19 
 | Student: results, performance history | PARTIALLY | 9, 13 | Result card, PDF, answer review, certificates (9); performance analytics in 13 |
 | Student: result cards, certificates | MISSING | 9 | Certificates **NEW** in 9 |
 | Student: LMS view/download | MISSING | 12 | |
-| Student: exam notification emails | MISSING | 10 | Queue exists |
+| Student: exam notification emails | EXISTING | 10 | |
 | Students see only own results | EXISTING | 1 | Tested |
 
 ## Module 3: Individual creator + public landing page
@@ -85,14 +85,14 @@ Last updated 2026-12-19 (Phase 9 close); 2026-12-19 (Phase 8 close); 2026-12-19 
 | Feature | Status | Phase | Note |
 |---|---|---|---|
 | Async queue, retry, failure logging, delivery status, dedupe, configurable sender, never blocks business action | EXISTING | 4 | Real providers need owner credentials |
-| Reusable templates with dynamic data | PARTIALLY | 4 → 10 | 5 templates exist (invite, import-finished, test, creator-welcome) |
-| Welcome, account activation | PARTIALLY | 4–5 | Invite + creator welcome only |
-| **Email verification** | MISSING | **NEW** → 10 | Not in any phase before |
-| **Password reset (forgot password)** | MISSING | **NEW** → 10 | Not in any phase before; users currently cannot recover a password |
-| Exam events (assigned, reminder, scheduled, cancelled, attempt, result) | MISSING | 10 (needs 6, 8, 9) | |
+| Reusable templates with dynamic data | EXISTING | 4, 10 | All events templated; admin-editable with preview, history, reset (10) |
+| Welcome, account activation | EXISTING | 4, 5, 10 | Invite, creator welcome, email verification (10) |
+| **Email verification** | EXISTING | 10 | Soft by default; admin can require before attempts |
+| **Password reset (forgot password)** | EXISTING | 10 | Hashed single-use 60-min token, rate limited, browser-verified on dev |
+| Exam events (assigned, reminder, scheduled, cancelled, attempt, result) | EXISTING | 10 | Reminders 24 h + 1 h; non-critical opt-out per user |
 | Payment events, receipts | MISSING | 11 | |
 | LMS events | MISSING | 12 | |
-| PDF attachments (result card, receipt) | MISSING | 10 | Attachments support in queue **NEW** |
+| PDF attachments (result card, receipt) | PARTIALLY | 10, 11 | Result card + certificate attached (10); payment receipt in 11 |
 
 ## Module 7: LMS
 All MISSING → Phase 12: categories/subcategories (admin), tutorials (all fields), blogs (rich text, SEO URLs, draft/publish, visibility, search), PDF notes (upload, thumbnail, visibility, download stats, replace, unpublish), per-role permissions, secure storage (local dev, S3 prod), magic-byte checks. Image upload checks and StorageService EXISTING (Phase 3) and will be reused.
@@ -144,16 +144,16 @@ All MISSING → Phase 12: categories/subcategories (admin), tutorials (all field
 ## Gaps that had no phase (now assigned)
 | Gap | Assigned to |
 |---|---|
-| Forgot password / password reset | Phase 10 (recommend pulling earlier: small, high user value) |
-| Email verification | Phase 10 |
+| Forgot password / password reset | Done in Phase 10 |
+| Email verification | Done in Phase 10 |
 | Certificates | Done in Phase 9 (manual issue, revoke, verify code) |
 | Platform settings screen | Phase 13 |
-| Admin-editable email templates | Phase 10 |
+| Admin-editable email templates | Done in Phase 10 |
 | Change platform roles of a user | Phase 13 |
 | Platform-wide read-only department/teacher/student views | Phase 13 |
 | Subscription model evaluation | Phase 11 |
-| Email attachments (PDF) | Phase 10 |
-| Contact form enable | Phase 10 |
+| Email attachments (PDF) | Done in Phase 10 |
+| Contact form enable | Done in Phase 10 |
 | Payment gateway re-check (Stripe vs UPI requirement) | Before Phase 11 (owner decision) |
 | Functionality checklist refresh each phase | Every phase close |
 
@@ -179,3 +179,4 @@ All MISSING → Phase 12: categories/subcategories (admin), tutorials (all field
 | 2026-12-19 | Production: route /quiz/*, /creator/*, /explore, /sitemap.xml, /robots.txt to the backend meta pages; set public base URL and default share image | 15 |
 
 | Gap (Phase 9) | Real Quiz Master logo file for PDFs/cards (indigo QM mark used); PDF fonts for non-Latin names; public base URL + proxy-aware rate limit for /verify | OPEN | Logo: owner; fonts + URL/proxy: Phase 15 |
+| Gap (Phase 10) | Self-service change of own email address (re-verification exists only via college-admin member edit); queue-after-commit for emails (currently in-transaction outbox) | OPEN | Phase 13/14 |

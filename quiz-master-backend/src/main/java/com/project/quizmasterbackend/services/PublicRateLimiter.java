@@ -20,7 +20,7 @@ public class PublicRateLimiter {
     static final long WINDOW_MILLIS = 60_000;
     static final int CLEAN_ABOVE = 10_000;
 
-    private record Window(long start, int count) {
+    private record Window(long start, int count, long length) {
     }
 
     private final ConcurrentHashMap<String, Window> windows = new ConcurrentHashMap<>();
@@ -41,11 +41,26 @@ public class PublicRateLimiter {
     public void check(String address) {
         if (perMinute <= 0) return;
         long now = clock.getAsLong();
-        if (windows.size() > CLEAN_ABOVE) windows.entrySet().removeIf(e -> now - e.getValue().start() >= WINDOW_MILLIS);
-        Window w = windows.compute(address == null ? "?" : address, (k, old) ->
-                old == null || now - old.start() >= WINDOW_MILLIS ? new Window(now, 1) : new Window(old.start(), old.count() + 1));
-        if (w.count() > perMinute) {
+        if (count(address == null ? "?" : address, WINDOW_MILLIS, now) > perMinute) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED", "Too many checks. Please wait a minute and try again.");
         }
+    }
+
+    /**
+     * A named limit with its own window (for example "forgot:ip:1.2.3.4", 5 requests, 15 minutes): throws 429 RATE_LIMITED when this is
+     * more than {@code max} requests of the key inside the current window. The first request of a window starts it; it ends
+     * {@code window} later. Not affected by the per-minute setting. The key is never part of the message (it can hold an address).
+     */
+    public void check(String key, int max, java.time.Duration window) {
+        long length = window.toMillis();
+        if (count(key, length, clock.getAsLong()) > max) {
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED", "Too many requests. Please wait a while and try again.");
+        }
+    }
+
+    private int count(String key, long length, long now) {
+        if (windows.size() > CLEAN_ABOVE) windows.entrySet().removeIf(e -> now - e.getValue().start() >= e.getValue().length());
+        return windows.compute(key, (k, old) ->
+                old == null || now - old.start() >= length ? new Window(now, 1, length) : new Window(old.start(), old.count() + 1, length)).count();
     }
 }

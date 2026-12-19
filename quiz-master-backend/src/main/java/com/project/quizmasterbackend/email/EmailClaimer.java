@@ -8,7 +8,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Short transactions around the outbox: claim due rows (FOR UPDATE SKIP LOCKED, mark SENDING, commit) and return rows
@@ -23,9 +25,11 @@ public class EmailClaimer {
     public static final Duration STUCK_AFTER = Duration.ofMinutes(10);
 
     private final EmailOutboxRepository outbox;
+    private final EmailAttachmentRepository attachments;
 
-    public EmailClaimer(EmailOutboxRepository outbox) {
+    public EmailClaimer(EmailOutboxRepository outbox, EmailAttachmentRepository attachments) {
         this.outbox = outbox;
+        this.attachments = attachments;
     }
 
     /** QUEUED/RETRYING and due -> SENDING, attempts + 1. No row is returned to two callers at the same time. */
@@ -33,12 +37,19 @@ public class EmailClaimer {
     public List<ClaimedEmail> claim(int batchSize, Instant now) {
         List<EmailOutbox> rows = outbox.claimDue(now, batchSize);
         List<ClaimedEmail> claimed = new ArrayList<>(rows.size());
+        // The references of the PDFs to attach (a few small rows); the PDFs themselves are built one at a time when sending.
+        Map<Long, List<EmailAttachmentRef>> refs = new HashMap<>();
+        if (!rows.isEmpty()) {
+            for (EmailAttachment a : attachments.findByOutboxIdInOrderByIdAsc(rows.stream().map(EmailOutbox::getId).toList())) {
+                refs.computeIfAbsent(a.getOutboxId(), k -> new ArrayList<>()).add(a.ref());
+            }
+        }
         for (EmailOutbox row : rows) {
             row.moveTo(EmailStatus.SENDING);
             row.setAttempts(row.getAttempts() + 1);
             row.setClaimedAt(now);
             claimed.add(new ClaimedEmail(row.getId(), row.getAttempts(), row.getToAddress(), row.getToName(),
-                    row.getSubject(), row.getBodyText(), row.getBodyHtml(), now));
+                    row.getSubject(), row.getBodyText(), row.getBodyHtml(), now, row.getTemplate(), refs.getOrDefault(row.getId(), List.of())));
         }
         return claimed;
     }

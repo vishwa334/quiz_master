@@ -1,0 +1,136 @@
+package com.project.quizmasterbackend.email;
+
+import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * The email templates an admin can edit: key, plain-language name, whether the recipient can switch it off, and the placeholders each
+ * one may use (the {{names}} of the built-in template, so exactly what the sending code supplies) with a description and a sample value
+ * for previews.
+ */
+@Component
+public class EmailTemplateCatalog {
+
+    public record Entry(String key, String label, String description, NotificationCategory category) {
+        public boolean critical() {
+            return category == null || category.critical();
+        }
+    }
+
+    public record Placeholder(String name, String description, String sample) {
+    }
+
+    private static final Map<String, Entry> ENTRIES = new LinkedHashMap<>();
+
+    private static void add(String key, String label, String description, NotificationCategory category) {
+        ENTRIES.put(key, new Entry(key, label, description, category));
+    }
+
+    static {
+        add("password-reset", "Password reset", "Sent when someone asks to reset a password.", NotificationCategory.PASSWORD_RESET);
+        add("password-changed", "Password changed notice", "Security notice after a password was changed.", NotificationCategory.SECURITY_NOTICE);
+        add("email-verify", "Email verification", "Asks a new account to confirm its email address.", NotificationCategory.EMAIL_VERIFICATION);
+        add("member-invite", "Member invite", "Welcomes a person added to a college.", NotificationCategory.INVITE);
+        add("creator-welcome", "Creator welcome", "Sent when a creator profile is created.", NotificationCategory.INVITE);
+        add("import-finished", "Member import finished", "Tells a college admin that a bulk import is done.", NotificationCategory.INVITE);
+        add("test-email", "Test email", "Sent by the platform admin to test email delivery.", NotificationCategory.SECURITY_NOTICE);
+        add("quiz-assigned", "Quiz assigned", "A quiz was assigned to a student.", NotificationCategory.QUIZ_ASSIGNED);
+        add("quiz-scheduled", "Exam time set or changed", "The exam window of an assigned quiz was set or changed.", NotificationCategory.QUIZ_SCHEDULED);
+        add("exam-reminder", "Exam reminder", "Sent before an exam opens (24 hours and 1 hour by default).", NotificationCategory.EXAM_REMINDER);
+        add("exam-cancelled", "Exam cancelled", "An assigned exam was withdrawn.", NotificationCategory.EXAM_CANCELLED);
+        add("attempt-submitted", "Submission receipt", "Confirms that an attempt was submitted (not sent when the result is shown at once).", NotificationCategory.ATTEMPT_RECEIPT);
+        add("result-published", "Result published", "A result was published; carries the result card PDF.", NotificationCategory.RESULT_PUBLISHED);
+        add("certificate-issued", "Certificate issued", "A certificate was issued; carries the certificate PDF.", NotificationCategory.CERTIFICATE_ISSUED);
+        add("contact-received", "Contact message received", "Sent to the platform admins when the contact form is used.", NotificationCategory.SECURITY_NOTICE);
+    }
+
+    private static final Map<String, String[]> PLACEHOLDERS = new LinkedHashMap<>();
+
+    private static void p(String name, String description, String sample) {
+        PLACEHOLDERS.put(name, new String[]{description, sample});
+    }
+
+    static {
+        p("recipientName", "The recipient's first name (or username)", "Asha");
+        p("collegeName", "The college that sent it", "Sunrise College");
+        p("quizTitle", "The quiz title", "Physics Midterm");
+        p("windowText", "The exam window, for example 2026-12-20 10:00 to 2026-12-20 12:00 (IST)", "2026-12-20 10:00 to 2026-12-20 12:00 (IST)");
+        p("previousWindowText", "The exam window before the change", "2026-12-18 10:00 to 2026-12-18 12:00 (IST)");
+        p("quizLink", "Link to the student's exams page", "https://quiz.example/my-exams");
+        p("startsAtText", "When the exam opens", "2026-12-20 10:00 (IST)");
+        p("startsInText", "How long until it opens, for example 24 hours", "24 hours");
+        p("reasonText", "Why the exam was cancelled", "The quiz was withdrawn by your college.");
+        p("submittedAtText", "When the attempt was submitted", "2026-12-19 09:41 (IST)");
+        p("resultsNote", "What happens to the result next", "Your result will be published by your examiner.");
+        p("resultsLink", "Link to the student's results or exams page", "https://quiz.example/my-exams");
+        p("verificationCode", "The code printed on a certificate", "QC-AB12-CD34");
+        p("ownerName", "The college, creator or Quiz Master that issued it", "Sunrise College");
+        p("certificatesLink", "Link to the student's certificates page", "https://quiz.example/certificates");
+        p("resetLink", "The one-time link to choose a new password", "https://quiz.example/reset-password?token=SAMPLE");
+        p("verifyLink", "The one-time link to confirm the email address", "https://quiz.example/verify-email?token=SAMPLE");
+        p("expiresInText", "How long the link works", "60 minutes");
+        p("changedOn", "The date the password changed (YYYY-MM-DD)", "2026-12-19");
+        p("loginLink", "Link to the sign-in page", "https://quiz.example/login");
+        p("senderName", "Name typed in the contact form", "Ravi Kumar");
+        p("senderEmail", "Email typed in the contact form", "ravi@example.com");
+        p("contactSubject", "Subject typed in the contact form", "Question about plans");
+        p("contactMessage", "Message typed in the contact form", "Hello, I would like to know more.");
+        p("adminLink", "Link to the contact messages screen", "https://quiz.example/admin/contact-messages");
+        p("roleLabel", "The role the person was given", "a student");
+        p("username", "The person's username", "asha.k");
+        p("publicLink", "The creator's public page", "https://quiz.example/creator/asha");
+        p("createdCount", "New accounts created by an import", "40");
+        p("addedCount", "Existing users added by an import", "5");
+        p("skippedCount", "Rows skipped by an import", "2");
+        p("reviewLink", "Link to review an import", "https://quiz.example/org/imports/1");
+        p("requestedBy", "Who asked for the test email", "a platform admin");
+        p("sentOn", "Date the email was sent (YYYY-MM-DD)", "2026-12-19");
+        p("provider", "The email provider in use", "DEV");
+    }
+
+    private final EmailTemplates templates;
+
+    public EmailTemplateCatalog(EmailTemplates templates) {
+        this.templates = templates;
+    }
+
+    public List<Entry> entries() {
+        return new ArrayList<>(ENTRIES.values());
+    }
+
+    public Entry entry(String key) {
+        return key == null ? null : ENTRIES.get(key);
+    }
+
+    /** The placeholders the template may use: every {{name}} of its built-in subject, HTML and text, which is all the sending code supplies. */
+    public Set<String> allowed(String key) {
+        EmailTemplates.Parts b = templates.builtIn(key);
+        Set<String> names = new LinkedHashSet<>();
+        names.addAll(EmailTemplates.placeholdersIn(b.subject()));
+        names.addAll(EmailTemplates.placeholdersIn(b.html()));
+        names.addAll(EmailTemplates.placeholdersIn(b.text()));
+        return names;
+    }
+
+    public List<Placeholder> placeholders(String key) {
+        List<Placeholder> out = new ArrayList<>();
+        for (String name : allowed(key)) {
+            String[] d = PLACEHOLDERS.get(name);
+            out.add(new Placeholder(name, d == null ? name : d[0], d == null ? "Sample " + name : d[1]));
+        }
+        return out;
+    }
+
+    /** Sample values for a preview: one per allowed placeholder. */
+    public Map<String, String> samples(String key) {
+        Map<String, String> m = new LinkedHashMap<>();
+        for (Placeholder p : placeholders(key)) m.put(p.name(), p.sample());
+        return m;
+    }
+}

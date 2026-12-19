@@ -74,6 +74,7 @@ Self-registration as CREATOR creates personal INDIVIDUAL organisation; creator p
 Result fields per Module 5; manual evaluation for descriptive answers; publication settings; PDF (OpenPDF) result card with verification id + public verify endpoint; answer review after publication.
 
 ### Phase 10: Email
+**Status 2026-12-19: done** (V15; forgot/reset password, soft email verification, admin templates, exam emails + reminders, PDF attachments, preferences, contact form; browser-verified).
 **Status 2026-12-18:** core delivered in Phase 4 (outbox queue, scheduler, retry + fallback, DEV/Gmail/SES/SendGrid, admin log). Remaining here: templates and triggers for every Module 6 event, user notification preferences. **Added 2026-12-18 (coverage check):** forgot password / password reset, email verification, admin-editable email templates, PDF attachments, enable the public contact form.
 Spring Mail, `email_template`, `email_outbox` (status, retries, dedupe key), async scheduler; all Module 6 events emitted as domain events after commit.
 

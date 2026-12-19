@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import {
-  SESSION_EVENT, getUser, getMemberships, getActiveOrganisationId, getMustChangePassword, isLoggedIn,
+  SESSION_EVENT, getUser, getMemberships, getActiveOrganisationId, getMustChangePassword, getEmailVerified, isLoggedIn,
   currentRoleKey, roleKeys,
 } from "./session";
 
@@ -14,6 +14,7 @@ const snapshot = () => {
     memberships,
     activeOrganisationId,
     mustChangePassword: getMustChangePassword(),
+    emailVerified: getEmailVerified(),
     roleKey: currentRoleKey(user, memberships, activeOrganisationId),
     roles: roleKeys(user, memberships, activeOrganisationId),
   };

@@ -15,8 +15,8 @@ import org.springframework.context.annotation.Configuration;
 public class MailProvidersConfig {
 
     @Bean
-    public EmailProvider devMailboxProvider(DevMailboxRepository mailbox) {
-        return new DevMailboxProvider(mailbox);
+    public EmailProvider devMailboxProvider(DevMailboxRepository mailbox, DevMailboxAttachmentRepository attachments) {
+        return new DevMailboxProvider(mailbox, attachments);
     }
 
     @Bean

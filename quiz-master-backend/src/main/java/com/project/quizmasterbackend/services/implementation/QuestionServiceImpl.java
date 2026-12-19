@@ -188,6 +188,7 @@ public class QuestionServiceImpl implements QuestionService {
         if (quizId == null || quizId <= 0) throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION", "quizId is required");
         Quiz quiz = quizRepository.findById(quizId).orElse(null);
         access.require(quiz, quizId);
+        access.service().requireVerifiedToStart(access.accessOf(quiz));
         access.service().requireCanTake(quiz, access.accessOf(quiz), false);
         LegacyQuizView view = views.quiz(quiz);
         List<QuizQuestion> ls = links.findByQuizIdOrderByPositionAscQuestionIdAsc(quizId);

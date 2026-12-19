@@ -23,6 +23,7 @@ import com.project.quizmasterbackend.repository.CategoryRepository;
 import com.project.quizmasterbackend.repository.CreatorProfileRepository;
 import com.project.quizmasterbackend.repository.MembershipRepository;
 import com.project.quizmasterbackend.repository.OrganisationRepository;
+import com.project.quizmasterbackend.repository.QuizAttemptRepository;
 import com.project.quizmasterbackend.repository.QuizRepository;
 import com.project.quizmasterbackend.repository.UserRepository;
 import com.project.quizmasterbackend.support.GradeRules;
@@ -62,11 +63,13 @@ public class ResultCardService {
     private final MediaUrls urls;
     private final MediaService media;
     private final String publicBaseUrl;
+    private final QuizAttemptRepository attemptRepository;
 
     public ResultCardService(AttemptReadAccess access, QuizRepository quizzes, OrganisationRepository organisations, UserRepository users,
                              MembershipRepository memberships, CreatorProfileRepository creators, CategoryRepository categories,
                              AttemptAnswerRepository answers, GradeScaleService scales, MediaUrls urls, MediaService media,
-                             @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
+                             @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl, QuizAttemptRepository attemptRepository) {
+        this.attemptRepository = attemptRepository;
         this.access = access;
         this.quizzes = quizzes;
         this.organisations = organisations;
@@ -96,6 +99,19 @@ public class ResultCardService {
         PdfImages images = new PdfImages(pdfImage(b.logoMediaId()), pdfImage(b.photoMediaId()));
         String name = b.card().verificationCode() == null ? "result-card-preview-" + attemptId + ".pdf" : "result-card-" + b.card().verificationCode() + ".pdf";
         return new Pdf(ResultCardPdf.render(b.card(), images), name);
+    }
+
+    /**
+     * The PDF of a PUBLISHED attempt for an email attachment: no signed-in caller (the dispatcher has none), so the access check is the
+     * caller's job; the email was queued for exactly this student. Empty when the attempt is gone or is not published.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<Pdf> pdfForEmail(long attemptId) {
+        QuizAttempt a = attemptRepository.findById(attemptId).orElse(null);
+        if (a == null || a.getStatus() != AttemptStatus.PUBLISHED) return java.util.Optional.empty();
+        Built b = build(a);
+        PdfImages images = new PdfImages(pdfImage(b.logoMediaId()), pdfImage(b.photoMediaId()));
+        return java.util.Optional.of(new Pdf(ResultCardPdf.render(b.card(), images), "result-card-" + b.card().verificationCode() + ".pdf"));
     }
 
     /** The card for code that already holds the loaded attempt (certificates reuse the same pieces). */

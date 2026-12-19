@@ -45,6 +45,10 @@ public class User implements UserDetails {
     @Column(name = "email")
     private String email;
 
+    /** When the person confirmed the address by its email link (or by using a link sent to it); null = not verified yet. */
+    @Column(name = "email_verified_at")
+    private java.time.Instant emailVerifiedAt;
+
     /** True after an admin created the account with a temporary password; cleared by POST /api/me/password. */
     @Column(name = "must_change_password", nullable = false)
     private boolean mustChangePassword = false;
@@ -73,6 +77,10 @@ public class User implements UserDetails {
         Set<SimpleGrantedAuthority> authorities = new HashSet<>();
         this.roles.forEach(role -> authorities.add(new SimpleGrantedAuthority(role.getRoleName())));
         return authorities;
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerifiedAt != null;
     }
 
     @Override

@@ -19,8 +19,10 @@ public class LoginResponse {
     private List<MembershipView> memberships;
     private Long activeOrganisationId;
     private boolean mustChangePassword;
+    /** Phase 10: false until the person confirms the address; the app shows a banner (soft verification). */
+    private boolean emailVerified;
 
     public LoginResponse(UserResponse user, String jwtToken) {
-        this(user, jwtToken, List.of(), null, false);
+        this(user, jwtToken, List.of(), null, false, false);
     }
 }

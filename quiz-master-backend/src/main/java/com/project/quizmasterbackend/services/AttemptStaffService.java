@@ -7,6 +7,7 @@ import com.project.quizmasterbackend.dto.MediaView;
 import com.project.quizmasterbackend.dto.PublishResultsView;
 import com.project.quizmasterbackend.dto.StaffAttemptDetail;
 import com.project.quizmasterbackend.dto.StaffAttemptItem;
+import com.project.quizmasterbackend.email.EmailAttachmentRef;
 import com.project.quizmasterbackend.email.EmailRequest;
 import com.project.quizmasterbackend.email.EmailService;
 import com.project.quizmasterbackend.exceptions.ApiException;
@@ -288,7 +289,9 @@ public class AttemptStaffService {
             if (u != null && u.isActive() && EmailService.isValidAddress(u.getEmail())) {
                 String name = SpecSupport.hasText(u.getFirstName()) ? u.getFirstName().trim() : u.getUsername();
                 emails.queue(new EmailRequest("result-published", Map.of("recipientName", name, "quizTitle", quiz.getTitle(), "resultsLink", link),
-                        u.getEmail(), name, quiz.getOwnerOrganisationId(), scope.actor().author(), "result:" + a.getId()));
+                        u.getEmail(), name, quiz.getOwnerOrganisationId(), scope.actor().author(), "result:" + a.getId())
+                        // the result card PDF is built when the email is sent (and the link above stays in the email)
+                        .withAttachments(List.of(EmailAttachmentRef.resultCard(a.getId(), "result-card-" + a.getVerificationCode() + ".pdf"))));
             }
         }
         return page.size();

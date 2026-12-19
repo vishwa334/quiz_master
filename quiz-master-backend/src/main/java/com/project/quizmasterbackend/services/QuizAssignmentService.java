@@ -6,6 +6,8 @@ import com.project.quizmasterbackend.dto.QuizAssignmentResult;
 import com.project.quizmasterbackend.dto.QuizAssignmentView;
 import com.project.quizmasterbackend.email.EmailRequest;
 import com.project.quizmasterbackend.email.EmailService;
+import com.project.quizmasterbackend.email.NotificationCategory;
+import com.project.quizmasterbackend.email.NotificationService;
 import com.project.quizmasterbackend.exceptions.ApiException;
 import com.project.quizmasterbackend.exceptions.FieldValidationException;
 import com.project.quizmasterbackend.exceptions.NotFoundException;
@@ -78,12 +80,19 @@ public class QuizAssignmentService {
     private final EmailService emails;
     private final AuditService audit;
     private final QuizActors actors;
+    private final NotificationService notifications;
+    private final AssignedStudents students;
+    private final ExamNotifications examNotifications;
     private final String publicBaseUrl;
 
     public QuizAssignmentService(QuizManagementService management, QuizAssignmentRepository assignments, DepartmentRepository departments,
                                  MembershipRepository memberships, OrganisationRepository organisations, CatalogViews views,
-                                 EmailService emails, AuditService audit, QuizActors actors,
+                                 EmailService emails, AuditService audit, QuizActors actors, NotificationService notifications,
+                                 AssignedStudents students, ExamNotifications examNotifications,
                                  @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
+        this.notifications = notifications;
+        this.students = students;
+        this.examNotifications = examNotifications;
         this.management = management;
         this.assignments = assignments;
         this.departments = departments;
@@ -179,6 +188,7 @@ public class QuizAssignmentService {
         assignments.delete(a);
         audit.record(actor.author(), actor.organisationId(), AuditAction.QUIZ_UNASSIGNED, "QUIZ", quizId,
                 a.getDepartmentId() != null ? "department=" + a.getDepartmentId() : "student=" + a.getUserId());
+        examNotifications.assignmentRemoved(quiz, a, actor.author()); // students no longer reached and not yet started are told
     }
 
     // ---------------------------------------------------------------- emails
@@ -196,36 +206,23 @@ public class QuizAssignmentService {
         String collegeName = college == null ? "Your college" : college.getName();
         String window = windowText(quiz);
         String link = publicBaseUrl + "/my-exams";
-        for (QuizAssignment a : list) {
-            if (a.getUserId() != null) {
-                User u = memberships.findActiveStudents(a.getOrganisationId(), List.of(a.getUserId())).stream()
-                        .map(Membership::getUser).filter(User::isActive).findFirst().orElse(null);
-                if (u != null) queue(quiz, a, u, collegeName, window, link);
-            } else {
-                long after = 0;
-                while (true) {
-                    List<User> page = memberships.findActiveStudentsOfDepartment(a.getDepartmentId(), a.getOrganisationId(), after, PageRequest.of(0, EMAIL_BATCH));
-                    for (User u : page) queue(quiz, a, u, collegeName, window, link);
-                    if (page.size() < EMAIL_BATCH) break;
-                    after = page.get(page.size() - 1).getUserId();
-                }
-            }
-        }
+        students.forEachPage(list, (a, page) -> {
+            // One query for the page: who switched "quiz assigned" emails off. Those get a SKIPPED_PREFERENCE row in the log instead.
+            Set<Long> off = notifications.disabledAmong(NotificationCategory.QUIZ_ASSIGNED, page.stream().map(User::getUserId).toList());
+            for (User u : page) queue(quiz, a, u, collegeName, window, link, off);
+        });
     }
 
-    private void queue(Quiz quiz, QuizAssignment a, User u, String collegeName, String window, String link) {
+    private void queue(Quiz quiz, QuizAssignment a, User u, String collegeName, String window, String link, Set<Long> off) {
         if (!EmailService.isValidAddress(u.getEmail())) return;
         String name = SpecSupport.hasText(u.getFirstName()) ? u.getFirstName().trim() : u.getUsername();
-        emails.queue(new EmailRequest("quiz-assigned", Map.of("recipientName", name, "collegeName", collegeName,
+        notifications.send(NotificationCategory.QUIZ_ASSIGNED, u.getUserId(), off, new EmailRequest("quiz-assigned", Map.of("recipientName", name, "collegeName", collegeName,
                 "quizTitle", quiz.getTitle(), "windowText", window, "quizLink", link),
                 u.getEmail(), name, a.getOrganisationId(), a.getAssignedBy(), "assign:" + a.getId() + ":" + u.getUserId()));
     }
 
     static String windowText(Quiz quiz) {
-        Instant s = quiz.getStartsAt(), e = quiz.getEndsAt();
-        if (s == null && e == null) return "open any time";
-        if (s != null && e != null) return WHEN.format(s) + " to " + WHEN.format(e) + " (IST)";
-        return s != null ? "opens " + WHEN.format(s) + " (IST)" : "closes " + WHEN.format(e) + " (IST)";
+        return ExamNotifications.windowText(quiz.getStartsAt(), quiz.getEndsAt());
     }
 
     // ---------------------------------------------------------------- helpers

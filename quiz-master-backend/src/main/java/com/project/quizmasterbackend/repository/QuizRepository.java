@@ -46,4 +46,13 @@ public interface QuizRepository extends JpaRepository<Quiz, Long>, JpaSpecificat
 
     /** Every pinned quiz, in pin order (the admin screen; may include ones that stopped being eligible). */
     List<Quiz> findByFeaturedRankIsNotNullOrderByFeaturedRankAscQuizIdAsc();
+
+    /** Published college quizzes whose exam opens after {@code now} and no later than {@code until}, by id after the cursor (the reminder job). */
+    @org.springframework.data.jpa.repository.Query("select q from Quiz q where q.status = com.project.quizmasterbackend.models.QuizStatus.PUBLISHED "
+            + "and q.visibility = com.project.quizmasterbackend.models.QuizVisibility.ORGANISATION and q.startsAt > :now and q.startsAt <= :until "
+            + "and q.quizId > :after order by q.quizId")
+    List<Quiz> upcomingForReminders(@org.springframework.data.repository.query.Param("now") java.time.Instant now,
+                                    @org.springframework.data.repository.query.Param("until") java.time.Instant until,
+                                    @org.springframework.data.repository.query.Param("after") long after,
+                                    org.springframework.data.domain.Pageable page);
 }

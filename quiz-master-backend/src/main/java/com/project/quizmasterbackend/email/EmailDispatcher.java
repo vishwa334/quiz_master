@@ -2,11 +2,13 @@ package com.project.quizmasterbackend.email;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,14 +30,25 @@ public class EmailDispatcher {
     private final ProviderRegistry registry;
     private final EmailAttemptRepository attempts;
     private final MailProperties properties;
+    private final AttachmentRenderer renderer;
 
+    /** Attachments over this size in total are left off (the email still carries the link): 5 MB. */
+    public static final int MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+
+    @Autowired
     public EmailDispatcher(EmailClaimer claimer, EmailResultRecorder recorder, ProviderRegistry registry,
-                           EmailAttemptRepository attempts, MailProperties properties) {
+                           EmailAttemptRepository attempts, MailProperties properties, AttachmentRenderer renderer) {
         this.claimer = claimer;
         this.recorder = recorder;
         this.registry = registry;
         this.attempts = attempts;
         this.properties = properties;
+        this.renderer = renderer;
+    }
+
+    public EmailDispatcher(EmailClaimer claimer, EmailResultRecorder recorder, ProviderRegistry registry,
+                           EmailAttemptRepository attempts, MailProperties properties) {
+        this(claimer, recorder, registry, attempts, properties, AttachmentRenderer.NONE);
     }
 
     /** @return how many emails were claimed in this run */
@@ -71,7 +84,7 @@ public class EmailDispatcher {
         SendResult result;
         try {
             result = provider.send(new OutgoingEmail(email.id(), properties.getFrom(), properties.getFromName(),
-                    email.toAddress(), email.toName(), email.subject(), email.bodyText(), email.bodyHtml()));
+                    email.toAddress(), email.toName(), email.subject(), email.bodyText(), email.bodyHtml(), build(email)));
         } catch (RuntimeException e) {
             // Only the class name: exception messages can carry addresses or credentials.
             result = SendResult.retryable("Unexpected provider error: " + e.getClass().getSimpleName());
@@ -79,6 +92,29 @@ public class EmailDispatcher {
         recorder.record(email, provider.name(), started, result);
         if (result.ok()) sentToday.merge(provider.name(), 1L, Long::sum);
         else log.info("Email {} attempt {} via {}: {}", email.id(), email.attemptNo(), provider.name(), result.outcome());
+    }
+
+    /** The PDFs of this email, built now (one email at a time keeps memory flat). One that cannot be built, or would pass 5 MB in total, is left off. */
+    private List<OutgoingEmail.Attachment> build(ClaimedEmail email) {
+        if (email.attachments().isEmpty()) return List.of();
+        List<OutgoingEmail.Attachment> out = new ArrayList<>(email.attachments().size());
+        long total = 0;
+        for (EmailAttachmentRef ref : email.attachments()) {
+            try {
+                Optional<OutgoingEmail.Attachment> built = renderer.render(ref);
+                if (built.isEmpty()) continue;
+                int size = built.get().content().length;
+                if (total + size > MAX_ATTACHMENT_BYTES) {
+                    log.warn("Email {}: attachment {} left off (over {} bytes in total)", email.id(), ref.kind(), MAX_ATTACHMENT_BYTES);
+                    continue;
+                }
+                total += size;
+                out.add(built.get());
+            } catch (RuntimeException e) {
+                log.warn("Email {}: attachment {} could not be built: {}", email.id(), ref.kind(), e.getClass().getSimpleName());
+            }
+        }
+        return out;
     }
 
     private boolean capped(EmailProvider provider, Map<String, Long> sentToday) {

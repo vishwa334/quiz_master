@@ -31,4 +31,23 @@ class PublicRateLimiterTest {
         PublicRateLimiter l = new PublicRateLimiter(0, () -> 0);
         for (int i = 0; i < 1000; i++) l.check("x");
     }
+
+    @Test
+    void aNamedLimitHasItsOwnCountAndLength() {
+        AtomicLong now = new AtomicLong(1_000_000);
+        PublicRateLimiter l = new PublicRateLimiter(1, now::get);
+        java.time.Duration quarter = java.time.Duration.ofMinutes(15);
+        for (int i = 0; i < 3; i++) l.check("forgot:ip:1.1.1.1", 3, quarter);
+        assertThatThrownBy(() -> l.check("forgot:ip:1.1.1.1", 3, quarter)).isInstanceOfSatisfying(ApiException.class, e -> {
+            assertThat(e.status().value()).isEqualTo(429);
+            assertThat(e.code()).isEqualTo("RATE_LIMITED");
+        });
+        l.check("forgot:ip:2.2.2.2", 3, quarter); // another key counts alone
+        now.addAndGet(14 * 60_000);
+        assertThatThrownBy(() -> l.check("forgot:ip:1.1.1.1", 3, quarter)).isInstanceOf(ApiException.class); // still the same window
+        now.addAndGet(61_000);
+        l.check("forgot:ip:1.1.1.1", 3, quarter); // 15 minutes later: a new window
+        // the per-minute check of the verification page is a separate count
+        l.check("1.1.1.1");
+    }
 }

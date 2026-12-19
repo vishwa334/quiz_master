@@ -19,10 +19,12 @@ public class EmailService {
 
     private final EmailOutboxRepository outbox;
     private final EmailTemplates templates;
+    private final EmailAttachmentRepository attachments;
 
-    public EmailService(EmailOutboxRepository outbox, EmailTemplates templates) {
+    public EmailService(EmailOutboxRepository outbox, EmailTemplates templates, EmailAttachmentRepository attachments) {
         this.outbox = outbox;
         this.templates = templates;
+        this.attachments = attachments;
     }
 
     /**
@@ -33,6 +35,19 @@ public class EmailService {
      */
     @Transactional
     public long queue(EmailRequest request) {
+        return queue(request, EmailStatus.QUEUED, null);
+    }
+
+    /**
+     * Records an email the recipient switched off: the row is rendered like any other but ends in SKIPPED_PREFERENCE, so the admin
+     * log shows what was not sent and why. It is never claimed by the dispatcher. The dedupe key still applies.
+     */
+    @Transactional
+    public long queueSkipped(EmailRequest request, String reason) {
+        return queue(request, EmailStatus.SKIPPED_PREFERENCE, reason);
+    }
+
+    private long queue(EmailRequest request, EmailStatus status, String reason) {
         if (request == null) throw new IllegalArgumentException("Email request is required");
         String to = cleanAddress(request.toAddress());
         String toName = cleanName(request.toName());
@@ -52,11 +67,23 @@ public class EmailService {
         row.setSubject(rendered.subject().length() > MAX_SUBJECT ? rendered.subject().substring(0, MAX_SUBJECT) : rendered.subject());
         row.setBodyText(rendered.text());
         row.setBodyHtml(rendered.html());
-        row.setStatus(EmailStatus.QUEUED);
+        row.setStatus(status);
         row.setNextAttemptAt(Instant.now());
         row.setCreatedBy(request.createdBy());
         row.setDedupeKey(dedupe);
-        return outbox.save(row).getId();
+        if (reason != null) row.setLastError(reason.length() > 500 ? reason.substring(0, 500) : reason);
+        long id = outbox.save(row).getId();
+        if (status == EmailStatus.QUEUED) {
+            for (EmailAttachmentRef ref : request.attachments()) {
+                EmailAttachment a = new EmailAttachment();
+                a.setOutboxId(id);
+                a.setFilename(ref.filename().length() > 200 ? ref.filename().substring(0, 200) : ref.filename());
+                a.setKind(ref.kind());
+                a.setRefId(ref.refId());
+                attachments.save(a);
+            }
+        }
+        return id;
     }
 
     private static String cleanAddress(String address) {

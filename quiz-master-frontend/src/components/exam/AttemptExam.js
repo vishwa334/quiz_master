@@ -16,6 +16,7 @@ const HUMAN = {
   ATTEMPTS_EXHAUSTED: "You have used all your attempts for this quiz.",
   EXAM_NOT_OPEN: "This exam has not opened yet.",
   EXAM_CLOSED: "This exam is closed.",
+  EMAIL_NOT_VERIFIED: "Please verify your email address before you start. Open the link we emailed you, or leave the exam and use \"Resend link\" in the yellow bar at the top of the app.",
 };
 
 /** The server's attempt -> what ExamWindow shows. */

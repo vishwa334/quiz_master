@@ -65,6 +65,9 @@ public class GmailSmtpProvider implements EmailProvider {
             helper.setTo(new InternetAddress(email.toAddress(), email.toName() == null ? "" : email.toName(), "UTF-8"));
             helper.setSubject(email.subject());
             helper.setText(email.bodyText(), email.bodyHtml());
+            for (OutgoingEmail.Attachment a : email.attachments()) {
+                helper.addAttachment(a.filename(), new org.springframework.core.io.ByteArrayResource(a.content()), a.contentType());
+            }
             sender.send(message);
             String id = message.getMessageID();
             return SendResult.success(id == null ? "" : id);

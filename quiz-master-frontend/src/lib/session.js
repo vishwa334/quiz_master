@@ -16,6 +16,8 @@ export const getUser = () => read("user");
 export const getMemberships = () => read("memberships") || [];
 export const getActiveOrganisationId = () => read("activeOrganisationId");
 export const getMustChangePassword = () => read("mustChangePassword") === true;
+/** Soft email verification: only an explicit false shows the banner (an older stored session is never nagged). */
+export const getEmailVerified = () => read("emailVerified") !== false;
 export const isLoggedIn = () => !!(getToken() && getUser());
 export const authHeader = () => ({ headers: { Authorization: `Bearer ${getToken()}` } });
 
@@ -27,6 +29,7 @@ export const saveSession = (data) => {
   localStorage.setItem("memberships", JSON.stringify(data.memberships || []));
   localStorage.setItem("activeOrganisationId", JSON.stringify(data.activeOrganisationId === undefined ? null : data.activeOrganisationId));
   localStorage.setItem("mustChangePassword", JSON.stringify(data.mustChangePassword === true));
+  localStorage.setItem("emailVerified", JSON.stringify(data.emailVerified !== false));
   notify();
 };
 
@@ -37,6 +40,7 @@ export const updateSession = (parts) => {
   if (parts.memberships !== undefined) localStorage.setItem("memberships", JSON.stringify(parts.memberships || []));
   if (parts.activeOrganisationId !== undefined) localStorage.setItem("activeOrganisationId", JSON.stringify(parts.activeOrganisationId));
   if (parts.mustChangePassword !== undefined) localStorage.setItem("mustChangePassword", JSON.stringify(parts.mustChangePassword === true));
+  if (parts.emailVerified !== undefined) localStorage.setItem("emailVerified", JSON.stringify(parts.emailVerified !== false));
   notify();
 };
 

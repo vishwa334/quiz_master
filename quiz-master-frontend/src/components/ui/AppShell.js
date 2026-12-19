@@ -5,6 +5,7 @@ import cx from "./cx";
 import useSession from "../../lib/useSession";
 import { updateSession } from "../../lib/session";
 import accountServices from "../../services/accountServices";
+import VerifyEmailBanner from "../account/VerifyEmailBanner";
 
 const QUIZ_NAV = [
   { to: "/quizzes", label: "All quizzes" },
@@ -27,6 +28,9 @@ const NAV = {
     { to: "/admin/audit-log", label: "Audit log" },
     { to: "/admin/emails", label: "Email log" },
     { to: "/admin/email-settings", label: "Email settings" },
+    { to: "/admin/email-templates", label: "Email templates" },
+    { to: "/admin/notification-settings", label: "Notification settings" },
+    { to: "/admin/contact-messages", label: "Contact messages" },
     { to: "/admin/dev-mailbox", label: "Dev mailbox" },
     { to: "/admin/website", label: "Website content" },
     { to: "/adminCategories", label: "Categories" },
@@ -98,7 +102,7 @@ const linkClass = ({ isActive }) =>
  * `forced` hides the menu (first-login password change). Renders children, or the matched child route.
  */
 const AppShell = ({ children, forced = false }) => {
-  const { roleKey, mustChangePassword } = useSession();
+  const { roleKey, mustChangePassword, emailVerified } = useSession();
   const [drawer, setDrawer] = useState(false);
   const location = useLocation();
   const refreshed = useRef(false);
@@ -111,7 +115,7 @@ const AppShell = ({ children, forced = false }) => {
     refreshed.current = true;
     accountServices
       .fetchMe()
-      .then((me) => updateSession({ user: me.user, memberships: me.memberships, activeOrganisationId: me.activeOrganisationId, mustChangePassword: me.mustChangePassword }))
+      .then((me) => updateSession({ user: me.user, memberships: me.memberships, activeOrganisationId: me.activeOrganisationId, mustChangePassword: me.mustChangePassword, emailVerified: me.emailVerified }))
       .catch(() => {}); // stay with the stored session if the refresh fails; the backend enforces access anyway
   }, []);
 
@@ -151,6 +155,7 @@ const AppShell = ({ children, forced = false }) => {
         </div>
         <AvatarMenu />
       </header>
+      {showNav && !emailVerified && <VerifyEmailBanner />}
       <div className="flex">
         {showNav && <aside className="hidden w-56 shrink-0 border-r border-qm-border bg-qm-surface md:block">{nav}</aside>}
         {showNav && drawer && (

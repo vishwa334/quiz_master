@@ -1,5 +1,8 @@
 package com.project.quizmasterbackend.email;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
@@ -22,20 +25,53 @@ public class EmailTemplates {
     public record Rendered(String subject, String text, String html) {
     }
 
+    private static final Logger log = LoggerFactory.getLogger(EmailTemplates.class);
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{\\{\\s*([A-Za-z][A-Za-z0-9_]*)\\s*}}");
     private static final Pattern LAYOUT_TOKEN = Pattern.compile("\\{\\{\\{content}}}|\\{\\{title}}");
     private static final Pattern NAME = Pattern.compile("[a-z0-9][a-z0-9-]*");
 
     private final Map<String, String> cache = new ConcurrentHashMap<>();
 
+    /** The three editable parts of a template: subject, HTML content block and plain-text body (no "Subject:" line). */
+    public record Parts(String subject, String html, String text) {
+    }
+
+    private EmailTemplateOverrides overrides;
+
+    @Autowired(required = false)
+    public void setOverrides(EmailTemplateOverrides overrides) {
+        this.overrides = overrides;
+    }
+
     public Rendered render(String template, Map<String, String> variables) {
-        if (template == null || !NAME.matcher(template).matches()) {
-            throw new IllegalArgumentException("Invalid email template name");
+        checkName(template);
+        Parts builtIn = builtIn(template);
+        Parts custom = overrides == null ? null : overrides.find(template).orElse(null);
+        if (custom != null) {
+            try {
+                return renderParts(custom, variables);
+            } catch (IllegalArgumentException e) {
+                // A saved template must never break the action that sends it: use the built-in text instead.
+                log.warn("Edited email template {} could not be used ({}); the built-in template was used", template, e.getMessage());
+            }
         }
+        return renderParts(builtIn, variables);
+    }
+
+    /** Renders any set of parts with the shared layout (previews of unsaved edits use this). */
+    public Rendered renderParts(Parts parts, Map<String, String> variables) {
+        String layout = load("_layout.html");
+        String subject = singleLine(substitute(parts.subject(), variables, false));
+        String text = substitute(parts.text().replace("\r\n", "\n"), variables, false).stripTrailing() + "\n";
+        String html = wrap(layout, subject, substitute(parts.html(), variables, true));
+        return new Rendered(subject, text, html);
+    }
+
+    /** The template as shipped in templates/email (what "reset to default" returns to). */
+    public Parts builtIn(String template) {
+        checkName(template);
         String txt = load(template + ".txt");
         String htmlBody = load(template + ".html");
-        String layout = load("_layout.html");
-
         String subjectTemplate = "Quiz Master";
         String textTemplate = txt.replace("\r\n", "\n");
         if (textTemplate.startsWith("Subject:")) {
@@ -43,10 +79,27 @@ public class EmailTemplates {
             subjectTemplate = (nl < 0 ? textTemplate : textTemplate.substring(0, nl)).substring("Subject:".length()).trim();
             textTemplate = nl < 0 ? "" : textTemplate.substring(nl + 1).stripLeading();
         }
-        String subject = singleLine(substitute(subjectTemplate, variables, false));
-        String text = substitute(textTemplate, variables, false).stripTrailing() + "\n";
-        String html = wrap(layout, subject, substitute(htmlBody, variables, true));
-        return new Rendered(subject, text, html);
+        return new Parts(subjectTemplate, htmlBody, textTemplate);
+    }
+
+    /** The {{names}} used in a piece of template text, in order of first use. */
+    public static java.util.Set<String> placeholdersIn(String text) {
+        java.util.Set<String> names = new java.util.LinkedHashSet<>();
+        Matcher m = PLACEHOLDER.matcher(text == null ? "" : text);
+        while (m.find()) names.add(m.group(1));
+        return names;
+    }
+
+    /** True when the text has "{{" or "}}" left over once every well-formed {{name}} is removed (a typo such as {{name} or {{{name}}}). */
+    public static boolean hasMalformedPlaceholder(String text) {
+        String rest = PLACEHOLDER.matcher(text == null ? "" : text).replaceAll("");
+        return rest.contains("{{") || rest.contains("}}");
+    }
+
+    private static void checkName(String template) {
+        if (template == null || !NAME.matcher(template).matches()) {
+            throw new IllegalArgumentException("Invalid email template name");
+        }
     }
 
     private static String wrap(String layout, String subject, String content) {
