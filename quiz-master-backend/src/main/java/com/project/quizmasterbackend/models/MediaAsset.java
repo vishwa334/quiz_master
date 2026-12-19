@@ -43,4 +43,9 @@ public class MediaAsset {
 
     @Column(name = "uploaded_at", nullable = false)
     private Instant uploadedAt = Instant.now();
+
+    /** LIBRARY images show in the media libraries; profile photos and college logos do not. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "purpose", nullable = false)
+    private MediaPurpose purpose = MediaPurpose.LIBRARY;
 }

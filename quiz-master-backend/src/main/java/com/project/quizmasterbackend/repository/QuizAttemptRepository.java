@@ -32,6 +32,16 @@ public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, Long>,
 
     boolean existsByQuizId(Long quizId);
 
+    /** The given verification codes that are already used (so a batch of new codes can be checked in one query). */
+    @Query("select a.verificationCode from QuizAttempt a where a.verificationCode in :codes")
+    List<String> existingCodes(@Param("codes") Collection<String> codes);
+
+    Optional<QuizAttempt> findByVerificationCode(String verificationCode);
+
+    /** [id, percentage, grade, quizId] of the given attempts without loading their question snapshots. */
+    @Query("select a.id, a.percentage, a.grade, a.quizId from QuizAttempt a where a.id in :ids")
+    List<Object[]> resultFieldsOf(@Param("ids") Collection<Long> ids);
+
     /** Per quiz: [quizId, attempts] of one student, among the given quizzes (one query for a whole page). */
     @Query("select a.quizId, count(a) from QuizAttempt a where a.userId = :userId and a.quizId in :ids group by a.quizId")
     List<Object[]> attemptsOf(@Param("userId") Long userId, @Param("ids") Collection<Long> ids);

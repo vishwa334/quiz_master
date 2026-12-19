@@ -2,6 +2,7 @@ package com.project.quizmasterbackend.dto;
 
 import com.project.quizmasterbackend.models.Difficulty;
 import com.project.quizmasterbackend.models.QuizVisibility;
+import com.project.quizmasterbackend.models.ReviewMode;
 import com.project.quizmasterbackend.support.QuizRules;
 import jakarta.validation.constraints.Size;
 
@@ -31,12 +32,15 @@ public record QuizRequest(@Size(max = 400) String title,
                           Long pricePaise,
                           @Size(max = 10) String currency,
                           Long version,
-                          Boolean holdResults) {
+                          Boolean holdResults,
+                          Boolean showGrades,
+                          ReviewMode reviewMode) {
 
     public QuizRules.Settings toSettings() {
         return new QuizRules.Settings(title, slug, description, instructions, difficulty, visibility, durationMinutes,
                 startsAt, endsAt, maxAttempts, passMarks, Boolean.TRUE.equals(negativeMarking),
                 Boolean.TRUE.equals(shuffleQuestions), Boolean.TRUE.equals(shuffleOptions),
-                pricePaise == null ? 0 : pricePaise, currency, Boolean.TRUE.equals(holdResults));
+                pricePaise == null ? 0 : pricePaise, currency, Boolean.TRUE.equals(holdResults),
+                showGrades == null || showGrades, reviewMode == null ? ReviewMode.FULL : reviewMode);
     }
 }

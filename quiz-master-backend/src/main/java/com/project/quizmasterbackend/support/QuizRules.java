@@ -3,6 +3,7 @@ package com.project.quizmasterbackend.support;
 import com.project.quizmasterbackend.exceptions.FieldValidationException;
 import com.project.quizmasterbackend.models.Difficulty;
 import com.project.quizmasterbackend.models.QuizVisibility;
+import com.project.quizmasterbackend.models.ReviewMode;
 import com.project.quizmasterbackend.tenant.QuizActor;
 
 import java.math.BigDecimal;
@@ -23,7 +24,8 @@ public final class QuizRules {
     public record Settings(String title, String slug, String description, String instructions, Difficulty difficulty,
                            QuizVisibility visibility, Integer durationMinutes, Instant startsAt, Instant endsAt,
                            Integer maxAttempts, BigDecimal passMarks, boolean negativeMarking, boolean shuffleQuestions,
-                           boolean shuffleOptions, long pricePaise, String currency, boolean holdResults) {
+                           boolean shuffleOptions, long pricePaise, String currency, boolean holdResults,
+                           boolean showGrades, ReviewMode reviewMode) {
         /** Without the hold-results setting (false): the settings of before the exam engine. */
         public Settings(String title, String slug, String description, String instructions, Difficulty difficulty,
                         QuizVisibility visibility, Integer durationMinutes, Instant startsAt, Instant endsAt,
@@ -31,6 +33,15 @@ public final class QuizRules {
                         boolean shuffleOptions, long pricePaise, String currency) {
             this(title, slug, description, instructions, difficulty, visibility, durationMinutes, startsAt, endsAt, maxAttempts,
                     passMarks, negativeMarking, shuffleQuestions, shuffleOptions, pricePaise, currency, false);
+        }
+
+        /** Without the Phase 9 settings: grades shown, full answer review (today's behaviour). */
+        public Settings(String title, String slug, String description, String instructions, Difficulty difficulty,
+                        QuizVisibility visibility, Integer durationMinutes, Instant startsAt, Instant endsAt,
+                        Integer maxAttempts, BigDecimal passMarks, boolean negativeMarking, boolean shuffleQuestions,
+                        boolean shuffleOptions, long pricePaise, String currency, boolean holdResults) {
+            this(title, slug, description, instructions, difficulty, visibility, durationMinutes, startsAt, endsAt, maxAttempts,
+                    passMarks, negativeMarking, shuffleQuestions, shuffleOptions, pricePaise, currency, holdResults, true, ReviewMode.FULL);
         }
     }
 
@@ -77,7 +88,8 @@ public final class QuizRules {
         return new Settings(title, slug, description, instructions, s.difficulty() == null ? Difficulty.MEDIUM : s.difficulty(),
                 visibility, s.durationMinutes(), s.startsAt(), s.endsAt(), s.maxAttempts(),
                 pass == null ? null : pass.setScale(2, java.math.RoundingMode.UNNECESSARY), s.negativeMarking(),
-                s.shuffleQuestions(), s.shuffleOptions(), s.pricePaise(), currency, s.holdResults());
+                s.shuffleQuestions(), s.shuffleOptions(), s.pricePaise(), currency, s.holdResults(),
+                s.showGrades(), s.reviewMode() == null ? ReviewMode.FULL : s.reviewMode());
     }
 
     private static String trim(String s) {

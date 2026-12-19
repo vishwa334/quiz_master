@@ -52,6 +52,10 @@ public class User implements UserDetails {
     @Column(name = "created_at", nullable = false)
     private java.time.Instant createdAt = java.time.Instant.now();
 
+    /** The profile photo (a media_asset id), or null. */
+    @Column(name = "photo_media_id")
+    private Long photoMediaId;
+
     @org.hibernate.annotations.BatchSize(size = 100) // lists of users load their roles in batches, not one query per user
     @ManyToMany(fetch = FetchType.EAGER) // no cascade: roles are shared reference data
     @JoinTable(name = "user_role",

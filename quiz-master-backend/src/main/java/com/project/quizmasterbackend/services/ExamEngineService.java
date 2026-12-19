@@ -23,6 +23,7 @@ import com.project.quizmasterbackend.models.QuizStatus;
 import com.project.quizmasterbackend.models.SubmitReason;
 import com.project.quizmasterbackend.repository.AttemptAnswerRepository;
 import com.project.quizmasterbackend.repository.AttemptEventRepository;
+import com.project.quizmasterbackend.repository.CertificateRepository;
 import com.project.quizmasterbackend.repository.QuestionRepository;
 import com.project.quizmasterbackend.repository.QuizAttemptRepository;
 import com.project.quizmasterbackend.repository.QuizQuestionRepository;
@@ -75,10 +76,13 @@ public class ExamEngineService {
     private final AttemptJdbc jdbc;
     private final AttemptFinalizer finalizer;
     private final QuizAccessService access;
+    private final CertificateRepository certificateRepository;
 
     public ExamEngineService(QuizRepository quizzes, QuizQuestionRepository links, QuestionRepository questions,
                              QuizAttemptRepository attempts, AttemptAnswerRepository answers, AttemptEventRepository events,
-                             AttemptJdbc jdbc, AttemptFinalizer finalizer, QuizAccessService access) {
+                             AttemptJdbc jdbc, AttemptFinalizer finalizer, QuizAccessService access,
+                             CertificateRepository certificateRepository) {
+        this.certificateRepository = certificateRepository;
         this.quizzes = quizzes;
         this.links = links;
         this.questions = questions;
@@ -191,7 +195,9 @@ public class ExamEngineService {
         return CursorPaging.page(rows, limit, QuizAttempt::getId, page -> {
             Map<Long, Quiz> byId = quizzes.findAllById(page.stream().map(QuizAttempt::getQuizId).collect(Collectors.toSet())).stream()
                     .collect(Collectors.toMap(Quiz::getQuizId, Function.identity()));
-            return page.stream().map(a -> AttemptViews.summary(a, byId.get(a.getQuizId()))).toList();
+            Map<Long, Long> certificates = certificateRepository.findIssuedByAttemptIds(page.stream().map(QuizAttempt::getId).toList()).stream()
+                    .collect(Collectors.toMap(c -> c.getAttemptId(), c -> c.getId(), (x, y) -> x));
+            return page.stream().map(a -> AttemptViews.summary(a, byId.get(a.getQuizId()), certificates.get(a.getId()))).toList();
         });
     }
 

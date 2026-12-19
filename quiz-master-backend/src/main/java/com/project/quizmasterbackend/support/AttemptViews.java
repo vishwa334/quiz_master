@@ -56,9 +56,17 @@ public final class AttemptViews {
     }
 
     public static AttemptSummaryView summary(QuizAttempt a, Quiz quiz) {
+        return summary(a, quiz, null);
+    }
+
+    /** With the id of the live certificate of this attempt (null = none). Percentage, grade and code only exist once PUBLISHED. */
+    public static AttemptSummaryView summary(QuizAttempt a, Quiz quiz, Long certificateId) {
+        boolean published = a.getStatus() == AttemptStatus.PUBLISHED;
+        boolean grades = quiz == null || quiz.isShowGrades();
         return new AttemptSummaryView(a.getId(), a.getQuizId(), quiz == null ? null : quiz.getTitle(), quiz == null ? null : quiz.getSlug(),
                 a.getAttemptNo(), a.getStatus(), resultState(a.getStatus()), resultMessage(a.getStatus()), a.getStartedAt(),
-                a.getSubmittedAt(), a.getDeadlineAt(), result(a));
+                a.getSubmittedAt(), a.getDeadlineAt(), result(a), published ? a.getPercentage() : null,
+                published && grades ? a.getGrade() : null, published ? a.getVerificationCode() : null, published ? certificateId : null);
     }
 
     /** The student's own view; questions (in this attempt's order) only while IN_PROGRESS. */

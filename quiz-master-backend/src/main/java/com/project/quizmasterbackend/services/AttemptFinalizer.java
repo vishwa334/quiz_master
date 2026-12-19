@@ -11,7 +11,11 @@ import com.project.quizmasterbackend.models.SubmitReason;
 import com.project.quizmasterbackend.repository.AttemptAnswerRepository;
 import com.project.quizmasterbackend.repository.QuizRepository;
 import com.project.quizmasterbackend.repository.QuizResultRepository;
+import com.project.quizmasterbackend.models.GradeBand;
+import com.project.quizmasterbackend.repository.QuizAttemptRepository;
 import com.project.quizmasterbackend.support.AttemptScorer;
+import com.project.quizmasterbackend.support.GradeRules;
+import com.project.quizmasterbackend.support.VerificationCodes;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,15 +25,20 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The moves of the attempt state machine that involve marking: submitting (marks every objective answer from the frozen
  * snapshot, then EVALUATED when no written answer waits for an evaluator, then PUBLISHED when the quiz does not hold results),
- * re-marking after an evaluator awarded marks, and publishing (which also records the result in the old results table so
- * the old endpoints and the popularity counts keep seeing every published result). The caller holds the attempt's row lock.
+ * re-marking after an evaluator awarded marks, and publishing (which freezes the percentage, grade and verification code on the
+ * attempt and also records the result in the old results table so the old endpoints and the popularity counts keep seeing every
+ * published result). The caller holds the attempt's row lock.
  */
 @Component
 public class AttemptFinalizer {
@@ -40,8 +49,13 @@ public class AttemptFinalizer {
     private final AttemptJdbc jdbc;
     private final QuizRepository quizzes;
     private final QuizResultRepository results;
+    private final QuizAttemptRepository attempts;
+    private final GradeScaleService scales;
 
-    public AttemptFinalizer(AttemptAnswerRepository answers, AttemptJdbc jdbc, QuizRepository quizzes, QuizResultRepository results) {
+    public AttemptFinalizer(AttemptAnswerRepository answers, AttemptJdbc jdbc, QuizRepository quizzes, QuizResultRepository results,
+                            QuizAttemptRepository attempts, GradeScaleService scales) {
+        this.attempts = attempts;
+        this.scales = scales;
         this.answers = answers;
         this.jdbc = jdbc;
         this.quizzes = quizzes;
@@ -90,12 +104,52 @@ public class AttemptFinalizer {
         }
     }
 
-    /** EVALUATED to PUBLISHED, recording the result in the old results table (once). */
+    /** What publishing needs for a batch of attempts of one quiz: the grade scale in force and one fresh verification code per attempt. */
+    public static final class Stamper {
+        private final List<GradeBand> bands;
+        private final Iterator<String> codes;
+
+        Stamper(List<GradeBand> bands, Collection<String> codes) {
+            this.bands = bands;
+            this.codes = codes.iterator();
+        }
+
+        String nextCode() {
+            if (!codes.hasNext()) throw new IllegalStateException("More attempts published than codes prepared");
+            return codes.next();
+        }
+    }
+
+    /** The grade scale of the quiz's owner and {@code count} unused verification codes (one query for the codes), for publishing a batch. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Stamper stamper(Quiz quiz, int count) {
+        Set<String> fresh = new LinkedHashSet<>();
+        while (fresh.size() < count) {
+            Set<String> candidate = VerificationCodes.resultCodes(count - fresh.size());
+            candidate.removeAll(attempts.existingCodes(candidate));
+            fresh.addAll(candidate);
+        }
+        return new Stamper(scales.bandsFor(quiz.getOwnerOrganisationId()), fresh);
+    }
+
+    /** EVALUATED to PUBLISHED for one attempt, recording the result in the old results table (once). */
     @Transactional(propagation = Propagation.MANDATORY)
     public void publish(QuizAttempt a, Quiz quiz, Long publishedBy, Instant now) {
+        publish(a, quiz, publishedBy, now, stamper(quiz, 1));
+    }
+
+    /**
+     * EVALUATED to PUBLISHED: freezes the percentage, the grade (of the scale in force now) and the verification code on the
+     * attempt, and records the result in the old results table (once).
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void publish(QuizAttempt a, Quiz quiz, Long publishedBy, Instant now, Stamper stamper) {
         a.moveTo(AttemptStatus.PUBLISHED);
         a.setPublishedAt(now);
         a.setPublishedBy(publishedBy);
+        a.setPercentage(GradeRules.percentage(a.getScore(), a.getMaxScore()));
+        a.setGrade(GradeRules.gradeOf(stamper.bands, a.getPercentage(), a.getMaxScore()));
+        if (a.getVerificationCode() == null) a.setVerificationCode(stamper.nextCode());
         if (a.getLegacyResultId() == null) {
             QuizResult row = new QuizResult();
             row.setUserId(a.getUserId());
