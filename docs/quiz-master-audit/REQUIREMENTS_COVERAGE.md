@@ -1,6 +1,6 @@
 # Requirements coverage: Modules 1–11 vs phases
 
-Last updated 2026-12-18 (Phase 6 close) ; 17:28 IST (Phase 5 close: verified in browser). Checked against the source on branch `feat/20261218-0008-phase5` (Phases 0–5 built) and IMPLEMENTATION_ROADMAP.md. Status per owner's scale: EXISTING / PARTIALLY IMPLEMENTED / MISSING / BROKEN / NEEDS IMPROVEMENT. "Phase" = where it was built or is planned. **NEW** = was not assigned to any phase before this check; now assigned.
+Last updated 2026-12-19 (Phase 8 close); 2026-12-19 (Phase 7 close); 2026-12-18 (Phase 6 close) ; 17:28 IST (Phase 5 close: verified in browser). Checked against the source on branch `feat/20261218-0008-phase5` (Phases 0–5 built) and IMPLEMENTATION_ROADMAP.md. Status per owner's scale: EXISTING / PARTIALLY IMPLEMENTED / MISSING / BROKEN / NEEDS IMPROVEMENT. "Phase" = where it was built or is planned. **NEW** = was not assigned to any phase before this check; now assigned.
 
 ## Module 1: Platform administration
 | # | Feature | Status | Phase | Note |
@@ -35,15 +35,15 @@ Last updated 2026-12-18 (Phase 6 close) ; 17:28 IST (Phase 5 close: verified in 
 | College admin per college | EXISTING | 3 | |
 | College profile, departments, teachers, students, assignments | EXISTING | 3, 4, 4f | Incl. CSV import, bulk, edit, remove |
 | Create/manage college quizzes; assign to departments/students | EXISTING | 6 | Builder + assignments + emails |
-| Schedule examinations, monitor attempts | PARTIALLY | 6 → 8 | Exam window + attempt limits (6); attempt monitoring in 8 |
+| Schedule examinations, monitor attempts | EXISTING | 6, 8 | Exam window + limits (6); attempts list, live monitor, integrity log (8) |
 | Department/teacher/student-wise results, download reports | MISSING | 13 | |
 | Report cards; send results by email | MISSING | 9, 10 | |
-| Teacher: quizzes, question banks, time limit, pass marks, negative marking | EXISTING (settings) | 6 → 8 | Negative marking stored; applied by exam engine in 8 |
-| Teacher: view attempts, evaluate descriptive, publish results, result cards, PDF | MISSING | 8, 9 | |
+| Teacher: quizzes, question banks, time limit, pass marks, negative marking | EXISTING | 6, 8 | Negative marking applied by the exam engine (8, browser-verified) |
+| Teacher: view attempts, evaluate descriptive, publish results, result cards, PDF | PARTIALLY | 8, 9 | View attempts, mark written answers, publish (8, browser-verified); result cards + PDF in 9 |
 | Teacher: tutorials, PDF notes, blogs, category-wise | MISSING | 12 | |
 | Teacher isolation (other college, unassigned students) | EXISTING | 3, 6 | Tested incl. quizzes and assignment scope |
 | Student: login, profile | EXISTING | 3 | |
-| Student: assigned/upcoming/completed exams, attempt | EXISTING (objective types) | 6 → 8 | My exams + new quiz window; other question types in 8 |
+| Student: assigned/upcoming/completed exams, attempt | EXISTING | 6, 8 | All 5 question types, autosave, resume, integrity guards (8) |
 | Student: results, performance history | PARTIALLY | 1 → 9, 13 | Own results list exists |
 | Student: result cards, certificates | MISSING | 9 | Certificates **NEW** in 9 |
 | Student: LMS view/download | MISSING | 12 | |
@@ -57,7 +57,7 @@ Last updated 2026-12-18 (Phase 6 close) ; 17:28 IST (Phase 5 close: verified in 
 | Quizzes, questions, banks, difficulty, duration, attempts, pass marks | EXISTING | 6 |
 | Paid or free quizzes | PARTIALLY | 6 (price field done), 11 (payment) |
 | Publish publicly, share link, landing page `/quiz/{quiz}` (owner choice) with all listed fields, SEO | EXISTING | 7 (browser-verified; production proxy routing for meta pages in 15) |
-| Participants, attempts, results, reports, report cards | MISSING | 8, 9, 13 |
+| Participants, attempts, results, reports, report cards | PARTIALLY | Attempts + results per quiz (8); report cards 9; reports 13 |
 | Earnings reports, payment details | MISSING | 11 (placeholder card EXISTING in 5) |
 | Public creator profile page | EXISTING | 5 (extra, not in brief) |
 | Paid: pay before attempt; free: registration/attempt rules | PARTIALLY | Free: sign-up + attempt rules done (7); paid: 11 |
@@ -65,7 +65,7 @@ Last updated 2026-12-18 (Phase 6 close) ; 17:28 IST (Phase 5 close: verified in 
 ## Module 4: Payments and monetisation
 | Feature | Status | Phase | Note |
 |---|---|---|---|
-| Paid quiz workflow (11 steps) | MISSING | 6, 7, 8, 11 | |
+| Paid quiz workflow (11 steps) | PARTIALLY | 6, 7, 8 done; payment steps 11 | Quiz, landing page, attempt and result steps exist; payment in 11 |
 | Gateway for India | DECIDED | 11 | Owner chose **Stripe + demo fallback**. ⚠ Stripe India: UPI/netbanking support and onboarding are restricted — brief asked for UPI, cards, netbanking. Re-confirm before Phase 11 (Razorpay/Cashfree support all three natively). |
 | Status, history, failed, refunds, transaction ids, receipts | MISSING | 11 | |
 | Webhook verification, idempotency, duplicate prevention, backend verification | MISSING | 11 | Designed in roadmap |
@@ -76,7 +76,7 @@ Last updated 2026-12-18 (Phase 6 close) ; 17:28 IST (Phase 5 close: verified in 
 ## Module 5: Results, report cards, analytics
 | Feature | Status | Phase | Note |
 |---|---|---|---|
-| Accurate calculation and storage | NEEDS IMPROVEMENT | 1 → 8, 9 | Fixed 5 marks/question today; marks, negative marking, attempted/unattempted, time taken in 8–9 |
+| Accurate calculation and storage | EXISTING | 8 (9 shows it) | Per-question marks, negative marking, correct/wrong/unattempted/pending counts, time taken, frozen question snapshot (8) |
 | Result card with all 20 fields, preview, PDF, print, verification id | MISSING | 9 | Logo + grading scheme from owner |
 | Reports per role (admin, college, teacher, creator) | MISSING | 13 | |
 | PDF / Excel / CSV export with 9 filters | MISSING | 13 | CSV export pattern EXISTING (imports) |
@@ -110,7 +110,7 @@ All MISSING → Phase 12: categories/subcategories (admin), tutorials (all field
 | 8 One user, many roles | EXISTING | 3, 5 |
 | 9 Audit trail admin + financial | EXISTING admin; financial in 11 | 3, 11 |
 | Entities: User, Role, College, Department, membership (teacher/student/creator) | EXISTING | 3, 5 |
-| Quiz, Question, Option (EXISTING, 6); QuizAttempt, AttemptAnswer, Result | PARTIALLY / MISSING | 8, 9 |
+| Quiz, Question, Option (6); QuizAttempt, AttemptAnswer, AttemptEvent (8); Result card | PARTIALLY | 9 (result cards) |
 | Tutorial, Blog, LearningNote | MISSING | 12 |
 | Payment, Transaction, Refund, CreatorEarning, Commission, Settlement | MISSING | 11 |
 | EmailNotification | EXISTING (email_outbox) | 4 |

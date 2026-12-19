@@ -1,8 +1,8 @@
 # Quiz Master: Progress
 
-Last updated: 2026-12-19 00:30 IST
+Last updated: 2026-12-19 11:52 IST
 
-**Overall status:** Phases 0–7 done, verified (real PostgreSQL 18, real build, browser) and merged to local `devp` (nothing pushed). Schema at Flyway V12. Backend 307 tests, frontend 190 tests green. Master checklist: quiz-master-audit/REQUIREMENTS_COVERAGE.md. Next: Phase 8 (examination engine) plan.
+**Overall status:** Phases 0–8 done, verified (real PostgreSQL 18, real build, browser) and merged to local `devp` (nothing pushed). Schema at Flyway V13. Backend 354 tests, frontend 242 tests green. Master checklist: quiz-master-audit/REQUIREMENTS_COVERAGE.md. Next: Phase 9 (results and report cards) plan.
 
 ## Phase status
 | Phase | Name | Status | Notes |
@@ -15,7 +15,7 @@ Last updated: 2026-12-19 00:30 IST
 | 5 | Individual creators | Done | Plus Grid/Table views everywhere + new quiz card (5e) |
 | 6 | Quiz & question management | Done | Question bank (5 types), builder, publish states, assignments, My exams, new quiz window with palette |
 | 7 | Public quiz landing pages | Done | /quiz/{slug}, Explore, home rows, featured admin, sign-up to start, SEO meta + sitemap |
-| 8 | Examination engine | Not started | |
+| 8 | Examination engine | Done | All 5 types, negative marking, autosave/resume, auto-submit, marking + publish, integrity log |
 | 9 | Results & report cards | Not started | |
 | 10 | Email & notifications | Partly done early | Queue/providers done in Phase 4; event templates + preferences remain |
 | 11 | Payments (Stripe, demo fallback) + Cloudflare email | Not started | |
@@ -34,7 +34,7 @@ Last updated: 2026-12-19 00:30 IST
 | # | Step | Owner | Status |
 |---|---|---|---|
 | 1 | Rotate the MySQL password committed in git history | Product owner | Open (urgent) |
-| 2 | Phase 8 plan (examination engine; pulls all Phase 8 rows from REQUIREMENTS_COVERAGE.md) | Opus / low | Next, needs approval |
+| 2 | Phase 9 plan (results, report cards, PDF; pulls all Phase 9 rows from REQUIREMENTS_COVERAGE.md) | Opus / low | Next, needs approval |
 | 3 | Payment gateway re-check before Phase 11 (Stripe vs UPI/netbanking need) | Product owner | Open |
 | 4 | Real email sending test | Product owner adds Gmail/SES/SendGrid credentials | Optional |
 | 5 | Stripe or other gateway keys (Phase 11; demo mode works without) | Product owner | Before Phase 11 |
