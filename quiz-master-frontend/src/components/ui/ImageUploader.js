@@ -84,7 +84,7 @@ const ImageUploader = ({ label, imageUrl, fallback, round = true, onUpload, onRe
           ) : (
             <>
               <Button variant="secondary" disabled={disabled || busy} onClick={() => input.current && input.current.click()}>{imageUrl ? `Change ${label.toLowerCase()}` : `Upload ${label.toLowerCase()}`}</Button>
-              {imageUrl && <Button variant="ghost" disabled={disabled || busy} onClick={() => setConfirm(true)}>{removeLabel || `Remove ${label.toLowerCase()}`}</Button>}
+              {imageUrl && onRemove && <Button variant="ghost" disabled={disabled || busy} onClick={() => setConfirm(true)}>{removeLabel || `Remove ${label.toLowerCase()}`}</Button>}
             </>
           )}
         </div>

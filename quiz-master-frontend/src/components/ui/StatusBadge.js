@@ -8,6 +8,7 @@ const TONES = {
   IN_PROGRESS: "accent", SUBMITTED: "warning", EVALUATED: "primary",
   ISSUED: "success", REVOKED: "danger", VALID: "success",
   QUEUED: "primary", SENDING: "primary", RETRYING: "warning", SENT: "success", FAILED: "danger",
+  IN_REVIEW: "warning", UNPUBLISHED: "neutral", TAKEN_DOWN: "danger",
 };
 const LABELS = {
   ACTIVE: "Active", APPLIED: "Applied", PENDING: "Pending approval", REJECTED: "Rejected", SUSPENDED: "Suspended", ARCHIVED: "Archived", INACTIVE: "Suspended", REMOVED: "Removed",
@@ -16,6 +17,7 @@ const LABELS = {
   IN_PROGRESS: "In progress", SUBMITTED: "Submitted", EVALUATED: "Evaluated",
   ISSUED: "Issued", REVOKED: "Revoked", VALID: "Valid",
   QUEUED: "Queued", SENDING: "Sending", RETRYING: "Retrying", SENT: "Sent", FAILED: "Failed",
+  IN_REVIEW: "In review", UNPUBLISHED: "Unpublished", TAKEN_DOWN: "Taken down",
 };
 
 /** One badge for every state-machine status (college, membership, department, account). */
