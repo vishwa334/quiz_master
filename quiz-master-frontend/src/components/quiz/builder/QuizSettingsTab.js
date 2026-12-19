@@ -28,6 +28,10 @@ const QuizSettingsTab = ({ form, set, errors, kind, disabled }) => (
       <Check id="qz-shq" label="Shuffle questions" checked={form.shuffleQuestions} disabled={disabled} onChange={(v) => set({ shuffleQuestions: v })} />
       <Check id="qz-sho" label="Shuffle options" checked={form.shuffleOptions} disabled={disabled} onChange={(v) => set({ shuffleOptions: v })} />
     </fieldset>
+    <fieldset className="mt-qm-2">
+      <legend className="mb-qm-2 text-sm font-semibold">Results</legend>
+      <Check id="qz-hold" label="Hold results until I publish" hint="Students see their score only after you publish it. Quizzes with written answers always wait for you." checked={!!form.holdResults} disabled={disabled} onChange={(v) => set({ holdResults: v })} />
+    </fieldset>
   </div>
 );
 export default QuizSettingsTab;

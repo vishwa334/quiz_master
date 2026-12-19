@@ -61,6 +61,7 @@ import CreatorLinkPage from "./pages/creator/CreatorLinkPage";
 import PublicCreatorPage from "./pages/creator/PublicCreatorPage";
 import QuizzesPage from "./pages/quizzes/QuizzesPage";
 import QuizBuilderPage from "./pages/quizzes/QuizBuilderPage";
+import AttemptDetailPage from "./pages/quizzes/AttemptDetailPage";
 import AdminFeaturedQuizzesPage from "./pages/admin/AdminFeaturedQuizzesPage";
 import QuizLandingPage from "./pages/public/QuizLandingPage";
 import AllQuizzesPage from "./pages/quizzes/AllQuizzesPage";
@@ -134,6 +135,7 @@ const App = () => {
           <Route path="/manage/quizzes" element={<QuizzesPage />} />
           <Route path="/manage/quizzes/new" element={<QuizBuilderPage />} />
           <Route path="/manage/quizzes/:id" element={<QuizBuilderPage />} />
+          <Route path="/manage/attempts/:id" element={<AttemptDetailPage />} />
           <Route path="/manage/questions" element={<QuestionBankPage />} />
           <Route path="/manage/questions/import" element={<QuestionImportPage />} />
         </Route>
