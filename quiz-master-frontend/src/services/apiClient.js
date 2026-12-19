@@ -71,6 +71,13 @@ export const upload = async (url, file) => {
   return (await client().post(url, form)).data;
 };
 
+/** Multipart PUT (profile photo, college logo): field name "file". */
+export const putFile = async (url, file) => {
+  const form = new FormData();
+  form.append("file", file);
+  return (await client().put(url, form)).data;
+};
+
 const blobText = (blob) =>
   typeof blob.text === "function"
     ? blob.text()
@@ -102,5 +109,5 @@ export const getBlob = async (url) => {
   }
 };
 
-const api = { get, post, put, del, upload, getBlob, readApi };
+const api = { get, post, put, del, upload, putFile, getBlob, readApi };
 export default api;

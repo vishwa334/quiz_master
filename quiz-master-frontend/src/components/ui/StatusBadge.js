@@ -6,6 +6,7 @@ const TONES = {
   PREVIEWED: "warning", IMPORTED: "success", CANCELLED: "neutral", EXPIRED: "neutral",
   DRAFT: "warning", PUBLISHED: "success",
   IN_PROGRESS: "accent", SUBMITTED: "warning", EVALUATED: "primary",
+  ISSUED: "success", REVOKED: "danger", VALID: "success",
   QUEUED: "primary", SENDING: "primary", RETRYING: "warning", SENT: "success", FAILED: "danger",
 };
 const LABELS = {
@@ -13,6 +14,7 @@ const LABELS = {
   PREVIEWED: "Ready to import", IMPORTED: "Imported", CANCELLED: "Cancelled", EXPIRED: "Expired",
   DRAFT: "Draft", PUBLISHED: "Published",
   IN_PROGRESS: "In progress", SUBMITTED: "Submitted", EVALUATED: "Evaluated",
+  ISSUED: "Issued", REVOKED: "Revoked", VALID: "Valid",
   QUEUED: "Queued", SENDING: "Sending", RETRYING: "Retrying", SENT: "Sent", FAILED: "Failed",
 };
 

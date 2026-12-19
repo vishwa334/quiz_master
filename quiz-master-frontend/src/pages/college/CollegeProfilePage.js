@@ -6,7 +6,9 @@ import Button from "../../components/ui/Button";
 import FormField from "../../components/ui/FormField";
 import StatusBadge from "../../components/ui/StatusBadge";
 import LoadingBlock from "../../components/ui/LoadingBlock";
+import ImageUploader from "../../components/ui/ImageUploader";
 import orgServices from "../../services/orgServices";
+import resultServices from "../../services/resultServices";
 import { fmtDate } from "../../lib/format";
 import usePageMeta from "../../lib/usePageMeta";
 
@@ -71,6 +73,17 @@ const CollegeProfilePage = () => {
       <LoadingBlock loading={state.loading} error={state.error} onRetry={load}>
         {college && !form && (
           <Card>
+            <h2 className="mb-qm-3 text-lg font-bold">College logo</h2>
+            <ImageUploader
+              label="Logo"
+              round={false}
+              imageUrl={college.logoUrl}
+              fallback={<img src="/logo192.png" alt="Quiz Master logo (used until you upload your own)" className="h-full w-full object-contain p-2" />}
+              onUpload={resultServices.setLogo}
+              onRemove={resultServices.removeLogo}
+              onChange={(url) => setCollege((c) => ({ ...c, logoUrl: url || null }))}
+            />
+            <p className="mb-qm-4 mt-qm-2 text-sm text-qm-muted-text">The logo appears on your students' result cards and certificates. Without one, the Quiz Master logo is used.</p>
             <dl className="divide-y divide-qm-border">
               <Row label="College name">{college.name}</Row>
               <Row label="Status"><StatusBadge status={college.status} /></Row>
