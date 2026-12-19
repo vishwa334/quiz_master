@@ -1,8 +1,8 @@
 # Quiz Master: Progress
 
-Last updated: 2026-12-19 14:05 IST
+Last updated: 2026-12-19 17:20 IST
 
-**Overall status:** Phases 0–9 done, verified (real PostgreSQL 18, real build, browser) and merged to local `devp` (nothing pushed). Schema at Flyway V14. Backend 393 tests, frontend 277 tests green. Master checklist: quiz-master-audit/REQUIREMENTS_COVERAGE.md. Next: Phase 10 (email and notifications) plan.
+**Overall status:** Phases 0–10 done, verified (real PostgreSQL 18, real build, browser) and merged to local `devp` (nothing pushed). Schema at Flyway V15. Backend 427 tests, frontend 305 tests green. Master checklist: quiz-master-audit/REQUIREMENTS_COVERAGE.md. Next: Phase 11 (payments) plan; needs the gateway decision.
 
 ## Phase status
 | Phase | Name | Status | Notes |
@@ -17,7 +17,7 @@ Last updated: 2026-12-19 14:05 IST
 | 7 | Public quiz landing pages | Done | /quiz/{slug}, Explore, home rows, featured admin, sign-up to start, SEO meta + sitemap |
 | 8 | Examination engine | Done | All 5 types, negative marking, autosave/resume, auto-submit, marking + publish, integrity log |
 | 9 | Results & report cards | Done | V14; grade scales, photo/logo, result card + PDF, review, certificates, /verify, summary + CSV |
-| 10 | Email & notifications | Partly done early | Queue/providers done in Phase 4; event templates + preferences remain |
+| 10 | Email & notifications | Done | V15; forgot/reset, verification, templates, exam emails + reminders, PDF attachments, preferences, contact form |
 | 11 | Payments (Stripe, demo fallback) + Cloudflare email | Not started | |
 | 12 | LMS | Not started | |
 | 13 | Dashboards, reports, exports | Not started | |
@@ -34,7 +34,7 @@ Last updated: 2026-12-19 14:05 IST
 | # | Step | Owner | Status |
 |---|---|---|---|
 | 1 | Rotate the MySQL password committed in git history | Product owner | Open (urgent) |
-| 2 | Phase 10 plan (email & notifications, forgot password) | Opus / low | Next, needs approval |
+| 2 | Phase 11 plan (payments; Stripe or demo) | Opus / low | Next, needs gateway decision |
 | 6 | Real Quiz Master logo file for PDFs and cards | Product owner | Open |
 | 3 | Payment gateway re-check before Phase 11 (Stripe vs UPI/netbanking need) | Product owner | Open |
 | 4 | Real email sending test | Product owner adds Gmail/SES/SendGrid credentials | Optional |
