@@ -35,9 +35,11 @@ public class EmailVerificationService {
     private final PublicRateLimiter limiter;
     private final PlatformSettings settings;
     private final TenantLookup lookup;
+    private final EmailChangeService emailChange;
 
     public EmailVerificationService(UserRepository users, AuthTokenService tokens, AccountEmails accountEmails, AuditService audit,
-                                    PublicRateLimiter limiter, PlatformSettings settings, TenantLookup lookup) {
+                                    PublicRateLimiter limiter, PlatformSettings settings, TenantLookup lookup, EmailChangeService emailChange) {
+        this.emailChange = emailChange;
         this.users = users;
         this.tokens = tokens;
         this.accountEmails = accountEmails;
@@ -53,6 +55,8 @@ public class EmailVerificationService {
         long userId = lookup.context().userId();
         limiter.check("verify-request:user:" + userId, REQUESTS_PER_HOUR, Duration.ofHours(1));
         User user = users.findById(userId).orElseThrow(() -> new NotFoundException("User", userId));
+        // A pending change of address: the person asks for the link to the new address again.
+        if (emailChange.resend(user, ip)) return;
         if (user.isEmailVerified()) throw new ApiException(HttpStatus.CONFLICT, "ALREADY_VERIFIED", "Your email address is already confirmed.");
         if (!accountEmails.verification(user, ip)) {
             throw new ApiException(HttpStatus.CONFLICT, "NO_EMAIL", "Your account has no valid email address to confirm.");
@@ -63,7 +67,12 @@ public class EmailVerificationService {
     @Transactional
     public void verify(String token, String ip) {
         limiter.check("verify-email:ip:" + ip, VERIFY_PER_QUARTER_HOUR, Duration.ofMinutes(15));
-        long userId = tokens.consume(token, AuthTokenPurpose.EMAIL_VERIFY);
+        AuthTokenService.Consumed used = tokens.consumeAny(token, AuthTokenPurpose.EMAIL_VERIFY, AuthTokenPurpose.EMAIL_CHANGE);
+        long userId = used.userId();
+        if (used.purpose() == AuthTokenPurpose.EMAIL_CHANGE) {
+            emailChange.complete(userId);
+            return;
+        }
         User user = users.findById(userId).orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, AuthTokenService.INVALID_CODE, "This link is not valid any more. Ask for a new one."));
         if (user.getEmailVerifiedAt() == null) {
             user.setEmailVerifiedAt(Instant.now());
@@ -76,6 +85,7 @@ public class EmailVerificationService {
     @Transactional
     public void onEmailChanged(User user, Long actorUserId) {
         user.setEmailVerifiedAt(null);
+        emailChange.cancel(user);
         users.save(user);
         tokens.invalidateOpen(user.getUserId(), AuthTokenPurpose.EMAIL_VERIFY);
         accountEmails.verification(user, null);

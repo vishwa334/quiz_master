@@ -175,8 +175,7 @@ public class LearningViews {
     private Card card(LearningItem i, Context c) {
         Category cat = i.getCategoryId() == null ? null : c.cats.get(i.getCategoryId());
         LearningNoteFile f = c.noteFiles.get(i.getId());
-        String cover = c.url(i.getCoverMediaId());
-        if (cover == null && f != null) cover = c.url(f.getThumbnailMediaId());
+        String cover = coverUrl(i, f, c, true);
         return new Card(i.getId(), i.getKind(), i.getSlug(), i.getTitle(), i.getSummary(), i.getCategoryId(), cat == null ? null : cat.getTitle(),
                 List.copyOf(i.getTags()), cover, i.getDifficulty(), i.getReadingMinutes(), i.getVisibility(), c.ownerName(i), c.ownerSlug(i),
                 c.authorName(i), i.getPublishedAt(), i.getViewCount(), i.getDownloadCount(),
@@ -229,11 +228,24 @@ public class LearningViews {
         List<String> allowedVisibility = (actor != null ? LearningRules.allowedVisibility(actor) : visibilityOf(i.getOwnerType())).stream().map(Enum::name).sorted().toList();
         return new ItemView(i.getId(), i.getKind(), i.getOwnerType(), i.getOrganisationId(), c.ownerName(i), i.getAuthorUserId(),
                 personName(c.authors.get(i.getAuthorUserId())), i.getTitle(), i.getSlug(), i.getSummary(), i.getBodyHtml(), i.getVideoUrl(),
-                i.getCategoryId(), cat == null ? null : cat.getTitle(), List.copyOf(i.getTags()), c.url(i.getCoverMediaId()), i.getDifficulty(),
+                i.getCategoryId(), cat == null ? null : cat.getTitle(), List.copyOf(i.getTags()), coverUrl(i, f, c, false), i.getDifficulty(),
                 i.getReadingMinutes(), i.getVisibility(), depts, quizRefs, i.getStatus(), i.getReviewNote(), i.getTakenDownReason(),
                 i.getSubmittedAt(), i.getPublishedAt(), i.getViewCount(), i.getDownloadCount(), f == null ? null : fileView(f, c),
                 rev == null ? null : revisionView(rev, c), revisionRejectedNote(i, rev), needsReview, allowedVisibility,
                 LearningActions.of(i, perspective, needsReview, rev != null, f != null), path(i), i.getCreatedAt(), i.getUpdatedAt());
+    }
+
+    /**
+     * The address of the item's cover. A PUBLIC item keeps the open media address (as before). A college or department item never does: its
+     * cover is served only by /api/learning/items/{id}/cover, which checks who is asking (the ?v= part changes when the image is replaced).
+     * {@code thumbnailFallback}: a note without a cover shows the first-page thumbnail.
+     */
+    private String coverUrl(LearningItem i, LearningNoteFile f, Context c, boolean thumbnailFallback) {
+        Long media = i.getCoverMediaId();
+        if (media == null && thumbnailFallback && f != null) media = f.getThumbnailMediaId();
+        if (media == null) return null;
+        if (i.getVisibility() == LearningVisibility.PUBLIC) return c.url(media);
+        return c.media.containsKey(media) ? "/api/learning/items/" + i.getId() + "/cover?v=" + media : null;
     }
 
     private static java.util.Set<LearningVisibility> visibilityOf(LearningOwnerType owner) {
@@ -256,7 +268,7 @@ public class LearningViews {
         FileView file = r.hasFile() ? new FileView(r.getFileOriginalName(), r.getFileSizeBytes() == null ? 0 : r.getFileSizeBytes(), r.getFilePageCount(),
                 c.url(r.getFileThumbnailMediaId()), r.getUpdatedAt(), 0) : null;
         return new RevisionView(r.getId(), r.getTitle(), r.getSummary(), r.getBodyHtml(), r.getVideoUrl(), r.getReadingMinutes(), file,
-                c.url(r.getCoverMediaId()), r.getSubmittedAt());
+                c.url(r.getCoverMediaId()), r.getSubmittedAt(), r.isRemoveCover());
     }
 
     /** Names for the review queue: owner and author of each item. */

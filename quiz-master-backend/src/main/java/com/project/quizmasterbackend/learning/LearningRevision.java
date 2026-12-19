@@ -62,6 +62,10 @@ public class LearningRevision {
     @Column(name = "cover_media_id")
     private Long coverMediaId;
 
+    /** The edit removes the live cover (no replacement). Never set together with coverMediaId. */
+    @Column(name = "remove_cover", nullable = false)
+    private boolean removeCover;
+
     @Column(name = "submitted_by", nullable = false, updatable = false)
     private Long submittedBy;
 

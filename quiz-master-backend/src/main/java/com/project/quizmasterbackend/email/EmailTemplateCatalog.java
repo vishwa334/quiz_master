@@ -56,6 +56,9 @@ public class EmailTemplateCatalog {
         add("learning-approved", "Learning content approved", "Tells an author their tutorial, blog or note is published.", NotificationCategory.LEARNING_NOTICE);
         add("learning-rejected", "Learning content rejected", "Tells an author their submission was not approved, with the reason.", NotificationCategory.LEARNING_NOTICE);
         add("learning-taken-down", "Learning content taken down", "Tells an author the platform admin took their content down, with the reason.", NotificationCategory.LEARNING_NOTICE);
+        add("email-change-notice", "Email change requested", "Sent to the old address when someone asks to change the email address of an account.", NotificationCategory.SECURITY_NOTICE);
+        add("platform-role-changed", "Platform access changed", "Tells a person that a platform administrator changed their platform roles, with the reason.", NotificationCategory.SECURITY_NOTICE);
+        add("export-ready", "Report export ready", "Tells a person that a large report they asked for is ready to download.", NotificationCategory.EXPORT_NOTICE);
         add("contact-received", "Contact message received", "Sent to the platform admins when the contact form is used.", NotificationCategory.SECURITY_NOTICE);
     }
 
@@ -115,6 +118,14 @@ public class EmailTemplateCatalog {
         p("queueLink", "Link to the review queue", "https://quiz.example/admin/learning/review");
         p("itemLink", "Public link of the content", "https://quiz.example/learn/tutorial/algebra-basics");
         p("studioLink", "Link to the author's learning studio", "https://quiz.example/studio/learning");
+        p("newEmailMasked", "The requested new address with most of it hidden", "r***@example.com");
+        p("requestedOn", "The date the change was requested (YYYY-MM-DD)", "2026-12-19");
+        p("rolesText", "The platform roles the person has now", "Platform administrator, member");
+        p("reportTitle", "The name of the report", "Results by quiz");
+        p("formatText", "The file type: CSV, Excel or PDF", "Excel");
+        p("rowCountText", "How many rows the report has, for example 12,400 rows", "12,400 rows");
+        p("expiresOn", "The last day the file can be downloaded (YYYY-MM-DD)", "2026-12-26");
+        p("exportsLink", "Link to the person's exports page", "https://quiz.example/exports");
         p("earningsLink", "Link to the creator's earnings page", "https://quiz.example/creator/earnings");
     }
 

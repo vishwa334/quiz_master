@@ -21,7 +21,8 @@ public enum NotificationCategory {
     CERTIFICATE_ISSUED("Certificate issued", "Your certificate, with the PDF", true),
     SECURITY_NOTICE("Security notices", "Alerts about your account", true),
     PAYMENT_NOTICE("Payments and refunds", "Receipts, failed payments, refunds and payout account updates", true),
-    LEARNING_NOTICE("Learning content", "Review decisions and take-downs of tutorials, blogs and notes you publish", true);
+    LEARNING_NOTICE("Learning content", "Review decisions and take-downs of tutorials, blogs and notes you publish", true),
+    EXPORT_NOTICE("Report exports", "Tells you when a large report you asked for is ready to download", true);
 
     private final String label;
     private final String description;

@@ -56,7 +56,7 @@ public class AccountService {
     public MeResponse me() {
         TenantContext ctx = lookup.context();
         User user = current(ctx);
-        return new MeResponse(UserResponse.from(user, mediaUrls.urlOf(user.getPhotoMediaId())), membershipViews(user.getUserId()), ctx.organisationId(), user.isMustChangePassword(), user.isEmailVerified());
+        return new MeResponse(UserResponse.from(user, mediaUrls.urlOf(user.getPhotoMediaId())), membershipViews(user.getUserId()), ctx.organisationId(), user.isMustChangePassword(), user.isEmailVerified(), user.getPendingEmail());
     }
 
     @Transactional

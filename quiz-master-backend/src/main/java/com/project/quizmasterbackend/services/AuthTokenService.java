@@ -62,6 +62,24 @@ public class AuthTokenService {
         return tokens.findByTokenHash(h).orElseThrow(AuthTokenService::invalid).getUserId();
     }
 
+    /** Who a token belongs to and which of the accepted purposes it was issued for. */
+    public record Consumed(long userId, AuthTokenPurpose purpose) {
+    }
+
+    /** Like {@link #consume} for a link that may be of any of the purposes (the one public verification page serves several). */
+    @Transactional
+    public Consumed consumeAny(String raw, AuthTokenPurpose... purposes) {
+        if (raw == null || raw.isBlank() || raw.length() > 200) throw invalid();
+        String h = hash(raw.trim());
+        Instant now = Instant.now();
+        for (AuthTokenPurpose p : purposes) {
+            if (tokens.markUsed(h, p, now) == 1) {
+                return new Consumed(tokens.findByTokenHash(h).orElseThrow(AuthTokenService::invalid).getUserId(), p);
+            }
+        }
+        throw invalid();
+    }
+
     /** Stops every unused token of the purpose for the user (after a password change, for example). */
     @Transactional
     public void invalidateOpen(long userId, AuthTokenPurpose purpose) {

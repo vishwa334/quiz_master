@@ -75,7 +75,7 @@ public class SecurityConfig {
                 // Phase 12: learning content. Public lists, home rows and one item by its link need no login (visibility is checked in the service: what the
                 // reader may not see is a 404); a note's file is open to visitors for public notes; the feed needs a login; the studio is for people who may author.
                 .requestMatchers(HttpMethod.GET, "/api/public/learning", "/api/public/learning/home", "/api/public/learning/*/*").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/learning/items/*/download").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/learning/items/*/download", "/api/learning/items/*/cover").permitAll()
                 .requestMatchers(HttpMethod.GET, "/learn", "/learn/*", "/learn/*/*").permitAll()
                 .requestMatchers(HttpMethod.HEAD, "/learn", "/learn/*", "/learn/*/*").permitAll()
                 .requestMatchers("/api/learning/feed").authenticated()

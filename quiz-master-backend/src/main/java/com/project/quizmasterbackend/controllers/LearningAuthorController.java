@@ -103,6 +103,12 @@ public class LearningAuthorController {
         return service.uploadFile(id, file);
     }
 
+    /** Phase 13: removes the cover image (for a published public creator item the removal waits for review like any edit). */
+    @DeleteMapping("/{id}/cover")
+    public LearningDtos.ItemView removeCover(@PathVariable long id) {
+        return service.removeCover(id);
+    }
+
     @PutMapping(value = "/{id}/cover", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public LearningDtos.ItemView setCover(@PathVariable long id, @RequestParam("file") MultipartFile file) {
         return service.setCover(id, file);

@@ -20,6 +20,9 @@ public class LearningSettings {
     public static final String NOTE_MAX_MB = "learningNoteMaxMb";
     public static final String COLLEGE_MEDIA_QUOTA_MB = "collegeMediaQuotaMb";
 
+    /** Phase 13: whether the home page shows the learning rows (default yes). */
+    public static final String HOME_ROWS_VISIBLE = "homeLearningRowsVisible";
+
     public static final int DEFAULT_NOTE_MAX_MB = 20;
     /** The upload size the server accepts at all (spring.servlet.multipart.max-file-size is 21 MB): the setting cannot go above it. */
     public static final int HARD_NOTE_MAX_MB = 20;
@@ -46,6 +49,17 @@ public class LearningSettings {
     @Transactional(readOnly = true)
     public boolean requireLoginForNoteDownload() {
         return bool(REQUIRE_LOGIN_FOR_DOWNLOAD, false);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean homeRowsVisible() {
+        return bool(HOME_ROWS_VISIBLE, true);
+    }
+
+    /** Saves the home switch (audited with the other learning settings). */
+    @Transactional
+    public void setHomeRowsVisible(boolean visible, long actorUserId) {
+        set(HOME_ROWS_VISIBLE, Boolean.toString(visible), actorUserId);
     }
 
     @Transactional(readOnly = true)

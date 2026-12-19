@@ -31,6 +31,7 @@ public class EmailDispatcher {
     private final EmailAttemptRepository attempts;
     private final MailProperties properties;
     private final AttachmentRenderer renderer;
+    private MailIdentity identity;
 
     /** Attachments over this size in total are left off (the email still carries the link): 5 MB. */
     public static final int MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
@@ -49,6 +50,12 @@ public class EmailDispatcher {
     public EmailDispatcher(EmailClaimer claimer, EmailResultRecorder recorder, ProviderRegistry registry,
                            EmailAttemptRepository attempts, MailProperties properties) {
         this(claimer, recorder, registry, attempts, properties, AttachmentRenderer.NONE);
+    }
+
+    /** The sender the platform admin saved on the settings screen; without it (tests that build the dispatcher by hand) the app.mail settings apply. */
+    @Autowired(required = false)
+    public void setIdentity(MailIdentity identity) {
+        this.identity = identity;
     }
 
     /** @return how many emails were claimed in this run */
@@ -83,7 +90,8 @@ public class EmailDispatcher {
         Instant started = Instant.now();
         SendResult result;
         try {
-            result = provider.send(new OutgoingEmail(email.id(), properties.getFrom(), properties.getFromName(),
+            result = provider.send(new OutgoingEmail(email.id(), identity == null ? properties.getFrom() : identity.fromAddress(),
+                    identity == null ? properties.getFromName() : identity.fromName(),
                     email.toAddress(), email.toName(), email.subject(), email.bodyText(), email.bodyHtml(), build(email)));
         } catch (RuntimeException e) {
             // Only the class name: exception messages can carry addresses or credentials.

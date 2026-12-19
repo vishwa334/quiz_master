@@ -49,6 +49,13 @@ public class User implements UserDetails {
     @Column(name = "email_verified_at")
     private java.time.Instant emailVerifiedAt;
 
+    /** A new address the person asked for; it replaces email only once the link sent to it is used (null = no change pending). */
+    @Column(name = "pending_email")
+    private String pendingEmail;
+
+    @Column(name = "pending_email_at")
+    private java.time.Instant pendingEmailAt;
+
     /** True after an admin created the account with a temporary password; cleared by POST /api/me/password. */
     @Column(name = "must_change_password", nullable = false)
     private boolean mustChangePassword = false;

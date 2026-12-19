@@ -5,7 +5,8 @@ import java.time.Duration;
 /** What a one-time email link is for, and how long it works (reset 60 minutes, verification 72 hours). */
 public enum AuthTokenPurpose {
     PASSWORD_RESET(Duration.ofMinutes(60), "60 minutes"),
-    EMAIL_VERIFY(Duration.ofHours(72), "72 hours");
+    EMAIL_VERIFY(Duration.ofHours(72), "72 hours"),
+    EMAIL_CHANGE(Duration.ofHours(72), "72 hours");
 
     private final Duration validFor;
     private final String validForText;
