@@ -10,6 +10,7 @@ import useCursorList from "../../lib/useCursorList";
 import useNow, { countdownText } from "../../lib/useNow";
 import { fmtDateTime } from "../../lib/format";
 import { plural } from "../../lib/plural";
+import { resumeLink } from "../../lib/resumeLink";
 import usePageMeta from "../../lib/usePageMeta";
 
 const TABS = [
@@ -42,12 +43,15 @@ const Note = ({ exam, now }) => {
     const left = new Date(exam.startsAt).getTime() - now;
     return <span className="font-semibold text-amber-800">{left > 0 ? `Starts in ${countdownText(left)}` : "Opening now"} <span className="font-normal text-qm-muted-text">({fmtDateTime(exam.startsAt)})</span></span>;
   }
+  if (exam.inProgressAttemptId) return <span className="font-semibold text-teal-800">In progress. The timer is running.</span>;
   if (!exam.canStart) return <span className="font-semibold text-qm-muted-text">{BLOCKED_TEXT[exam.blockedReason] || "You cannot start this exam"}</span>;
   return exam.endsAt ? <span className="text-qm-muted-text">Closes {fmtDateTime(exam.endsAt)}</span> : null;
 };
 
 const StartButton = ({ exam, size }) =>
-  exam.canStart ? (
+  exam.inProgressAttemptId ? (
+    <Button size={size} to={resumeLink(exam.id, exam.title, exam.inProgressAttemptId)} aria-label={`Resume quiz ${exam.title}`}>Resume</Button>
+  ) : exam.canStart ? (
     <Button size={size} to={startLink(exam)} aria-label={`Start quiz ${exam.title}`}>Start quiz</Button>
   ) : (
     <Button size={size} disabled aria-label={`Start quiz ${exam.title}`} title={BLOCKED_TEXT[exam.blockedReason]}>Start quiz</Button>

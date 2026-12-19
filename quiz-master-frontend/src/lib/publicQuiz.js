@@ -1,4 +1,5 @@
 import { fmtDateTime } from "./format";
+import { resumeLink } from "./resumeLink";
 
 export const quizPath = (slug) => `/quiz/${slug}`;
 export const quizUrl = (slug) => `${window.location.origin}/quiz/${slug}`;
@@ -25,7 +26,7 @@ export const toCardQuiz = (q) => ({
 
 /**
  * The landing page's Start button. Returns {kind, label, to?, disabled, note?}.
- * kinds: LOGIN, START, PAYMENT, UPCOMING, CLOSED, ATTEMPTS, ENGINE, CHECKING.
+ * kinds: LOGIN, START, RESUME, PAYMENT, UPCOMING, CLOSED, ATTEMPTS, ENGINE, CHECKING.
  * Logged out: the quiz's own facts decide (paid, engine, window), otherwise "Log in to start".
  * Logged in: the server's status (/api/me/quizzes/{slug}/status) decides; while it loads the button waits.
  */
@@ -33,7 +34,7 @@ export const startState = (quiz, status, loggedIn, statusFailed = false) => {
   const w = quiz.window || {};
   const fromQuiz = () => {
     if (!quiz.free) return { kind: "PAYMENT", label: "Payment opens soon", disabled: true };
-    if (quiz.requiresExamEngine) return { kind: "ENGINE", label: "Opens with the new exam engine", disabled: true };
+    // every question type now runs in the exam engine (Phase 8), so requiresExamEngine no longer blocks anyone
     if (w.state === "UPCOMING") return { kind: "UPCOMING", label: `Opens on ${fmtDateTime(w.startsAt)}`, disabled: true };
     if (w.state === "CLOSED") return { kind: "CLOSED", label: `Closed on ${fmtDateTime(w.endsAt)}`, disabled: true };
     return null;
@@ -42,6 +43,7 @@ export const startState = (quiz, status, loggedIn, statusFailed = false) => {
     return fromQuiz() || { kind: "LOGIN", label: "Log in to start", to: `/login?returnTo=${encodeURIComponent(quizPath(quiz.slug))}`, disabled: false };
   }
   if (!status && !statusFailed) return { kind: "CHECKING", label: "Checking...", disabled: true };
+  if (status && status.inProgressAttemptId) return { kind: "RESUME", label: "Resume", to: resumeLink(quiz.id, quiz.title, status.inProgressAttemptId), disabled: false };
   if (!status) return fromQuiz() || { kind: "START", label: "Start quiz", to: startLink(quiz), disabled: false };
   if (status.canStart) return { kind: "START", label: "Start quiz", to: startLink(quiz), disabled: false };
   switch (status.blockedReason) {

@@ -8,14 +8,14 @@ import AdminAuditPage from "../pages/admin/AdminAuditPage";
 import MembersView from "../components/org/MembersView";
 import quizzesServices from "../services/quizzesServices";
 import categoriesServices from "../services/categoriesServices";
-import quizResultServices from "../services/quizResultServices";
+import examServices from "../services/examServices";
 import adminServices from "../services/adminServices";
 import orgServices from "../services/orgServices";
 import { renderAt, setSession, membership } from "../testUtils";
 
 jest.mock("../services/quizzesServices");
 jest.mock("../services/categoriesServices");
-jest.mock("../services/quizResultServices");
+jest.mock("../services/examServices");
 jest.mock("../services/adminServices");
 jest.mock("../services/orgServices");
 
@@ -43,7 +43,7 @@ test("student quizzes: grid cards with Start quiz and plurals, table on request,
 
 test("student results render in grid and table", async () => {
   setSession({ roles: ["USER"] });
-  quizResultServices.fetchQuizResult.mockResolvedValue([{ quizResId: 1, totalObtainedMarks: 5, attemptDatetime: "2026-12-18 10:15:30", quiz: QUIZ }]);
+  examServices.myAttempts.mockResolvedValue({ items: [{ id: 1, quizId: 3, quizTitle: "Algebra Basics", attemptNo: 1, status: "PUBLISHED", resultState: "PUBLISHED", startedAt: "2026-12-18T10:15:30", submittedAt: "2026-12-18T10:30:00", result: { score: 5, maxScore: 5, passed: true } }], nextCursor: null });
   renderAt(<UserQuizResultPage />, "/quizResults");
   expect(await screen.findByText("Algebra Basics")).toBeInTheDocument();
   expect(screen.getByText("2026-12-18 10:15")).toBeInTheDocument();
