@@ -86,6 +86,8 @@ public class SecurityConfig {
                 // Phase 5: individual creators. /api/creators/* helpers and /api/me/creator need only a login; /api/creator/** needs the CREATOR role of the token's workspace.
                 .requestMatchers("/api/creators/**").authenticated()
                 .requestMatchers("/api/creator/**").hasAuthority("ORG_CREATOR")
+                // Phase 13: dashboards, reports and my exports need a login; the services decide what each role may see (scope comes from the token and the database).
+                .requestMatchers("/api/dashboards", "/api/dashboards/**", "/api/reports", "/api/reports/**", "/api/exports", "/api/exports/**").authenticated()
                 .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
                 // Phase 6: quizzes and the question bank are managed by college staff, creators and the platform admin (never students).
                 .requestMatchers("/api/org/quizzes/**", "/api/org/questions/**").hasAnyAuthority("ADMIN", "ORG_COLLEGE_ADMIN", "ORG_TEACHER", "ORG_CREATOR")
