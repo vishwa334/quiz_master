@@ -8,6 +8,7 @@ import useSession from "../../lib/useSession";
 export const PUBLIC_LINKS = [
   { to: "/", label: "Home", end: true },
   { to: "/explore", label: "Explore quizzes" },
+  { to: "/learn", label: "Learn" },
   { to: "/about", label: "About" },
   { to: "/pricing", label: "Pricing" },
   { to: "/contact", label: "Contact" },

@@ -19,6 +19,8 @@ const MY_EXAMS = { to: "/my-exams", label: "My exams" };
 const MY_CERTIFICATES = { to: "/my-certificates", label: "My certificates" };
 const GRADE_SCALE = { to: "/settings/grade-scale", label: "Grade scale" };
 const MY_PURCHASES = { to: "/my-purchases", label: "My purchases" };
+const LEARNING = { to: "/learning", label: "Learning" };
+const STUDIO = { to: "/studio/learning", label: "Learning studio" };
 const NAV = {
   PLATFORM_ADMIN: [
     { to: "/admin/dashboard", label: "Dashboard" },
@@ -45,6 +47,11 @@ const NAV = {
     { to: "/admin/commission", label: "Commission" },
     { to: "/admin/finance", label: "Finance summary" },
     { to: "/admin/settlements", label: "Settlements" },
+    { to: "/admin/learning/review", label: "Learning review" },
+    { to: "/admin/learning", label: "All learning", end: true },
+    { to: "/admin/learning/settings", label: "Learning settings" },
+    STUDIO,
+    LEARNING,
     { to: "/adminallResult", label: "All results" },
     GRADE_SCALE,
     { to: "/adminProfile", label: "Profile" },
@@ -60,6 +67,8 @@ const NAV = {
     GRADE_SCALE,
     ...STAFF_QUIZ_NAV,
     ...QUIZ_NAV,
+    STUDIO,
+    LEARNING,
     MY_PURCHASES,
     { to: "/profile", label: "My profile" },
   ],
@@ -68,6 +77,8 @@ const NAV = {
     { to: "/teacher/departments", label: "My departments" },
     ...STAFF_QUIZ_NAV,
     ...QUIZ_NAV,
+    STUDIO,
+    LEARNING,
     MY_PURCHASES,
     { to: "/profile", label: "My profile" },
   ],
@@ -76,6 +87,7 @@ const NAV = {
     MY_EXAMS,
     ...QUIZ_NAV,
     MY_CERTIFICATES,
+    LEARNING,
     MY_PURCHASES,
     { to: "/explore", label: "Explore" },
     { to: "/profile", label: "My profile" },
@@ -87,6 +99,8 @@ const NAV = {
     { to: "/creator/earnings", label: "Earnings" },
     GRADE_SCALE,
     ...STAFF_QUIZ_NAV,
+    STUDIO,
+    LEARNING,
     MY_PURCHASES,
     { to: "/profile", label: "My account" },
   ],
@@ -95,6 +109,7 @@ const NAV = {
     MY_EXAMS,
     ...QUIZ_NAV,
     MY_CERTIFICATES,
+    LEARNING,
     MY_PURCHASES,
     { to: "/explore", label: "Explore" },
   ],
@@ -141,7 +156,7 @@ const AppShell = ({ children, forced = false }) => {
   const nav = (
     <nav aria-label="Main" className="space-y-1 p-qm-3">
       {navFor(roleKey).map((item) => (
-        <NavLink key={item.to} to={item.to} className={linkClass}>{item.label}</NavLink>
+        <NavLink key={item.to} to={item.to} end={item.end} className={linkClass}>{item.label}</NavLink>
       ))}
     </nav>
   );

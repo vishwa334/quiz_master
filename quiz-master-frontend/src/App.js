@@ -91,6 +91,15 @@ import AdminRefundsPage from "./pages/admin/payments/AdminRefundsPage";
 import AdminCommissionPage from "./pages/admin/payments/AdminCommissionPage";
 import AdminFinancePage from "./pages/admin/payments/AdminFinancePage";
 import AdminSettlementsPage from "./pages/admin/payments/AdminSettlementsPage";
+import StudioListPage from "./pages/learning/StudioListPage";
+import StudioEditorPage from "./pages/learning/StudioEditorPage";
+import AdminLearningReviewPage from "./pages/learning/AdminLearningReviewPage";
+import AdminLearningItemsPage from "./pages/learning/AdminLearningItemsPage";
+import AdminLearningSettingsPage from "./pages/learning/AdminLearningSettingsPage";
+import LearnHubPage from "./pages/learning/LearnHubPage";
+import LearnListPage from "./pages/learning/LearnListPage";
+import LearnDetailPage from "./pages/learning/LearnDetailPage";
+import MemberLearningPage from "./pages/learning/MemberLearningPage";
 import { setApiNavigator } from "./services/apiClient";
 
 
@@ -129,6 +138,12 @@ const App = () => {
         <Route path="/become-a-creator" element={<BecomeCreatorPage />} />
         <Route path="/creator/:slug" element={<PublicCreatorPage />} />
         <Route path="/quiz/:slug" element={<QuizLandingPage />} />
+        <Route path="/learn" element={<LearnHubPage />} />
+        <Route path="/learn/tutorials" element={<LearnListPage kindWord="tutorials" />} />
+        <Route path="/learn/blogs" element={<LearnListPage kindWord="blogs" />} />
+        <Route path="/learn/notes" element={<LearnListPage kindWord="notes" />} />
+        <Route path="/learn/all" element={<LearnListPage />} />
+        <Route path="/learn/:kind/:slug" element={<LearnDetailPage />} />
         <Route path="/choose-workspace" element={<ProtectedRoute><ChooseWorkspacePage /></ProtectedRoute>} />
         <Route path="/college-registration" element={<CollegeRegistrationPage />} />
         <Route path="/verify" element={<VerifyPage />} />
@@ -154,6 +169,7 @@ const App = () => {
           <Route path="/results/:attemptId" element={<ResultCardPage />} />
           <Route path="/results/:attemptId/review" element={<ReviewPage />} />
           <Route path="/my-certificates" element={<MyCertificatesPage />} />
+          <Route path="/learning" element={<MemberLearningPage />} />
           <Route path="/my-purchases" element={<MyPurchasesPage />} />
           <Route path="/payments/:ref/return" element={<PaymentReturnPage />} />
         </Route>
@@ -171,6 +187,19 @@ const App = () => {
           <Route path="/manage/questions" element={<QuestionBankPage />} />
           <Route path="/manage/questions/import" element={<QuestionImportPage />} />
         </Route>
+
+        {/* Learning studio: platform admin, creator, college admin, teacher */}
+
+        <Route element={<Area roles={["ADMIN", "COLLEGE_ADMIN", "TEACHER", "CREATOR"]} />}>
+
+          <Route path="/studio/learning" element={<StudioListPage />} />
+
+          <Route path="/studio/learning/new" element={<StudioEditorPage />} />
+
+          <Route path="/studio/learning/:id" element={<StudioEditorPage />} />
+
+        </Route>
+
 
         {/* Grade scale: college admin, creator (own organisation) and platform admin (platform default) */}
         <Route element={<Area roles={["ADMIN", "COLLEGE_ADMIN", "CREATOR"]} />}>
@@ -202,6 +231,9 @@ const App = () => {
           <Route path="/admin/commission" element={<AdminCommissionPage />} />
           <Route path="/admin/finance" element={<AdminFinancePage />} />
           <Route path="/admin/settlements" element={<AdminSettlementsPage />} />
+          <Route path="/admin/learning" element={<AdminLearningItemsPage />} />
+          <Route path="/admin/learning/review" element={<AdminLearningReviewPage />} />
+          <Route path="/admin/learning/settings" element={<AdminLearningSettingsPage />} />
           <Route path="/manage/categories" element={<CategoryTreePage />} />
           <Route path="/adminProfile" element={<AdminProfilePage />} />
           <Route path="/adminCategories" element={<AdminCategoriesPage />} />

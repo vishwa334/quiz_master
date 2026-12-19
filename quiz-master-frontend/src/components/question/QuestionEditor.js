@@ -2,22 +2,16 @@ import React, { useEffect, useMemo, useState } from "react";
 import FormField from "../ui/FormField";
 import Button from "../ui/Button";
 import MediaLibraryModal from "../site/MediaLibraryModal";
-import creatorServices from "../../services/creatorServices";
-import siteContentServices from "../../services/siteContentServices";
+import { MEDIA } from "../../lib/mediaSources";
 import {
   QUESTION_TYPES, MAX_ACCEPTED, MAX_OPTIONS, MIN_OPTIONS, changeType, draftFromQuestion, emptyQuestion, hasOptions,
   toQuestionRequest, validateQuestion,
 } from "../../lib/questionRules";
 
-const MEDIA = {
-  PLATFORM: { listMedia: siteContentServices.listMedia, uploadMedia: siteContentServices.uploadMedia },
-  CREATOR: { listMedia: creatorServices.listMedia, uploadMedia: creatorServices.uploadMedia },
-};
-
 /**
  * One form for all five question types, with live validation (the same rules as the server) and the server's field
  * errors on top. `initial` is a QuestionView (edit) or null (new). `readOnly` shows the question without editing.
- * `kind`: PLATFORM | COLLEGE | CREATOR (images come from the person's own media library; colleges have none yet).
+ * `kind`: PLATFORM | COLLEGE | CREATOR (images come from the workspace's own media library; college admins and teachers use the college's images).
  * onSubmit(requestBody) must return a promise; its failure's `error.api.fields` are shown next to the fields.
  */
 const QuestionEditor = ({ initial = null, kind = "COLLEGE", categories = [], onSubmit, onCancel, submitLabel = "Save question", readOnly = false, defaultType = "SINGLE_CHOICE" }) => {
