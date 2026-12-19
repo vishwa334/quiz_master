@@ -5,6 +5,7 @@ import Card from "../../components/ui/Card";
 import Button from "../../components/ui/Button";
 import Badge from "../../components/ui/Badge";
 import ShareButtons from "../../components/quiz/ShareButtons";
+import BuyButton from "../../components/payments/BuyButton";
 import { PublicQuizCard } from "../../components/quiz/PublicQuizCollection";
 import { PaletteGuide } from "../../components/exam/QuestionPalette";
 import useSession from "../../lib/useSession";
@@ -126,7 +127,9 @@ const Landing = ({ quiz, mine, loggedIn, related }) => {
           {quiz.description && <p className="mt-qm-4 max-w-3xl whitespace-pre-line text-lg text-qm-muted-text">{quiz.description}</p>}
           <WindowInfo window={quiz.window} />
           <div className="mt-qm-6 flex flex-wrap items-center gap-qm-3">
-            {start.to ? (
+            {start.kind === "PAYMENT" ? (
+              <BuyButton quizId={quiz.id} pricePaise={quiz.pricePaise} currency={quiz.currency} data-testid="start-button" />
+            ) : start.to ? (
               <Button size="lg" to={start.to} data-testid="start-button">{start.label}</Button>
             ) : (
               <Button size="lg" disabled data-testid="start-button">{start.label}</Button>

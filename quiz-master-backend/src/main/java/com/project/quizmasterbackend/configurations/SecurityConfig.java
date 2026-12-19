@@ -67,6 +67,11 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/public/quizzes", "/api/public/quizzes/*", "/api/public/home/quizzes", "/api/categories/tree").permitAll()
                 .requestMatchers(HttpMethod.GET, "/quiz/*", "/creator/*", "/explore", "/sitemap.xml", "/robots.txt").permitAll()
                 .requestMatchers(HttpMethod.HEAD, "/quiz/*", "/creator/*", "/explore", "/sitemap.xml", "/robots.txt").permitAll()
+                // Phase 11: payments. The gateway's webhook is public (verified by its signature); the DEMO/STRIPE badge is public; buying and reading payments need a login.
+                .requestMatchers(HttpMethod.POST, "/api/payments/stripe/webhook").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/public/payments/config").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/quizzes/*/checkout").authenticated()
+                .requestMatchers("/api/payments/**").authenticated()
                 // Phase 3: identity, organisations. Finer rules are @PreAuthorize on the controllers.
                 .requestMatchers("/api/me/memberships").hasAuthority("USER")
                 .requestMatchers("/api/me", "/api/me/**", "/api/auth/switch-organisation").authenticated()

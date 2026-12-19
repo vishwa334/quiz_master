@@ -15,4 +15,8 @@ public record EmailAttachmentRef(EmailAttachmentKind kind, long refId, String fi
     public static EmailAttachmentRef certificate(long certificateId, String filename) {
         return new EmailAttachmentRef(EmailAttachmentKind.CERTIFICATE, certificateId, filename);
     }
+
+    public static EmailAttachmentRef paymentReceipt(long paymentId, String filename) {
+        return new EmailAttachmentRef(EmailAttachmentKind.PAYMENT_RECEIPT, paymentId, filename);
+    }
 }

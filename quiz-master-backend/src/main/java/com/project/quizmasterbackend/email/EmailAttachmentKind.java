@@ -5,5 +5,7 @@ public enum EmailAttachmentKind {
     /** ref_id is a quiz_attempt id: the result card PDF. */
     RESULT_CARD,
     /** ref_id is a certificate id: the certificate PDF. */
-    CERTIFICATE
+    CERTIFICATE,
+    /** ref_id is a payment id: the payment receipt PDF (Phase 11). */
+    PAYMENT_RECEIPT
 }

@@ -17,7 +17,7 @@ import java.util.Map;
 @ConfigurationProperties(prefix = "app.mail")
 public class MailProperties {
 
-    /** MAIL_PROVIDER: DEV (default), GMAIL, SES, SENDGRID. */
+    /** MAIL_PROVIDER: DEV (default), GMAIL, SES, SENDGRID, CLOUDFLARE. */
     private String provider = "DEV";
     /** MAIL_BACKUP_PROVIDER: optional; used for attempts 3-5 (and when the primary's daily limit is reached). */
     private String backupProvider = "";
@@ -31,6 +31,7 @@ public class MailProperties {
     private final Gmail gmail = new Gmail();
     private final Ses ses = new Ses();
     private final Sendgrid sendgrid = new Sendgrid();
+    private final Cloudflare cloudflare = new Cloudflare();
 
     public int dailyLimitFor(MailProviderType type) {
         Integer limit = dailyLimit.get(type.name().toLowerCase(Locale.ROOT));
@@ -59,5 +60,13 @@ public class MailProperties {
     public static class Sendgrid {
         private String apiKey = "";
         private String baseUrl = "https://api.sendgrid.com";
+    }
+
+    @Getter
+    @Setter
+    public static class Cloudflare {
+        private String accountId = "";
+        private String apiToken = "";
+        private String baseUrl = "https://api.cloudflare.com";
     }
 }

@@ -79,6 +79,7 @@ Result fields per Module 5; manual evaluation for descriptive answers; publicati
 Spring Mail, `email_template`, `email_outbox` (status, retries, dedupe key), async scheduler; all Module 6 events emitted as domain events after commit.
 
 ### Phase 11: Payments & monetisation (+ Cloudflare email)
+**Status 2026-12-19: done** (V16; Stripe + DEMO, Connect payouts, commission default + override, admin refunds, earnings, receipts, finance; Cloudflare adapter built, unconfigured; DEMO flow browser-verified; real Stripe run pending owner test keys).
 **Owner decision 2026-12-18: Stripe replaces Razorpay.** One `PaymentGateway` interface, chosen at startup:
 - **STRIPE** when `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` are set: Stripe Checkout Session (server-created, price from DB never from the client), webhook `checkout.session.completed` / `charge.refunded` verified with the Stripe signature, idempotency keys, refunds via API. Creator payouts later via Stripe Connect (KYC by Stripe).
 - **DEMO** when no Stripe credentials: "Purchase (demo)" completes instantly with no money taken; every demo payment is stored with `gateway=DEMO`, shown with a DEMO badge in the UI and excluded from earnings/settlement reports. A startup warning is logged; DEMO is refused when `APP_ENV=production`.

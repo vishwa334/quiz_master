@@ -12,6 +12,7 @@ import com.project.quizmasterbackend.exceptions.ApiException;
 import com.project.quizmasterbackend.exceptions.FieldValidationException;
 import com.project.quizmasterbackend.exceptions.NotFoundException;
 import com.project.quizmasterbackend.models.AuditAction;
+import com.project.quizmasterbackend.payments.PublishPayoutGuard;
 import com.project.quizmasterbackend.models.Question;
 import com.project.quizmasterbackend.models.QuestionStatus;
 import com.project.quizmasterbackend.models.Quiz;
@@ -69,11 +70,13 @@ public class QuizManagementService {
     private final PublicSlugService publicSlugs;
     private final PublicQuizEvents publicEvents;
     private final ExamNotifications examNotifications;
+    private final PublishPayoutGuard payoutGuard;
 
     public QuizManagementService(QuizRepository quizzes, QuestionRepository questions, QuizQuestionRepository links,
                                  CategoryRepository categories, CategoryTreeService categoryTree, QuestionBankService bank,
                                  AuditService audit, QuizActors actors, CatalogViews views, PublicSlugService publicSlugs,
-                                 PublicQuizEvents publicEvents, ExamNotifications examNotifications) {
+                                 PublicQuizEvents publicEvents, ExamNotifications examNotifications, PublishPayoutGuard payoutGuard) {
+        this.payoutGuard = payoutGuard;
         this.examNotifications = examNotifications;
         this.publicSlugs = publicSlugs;
         this.publicEvents = publicEvents;
@@ -150,6 +153,8 @@ public class QuizManagementService {
                 throw new FieldValidationException("passMarks", "Pass marks cannot be more than the total marks (" + total.stripTrailingZeros().toPlainString() + ")");
             }
         }
+        // A published quiz that gets a price is put on sale now: same payout-account rule as publishing a paid quiz.
+        if (quiz.getStatus() == QuizStatus.PUBLISHED && quiz.getPricePaise() == 0 && s.pricePaise() > 0) payoutGuard.require(quiz, s.pricePaise());
         java.time.Instant oldStarts = quiz.getStartsAt(), oldEnds = quiz.getEndsAt();
         long versionBefore = quiz.getVersion();
         apply(quiz, s, actor, s.slug() == null ? quiz.getSlug() : s.slug());

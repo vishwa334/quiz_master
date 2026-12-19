@@ -47,6 +47,11 @@ public class EmailTemplateCatalog {
         add("attempt-submitted", "Submission receipt", "Confirms that an attempt was submitted (not sent when the result is shown at once).", NotificationCategory.ATTEMPT_RECEIPT);
         add("result-published", "Result published", "A result was published; carries the result card PDF.", NotificationCategory.RESULT_PUBLISHED);
         add("certificate-issued", "Certificate issued", "A certificate was issued; carries the certificate PDF.", NotificationCategory.CERTIFICATE_ISSUED);
+        add("payment-succeeded", "Payment received", "A quiz purchase was paid; carries the receipt PDF.", NotificationCategory.PAYMENT_NOTICE);
+        add("payment-failed", "Payment failed", "A quiz purchase did not go through.", NotificationCategory.PAYMENT_NOTICE);
+        add("refund-processed", "Refund processed", "A refund was sent back to the buyer.", NotificationCategory.PAYMENT_NOTICE);
+        add("refund-rejected", "Refund request rejected", "A refund request was not approved.", NotificationCategory.PAYMENT_NOTICE);
+        add("payout-account-ready", "Payout account ready", "A creator's payout account can receive earnings.", NotificationCategory.PAYMENT_NOTICE);
         add("contact-received", "Contact message received", "Sent to the platform admins when the contact form is used.", NotificationCategory.SECURITY_NOTICE);
     }
 
@@ -92,6 +97,14 @@ public class EmailTemplateCatalog {
         p("requestedBy", "Who asked for the test email", "a platform admin");
         p("sentOn", "Date the email was sent (YYYY-MM-DD)", "2026-12-19");
         p("provider", "The email provider in use", "DEV");
+        p("paymentRef", "The payment reference printed on the receipt", "QP-7K3D-9XPA");
+        p("amountText", "The amount paid, for example INR 499.00", "INR 499.00");
+        p("paidOn", "The date the payment was received (YYYY-MM-DD)", "2026-12-19");
+        p("demoNote", "A short note on demo payments (empty for real ones)", "This was a demo payment: no money was charged.");
+        p("purchasesLink", "Link to the buyer's purchases page", "https://quiz.example/my-purchases");
+        p("refundAmountText", "The amount refunded, for example INR 499.00", "INR 499.00");
+        p("noteText", "The note the admin wrote when rejecting a refund", "The quiz was already attempted.");
+        p("earningsLink", "Link to the creator's earnings page", "https://quiz.example/creator/earnings");
     }
 
     private final EmailTemplates templates;

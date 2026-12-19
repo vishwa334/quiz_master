@@ -1,6 +1,6 @@
 # Requirements coverage: Modules 1–11 vs phases
 
-Last updated 2026-12-19 (Phase 10 close); 2026-12-19 (Phase 9 close); 2026-12-19 (Phase 8 close); 2026-12-19 (Phase 7 close); 2026-12-18 (Phase 6 close) ; 17:28 IST (Phase 5 close: verified in browser). Checked against the source on branch `feat/20261218-0008-phase5` (Phases 0–5 built) and IMPLEMENTATION_ROADMAP.md. Status per owner's scale: EXISTING / PARTIALLY IMPLEMENTED / MISSING / BROKEN / NEEDS IMPROVEMENT. "Phase" = where it was built or is planned. **NEW** = was not assigned to any phase before this check; now assigned.
+Last updated 2026-12-19 (Phase 11 close); 2026-12-19 (Phase 10 close); 2026-12-19 (Phase 9 close); 2026-12-19 (Phase 8 close); 2026-12-19 (Phase 7 close); 2026-12-18 (Phase 6 close) ; 17:28 IST (Phase 5 close: verified in browser). Checked against the source on branch `feat/20261218-0008-phase5` (Phases 0–5 built) and IMPLEMENTATION_ROADMAP.md. Status per owner's scale: EXISTING / PARTIALLY IMPLEMENTED / MISSING / BROKEN / NEEDS IMPROVEMENT. "Phase" = where it was built or is planned. **NEW** = was not assigned to any phase before this check; now assigned.
 
 ## Module 1: Platform administration
 | # | Feature | Status | Phase | Note |
@@ -17,9 +17,9 @@ Last updated 2026-12-19 (Phase 10 close); 2026-12-19 (Phase 9 close); 2026-12-19
 | 10 | Manage all quizzes | EXISTING | 6 | Owner org, draft/published/archived, admin read-only view of every quiz |
 | 11 | Public/private quizzes | EXISTING | 6, 7 | Visibility enforced (6); public landing pages, Explore, featured admin (7) |
 | 12 | Tutorials, blogs, notes | MISSING | 12 | |
-| 13 | Subscriptions and payments | MISSING | 11 | Subscription model evaluation **NEW** in 11 |
-| 14 | Creator earnings and commissions | MISSING | 11 | |
-| 15 | Refunds and transactions | MISSING | 11 | |
+| 13 | Subscriptions and payments | EXISTING | 11 | Subscription model evaluation **NEW** in 11 |
+| 14 | Creator earnings and commissions | EXISTING | 11 | |
+| 15 | Refunds and transactions | EXISTING | 11 | |
 | 16 | Email templates and notifications | PARTIALLY | 4 → 10 | Templates are files; admin-editable templates **NEW** in 10; email log/retry EXISTING |
 | 17 | Platform settings | MISSING | **NEW** → 13 | Settings screen (sender name, commission default, feature flags) |
 | 18 | Reports and analytics | MISSING | 13 | |
@@ -55,10 +55,10 @@ Last updated 2026-12-19 (Phase 10 close); 2026-12-19 (Phase 9 close); 2026-12-19
 |---|---|---|
 | Independent account, no college | EXISTING | 5 |
 | Quizzes, questions, banks, difficulty, duration, attempts, pass marks | EXISTING | 6 |
-| Paid or free quizzes | PARTIALLY | 6 (price field done), 11 (payment) |
+| Paid or free quizzes | EXISTING | 6, 11 |
 | Publish publicly, share link, landing page `/quiz/{quiz}` (owner choice) with all listed fields, SEO | EXISTING | 7 (browser-verified; production proxy routing for meta pages in 15) |
 | Participants, attempts, results, reports, report cards | PARTIALLY | Attempts + results (8); report cards, summary, CSV, student history (9); reports 13 |
-| Earnings reports, payment details | MISSING | 11 (placeholder card EXISTING in 5) |
+| Earnings reports, payment details | EXISTING | 11 |
 | Public creator profile page | EXISTING | 5 (extra, not in brief) |
 | Paid: pay before attempt; free: registration/attempt rules | PARTIALLY | Free: sign-up + attempt rules done (7); paid: 11 |
 
@@ -67,11 +67,11 @@ Last updated 2026-12-19 (Phase 10 close); 2026-12-19 (Phase 9 close); 2026-12-19
 |---|---|---|---|
 | Paid quiz workflow (11 steps) | PARTIALLY | 6, 7, 8 done; payment steps 11 | Quiz, landing page, attempt and result steps exist; payment in 11 |
 | Gateway for India | DECIDED | 11 | Owner chose **Stripe + demo fallback**. ⚠ Stripe India: UPI/netbanking support and onboarding are restricted — brief asked for UPI, cards, netbanking. Re-confirm before Phase 11 (Razorpay/Cashfree support all three natively). |
-| Status, history, failed, refunds, transaction ids, receipts | MISSING | 11 | |
-| Webhook verification, idempotency, duplicate prevention, backend verification | MISSING | 11 | Designed in roadmap |
-| Configurable commission, earnings, settlements, refund deductions, dashboards | MISSING | 11, 13 | |
-| Marketplace/split payouts, KYC, tax analysis | MISSING | 11 | Stripe Connect; owner legal/tax input |
-| Subscription model evaluation | MISSING | **NEW** → 11 | Recommend start with per-quiz payments only |
+| Status, history, failed, refunds, transaction ids, receipts | EXISTING | 11 | |
+| Webhook verification, idempotency, duplicate prevention, backend verification | EXISTING | 11 | Designed in roadmap |
+| Configurable commission, earnings, settlements, refund deductions, dashboards | PARTIALLY | 11, 13 | |
+| Marketplace/split payouts, KYC, tax analysis | PARTIALLY | 11 | Stripe Connect; owner legal/tax input |
+| Subscription model evaluation | EXISTING (decision) | 11 | Recommend start with per-quiz payments only |
 
 ## Module 5: Results, report cards, analytics
 | Feature | Status | Phase | Note |
@@ -90,9 +90,9 @@ Last updated 2026-12-19 (Phase 10 close); 2026-12-19 (Phase 9 close); 2026-12-19
 | **Email verification** | EXISTING | 10 | Soft by default; admin can require before attempts |
 | **Password reset (forgot password)** | EXISTING | 10 | Hashed single-use 60-min token, rate limited, browser-verified on dev |
 | Exam events (assigned, reminder, scheduled, cancelled, attempt, result) | EXISTING | 10 | Reminders 24 h + 1 h; non-critical opt-out per user |
-| Payment events, receipts | MISSING | 11 | |
+| Payment events, receipts | EXISTING | 11 | |
 | LMS events | MISSING | 12 | |
-| PDF attachments (result card, receipt) | PARTIALLY | 10, 11 | Result card + certificate attached (10); payment receipt in 11 |
+| PDF attachments (result card, receipt) | EXISTING | 10, 11 | Result card + certificate attached (10); payment receipt in 11 |
 
 ## Module 7: LMS
 All MISSING → Phase 12: categories/subcategories (admin), tutorials (all fields), blogs (rich text, SEO URLs, draft/publish, visibility, search), PDF notes (upload, thumbnail, visibility, download stats, replace, unpublish), per-role permissions, secure storage (local dev, S3 prod), magic-byte checks. Image upload checks and StorageService EXISTING (Phase 3) and will be reused.
@@ -112,7 +112,7 @@ All MISSING → Phase 12: categories/subcategories (admin), tutorials (all field
 | Entities: User, Role, College, Department, membership (teacher/student/creator) | EXISTING | 3, 5 |
 | Quiz, Question, Option (6); QuizAttempt, AttemptAnswer, AttemptEvent (8); Result card, Certificate, GradeScale (9) | EXISTING | 9 |
 | Tutorial, Blog, LearningNote | MISSING | 12 |
-| Payment, Transaction, Refund, CreatorEarning, Commission, Settlement | MISSING | 11 |
+| Payment, Transaction, Refund, CreatorEarning, Commission, Settlement | EXISTING | 11 |
 | EmailNotification | EXISTING (email_outbox) | 4 |
 | Certificate | MISSING | **NEW** → 9 |
 
@@ -151,10 +151,10 @@ All MISSING → Phase 12: categories/subcategories (admin), tutorials (all field
 | Admin-editable email templates | Done in Phase 10 |
 | Change platform roles of a user | Phase 13 |
 | Platform-wide read-only department/teacher/student views | Phase 13 |
-| Subscription model evaluation | Phase 11 |
+| Subscription model evaluation | Done in Phase 11: per-quiz payments only for now |
 | Email attachments (PDF) | Done in Phase 10 |
 | Contact form enable | Done in Phase 10 |
-| Payment gateway re-check (Stripe vs UPI requirement) | Before Phase 11 (owner decision) |
+| Payment gateway re-check (Stripe vs UPI requirement) | Decided 2026-12-19: Stripe + demo |
 | Functionality checklist refresh each phase | Every phase close |
 
 ## Key principles check (owner, 2026-12-18)
@@ -163,7 +163,7 @@ All MISSING → Phase 12: categories/subcategories (admin), tutorials (all field
 | 1 | One user, multiple roles | FULFILLED | One `users` row + `membership` per org/role (Phase 3); teacher can also become a creator, avatar switcher + workspace chooser (Phase 5); tested in CreatorIntegrationTest |
 | 2 | College isolation | FULFILLED for built data (students, members, departments, imports, emails, audit) | TenantContext + org-scoped queries, other-college ids → 404, isolation tests (Phases 3–4). Private quizzes isolated by owner org since Phase 6 (tested); attempts/results isolation in 8–9 |
 | 3 | Individual independence | FULFILLED | Creator = own INDIVIDUAL workspace, no college/department (Phase 5) |
-| 4 | Financial accuracy (separate payments, commissions, earnings, refunds, payouts) | PLANNED | Phase 11: separate `payment`, `refund`, `creator_earning`, `commission_config`, `settlement` tables; demo payments flagged and excluded from earnings |
+| 4 | Financial accuracy (separate payments, commissions, earnings, refunds, payouts) | EXISTING (Phase 11) | Phase 11: separate `payment`, `refund`, `creator_earning`, `commission_config`, `settlement` tables; demo payments flagged and excluded from earnings |
 | 5 | Result integrity (cards from verified, finalised records) | EXISTING (Phase 9) | Phase 8 attempt state machine (SUBMITTED → EVALUATED → PUBLISHED); Phase 9 cards only from PUBLISHED results + verification id. Today's legacy scoring is server-side and owner-bound (Phase 1) but has no finalise step |
 | 6 | Content ownership (teacher notes) | PARTIALLY | Ownership model exists for media (owner organisation, creators isolated, Phase 5); notes ownership + visibility rules in Phase 12 |
 | 7 | Email reliability | FULFILLED | Background scheduler, retries with backoff, backup provider, dedupe, never blocks the action (Phase 4) |
@@ -180,3 +180,4 @@ All MISSING → Phase 12: categories/subcategories (admin), tutorials (all field
 
 | Gap (Phase 9) | Real Quiz Master logo file for PDFs/cards (indigo QM mark used); PDF fonts for non-Latin names; public base URL + proxy-aware rate limit for /verify | OPEN | Logo: owner; fonts + URL/proxy: Phase 15 |
 | Gap (Phase 10) | Self-service change of own email address (re-verification exists only via college-admin member edit); queue-after-commit for emails (currently in-transaction outbox) | OPEN | Phase 13/14 |
+| Gap (Phase 11) | Real Stripe test-mode run (checkout, webhook, refund, Connect) not yet executed — needs owner test keys; tax/GST invoicing + legal review; dashboards in 13 | OPEN | Owner keys; 13; 15 |

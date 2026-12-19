@@ -48,11 +48,13 @@ public class QuizServiceImpl implements QuizService {
     private final AuditService audit;
     private final QuizActors actors;
     private final PublicQuizEvents publicEvents;
+    private final com.project.quizmasterbackend.payments.PaymentRepository payments;
 
     public QuizServiceImpl(QuizRepository quizRepository, CategoryRepository categoryRepository,
                            QuizResultRepository quizResultRepository, QuizAttemptRepository attempts, QuizQuestionRepository links, QuestionRepository questions,
                            LegacyQuizAccess access, LegacyViews views, AuditService audit, QuizActors actors,
-                           PublicQuizEvents publicEvents) {
+                           PublicQuizEvents publicEvents, com.project.quizmasterbackend.payments.PaymentRepository payments) {
+        this.payments = payments;
         this.publicEvents = publicEvents;
         this.quizRepository = quizRepository;
         this.categoryRepository = categoryRepository;
@@ -144,6 +146,9 @@ public class QuizServiceImpl implements QuizService {
         Quiz existing = access.requireManageable(quizRepository.findById(quizId).orElse(null), quizId);
         if (quizResultRepository.existsByQuiz(existing) || attempts.existsByQuizId(quizId)) {
             throw new ConflictException("Quiz already has student results and cannot be deleted. Unpublish it instead.");
+        }
+        if (payments.existsByQuizId(quizId)) {
+            throw new ConflictException("Quiz has payments and cannot be deleted. Unpublish it instead.");
         }
         // Before the bank, deleting a quiz deleted its questions: the platform questions used only by this quiz still go with it.
         List<Long> own = links.questionIdsOnlyIn(quizId);

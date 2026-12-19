@@ -1,0 +1,11 @@
+Subject: Your payout account is ready
+
+Hello {{recipientName}},
+
+Your payout account is ready. You can now publish paid quizzes, and your earnings are paid to this account.
+
+{{demoNote}}
+
+See your earnings: {{earningsLink}}
+
+Quiz Master

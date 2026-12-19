@@ -8,8 +8,8 @@ public enum MailProviderType {
     GMAIL("GMAIL_USERNAME and GMAIL_APP_PASSWORD"),
     SES("AWS_REGION (plus AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, or another AWS credential source)"),
     SENDGRID("SENDGRID_API_KEY"),
-    /** Reserved: the adapter is not written yet. Selecting it fails startup (see ProviderRegistry). */
-    CLOUDFLARE("(adapter not implemented yet)");
+    /** Cloudflare Email Service (REST). Built in Phase 11; needs the owner's credentials, so it is off until they are set. */
+    CLOUDFLARE("CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN");
 
     private final String requiredSettings;
 

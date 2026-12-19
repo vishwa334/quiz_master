@@ -74,7 +74,6 @@ describe("quiz landing page", () => {
 
   test.each([
     [{ canStart: false, blockedReason: "ATTEMPTS" }, {}, "Attempts used up"],
-    [{ canStart: false, blockedReason: "PAYMENT_REQUIRED" }, {}, "Payment opens soon"],
     [{ canStart: false, blockedReason: "REQUIRES_EXAM_ENGINE" }, {}, "Opens with the new exam engine"],
     [{ canStart: false, blockedReason: "WINDOW", windowState: "UPCOMING" }, { window: { startsAt: "2030-05-06T10:30:00", endsAt: null, state: "UPCOMING" } }, "Opens on 2030-05-06 10:30"],
   ])("logged in, blocked %#: disabled button says the reason", async (status, over, label) => {
@@ -86,10 +85,19 @@ describe("quiz landing page", () => {
     expect(screen.getByTestId("start-button")).toBeDisabled();
   });
 
-  test("logged out paid quiz shows the price and Payment opens soon", async () => {
+  test("logged in, payment required: the Buy button replaces the disabled button", async () => {
+    setSession();
+    publicQuizServices.getQuiz.mockResolvedValue(quiz({ free: false, pricePaise: 49900 }));
+    publicQuizServices.myStatus.mockResolvedValue({ attemptsUsed: 0, canStart: false, blockedReason: "PAYMENT_REQUIRED" });
+    render(<Landing path="/quiz/abc" />);
+    await waitFor(() => expect(screen.getByTestId("start-button")).toHaveTextContent("Buy now"));
+    expect(screen.getByTestId("start-button")).toBeEnabled();
+  });
+
+  test("logged out paid quiz shows the price and Log in to buy", async () => {
     publicQuizServices.getQuiz.mockResolvedValue(quiz({ free: false, pricePaise: 49900 }));
     render(<Landing path="/quiz/abc" />);
-    expect(await screen.findByTestId("start-button")).toHaveTextContent("Payment opens soon");
+    expect(await screen.findByTestId("start-button")).toHaveTextContent("Log in to buy");
     expect(screen.getAllByText("\u20B9499").length).toBeGreaterThan(0);
   });
 

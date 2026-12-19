@@ -150,13 +150,13 @@ describe("creator profile editor", () => {
 describe("creator dashboard and link settings", () => {
   beforeEach(() => setSession({ memberships: [creatorMembership()], activeOrganisationId: 9 }));
 
-  test("dashboard shows completeness, the public link, quizzes and payouts placeholders", async () => {
+  test("dashboard shows completeness, the public link, quizzes and earnings links", async () => {
     creatorServices.getProfile.mockResolvedValue(profile({ bio: "Hi" }));
     renderAt(<CreatorDashboardPage />);
     expect(await screen.findByText("33% complete")).toBeInTheDocument();
     expect(screen.getByTestId("public-link")).toHaveTextContent("/creator/asha-rao");
-    expect(screen.getByText(/Quizzes are coming soon/)).toBeInTheDocument();
-    expect(screen.getByText(/set up in a later release/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Manage quizzes" })).toHaveAttribute("href", "/manage/quizzes");
+    expect(screen.getByRole("link", { name: "Open earnings" })).toHaveAttribute("href", "/creator/earnings");
   });
 
   test("link change that is too soon shows the next allowed date", async () => {

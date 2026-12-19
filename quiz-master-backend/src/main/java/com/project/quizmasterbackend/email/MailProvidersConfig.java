@@ -1,5 +1,6 @@
 package com.project.quizmasterbackend.email;
 
+import com.project.quizmasterbackend.email.provider.CloudflareProvider;
 import com.project.quizmasterbackend.email.provider.DevMailboxProvider;
 import com.project.quizmasterbackend.email.provider.GmailSmtpProvider;
 import com.project.quizmasterbackend.email.provider.SendGridProvider;
@@ -9,7 +10,7 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * Provider beans. A provider exists only when its settings are present, so ProviderRegistry can tell the owner which
- * variables are missing. To add one (CLOUDFLARE): add a @Bean here with its @RequiresSettings.
+ * variables are missing. To add one: add a @Bean here with its @RequiresSettings.
  */
 @Configuration
 public class MailProvidersConfig {
@@ -35,5 +36,11 @@ public class MailProvidersConfig {
     @RequiresSettings("app.mail.sendgrid.api-key")
     public EmailProvider sendgridProvider(MailProperties properties) {
         return SendGridProvider.create(properties.getSendgrid());
+    }
+
+    @Bean
+    @RequiresSettings({"app.mail.cloudflare.account-id", "app.mail.cloudflare.api-token"})
+    public EmailProvider cloudflareProvider(MailProperties properties) {
+        return CloudflareProvider.create(properties.getCloudflare());
     }
 }

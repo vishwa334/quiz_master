@@ -20,7 +20,7 @@ const QuizSettingsTab = ({ form, set, errors, kind, disabled }) => (
       <FormField label="Closes at" type="datetime-local" value={form.endsAt} disabled={disabled} error={errors.endsAt} hint="Leave empty for no end." onChange={(e) => set({ endsAt: e.target.value })} />
       <FormField label="Pass marks" inputMode="decimal" value={form.passMarks} disabled={disabled} error={errors.passMarks} hint="Cannot be more than the total marks." onChange={(e) => set({ passMarks: e.target.value })} />
       {mayCharge(kind) && (
-        <FormField label="Price (INR)" inputMode="decimal" value={form.price} disabled={disabled} error={errors.pricePaise} hint="0 or empty means free. Payment starts in a later phase." onChange={(e) => set({ price: e.target.value })} />
+        <FormField label="Price (INR)" inputMode="decimal" value={form.price} disabled={disabled} error={errors.pricePaise} hint="0 or empty means free. To publish a paid quiz you need a connected payout account (see Earnings)." onChange={(e) => set({ price: e.target.value })} />
       )}
     </div>
     <fieldset className="mt-qm-2">

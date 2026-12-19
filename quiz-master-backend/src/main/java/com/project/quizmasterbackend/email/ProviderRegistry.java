@@ -11,8 +11,7 @@ import java.util.Optional;
 
 /**
  * The providers that are configured, and which one is primary and backup. Startup fails with a clear message when
- * MAIL_PROVIDER or MAIL_BACKUP_PROVIDER names something that is unknown, not written yet (CLOUDFLARE) or not
- * configured. Attempts 1-2 use the primary, attempts 3-5 the backup (when set).
+ * MAIL_PROVIDER or MAIL_BACKUP_PROVIDER names something that is unknown or not configured (its settings are missing). Attempts 1-2 use the primary, attempts 3-5 the backup (when set).
  */
 @Component
 public class ProviderRegistry {
@@ -39,9 +38,6 @@ public class ProviderRegistry {
     private MailProviderType select(String value, String setting, MailProviderType fallback) {
         MailProviderType type = MailProviderType.parse(value, setting);
         if (type == null) return fallback;
-        if (type == MailProviderType.CLOUDFLARE && !available.containsKey(type)) {
-            throw new IllegalStateException("Cloudflare provider not available yet (" + setting + "=CLOUDFLARE). Use DEV, GMAIL, SES or SENDGRID.");
-        }
         if (!available.containsKey(type)) {
             throw new IllegalStateException(setting + "=" + type + " is selected but not configured: set " + type.requiredSettings());
         }

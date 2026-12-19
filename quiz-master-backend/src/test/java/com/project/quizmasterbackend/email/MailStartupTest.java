@@ -40,10 +40,18 @@ class MailStartupTest {
     }
 
     @Test
-    void cloudflareFailsStartupWithClearMessage() {
+    void cloudflareWithoutItsCredentialsFailsStartupNamingTheVariables() {
         runner.withPropertyValues("app.mail.provider=CLOUDFLARE").run(ctx -> {
             assertThat(ctx).hasFailed();
-            assertThat(rootMessages(ctx.getStartupFailure())).contains("Cloudflare provider not available yet");
+            assertThat(rootMessages(ctx.getStartupFailure())).contains("CLOUDFLARE_ACCOUNT_ID").contains("CLOUDFLARE_API_TOKEN");
+        });
+    }
+
+    @Test
+    void cloudflareWithItsCredentialsIsAvailable() {
+        runner.withPropertyValues("app.mail.provider=CLOUDFLARE", "app.mail.cloudflare.account-id=acc", "app.mail.cloudflare.api-token=tok").run(ctx -> {
+            assertThat(ctx).hasNotFailed();
+            assertThat(ctx.getBean(ProviderRegistry.class).primaryType()).isEqualTo(MailProviderType.CLOUDFLARE);
         });
     }
 

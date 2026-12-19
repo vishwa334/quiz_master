@@ -1,0 +1,9 @@
+Subject: Your refund for {{quizTitle}} has been processed
+
+Hello {{recipientName}},
+
+We refunded {{refundAmountText}} for "{{quizTitle}}" (payment {{paymentRef}}). It can take a few days to show on your statement.
+
+Your purchases: {{purchasesLink}}
+
+Quiz Master

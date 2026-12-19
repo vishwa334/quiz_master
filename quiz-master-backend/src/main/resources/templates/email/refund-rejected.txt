@@ -1,0 +1,11 @@
+Subject: Your refund request for {{quizTitle}} was not approved
+
+Hello {{recipientName}},
+
+Your refund request for "{{quizTitle}}" (payment {{paymentRef}}) was not approved.
+
+Note from our team: {{noteText}}
+
+Your purchases: {{purchasesLink}}
+
+Quiz Master
