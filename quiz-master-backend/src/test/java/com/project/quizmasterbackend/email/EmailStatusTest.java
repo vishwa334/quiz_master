@@ -17,7 +17,8 @@ class EmailStatusTest {
             EmailStatus.RETRYING, Set.of(EmailStatus.SENDING, EmailStatus.FAILED, EmailStatus.CANCELLED),
             EmailStatus.FAILED, Set.of(EmailStatus.QUEUED, EmailStatus.CANCELLED),
             EmailStatus.SENT, Set.of(),
-            EmailStatus.CANCELLED, Set.of());
+            EmailStatus.CANCELLED, Set.of(),
+            EmailStatus.SKIPPED_PREFERENCE, Set.of());
 
     @Test
     void everyTransitionIsLegalOrIllegalAsSpecified() {

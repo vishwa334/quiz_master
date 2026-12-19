@@ -21,6 +21,11 @@ class MailStartupTest {
         DevMailboxRepository devMailboxRepository() {
             return Mockito.mock(DevMailboxRepository.class);
         }
+
+        @Bean
+        DevMailboxAttachmentRepository devMailboxAttachmentRepository() {
+            return Mockito.mock(DevMailboxAttachmentRepository.class);
+        }
     }
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner().withUserConfiguration(Wiring.class);
