@@ -6,7 +6,7 @@ const CopyButton = ({ value, label = "Copy", size = "sm", variant = "secondary",
   const [state, setState] = useState("idle");
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(value);
+      await Promise.race([navigator.clipboard.writeText(value), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 2000))]); // never wait forever on a browser permission prompt
       setState("done");
     } catch (e) {
       setState("failed");

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import PageHeader from "../ui/PageHeader";
 import Button from "../ui/Button";
@@ -43,6 +43,7 @@ const CONFIRM_TEXT = {
 const MembersView = ({ mode = "admin" }) => {
   const admin = mode === "admin";
   const { user } = useSession();
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [role, setRole] = useState("");
   const [searchParams] = useSearchParams();
@@ -133,6 +134,7 @@ const MembersView = ({ mode = "admin" }) => {
             }));
             if (canEditMember(m)) actions.unshift({ key: "edit", label: "Edit details", ariaLabel: `Edit details of ${name(m)}`, onClick: () => setEditingDetails(m) });
             if (m.role !== "COLLEGE_ADMIN" && m.status !== "REMOVED") actions.push({ key: "dept", label: "Edit departments", ariaLabel: `Edit departments of ${name(m)}`, onClick: () => setEditing(m) });
+            if (m.role === "STUDENT" && m.userId && m.status !== "REMOVED") actions.push({ key: "results", label: "View results", ariaLabel: `View results of ${name(m)}`, onClick: () => navigate(`/manage/students/${m.userId}/results`) });
             if (canRemoveMember(m, user && user.userId)) actions.push({ key: "remove", label: ACTION_LABELS.remove, danger: true, ariaLabel: `${ACTION_LABELS.remove} ${name(m)}`, onClick: () => setPending({ member: m, action: "remove" }) });
             return <ActionMenu label={`Actions for ${name(m)}`} actions={actions} />;
           },

@@ -91,6 +91,15 @@ public class Quiz {
     @Column(name = "hold_results", nullable = false)
     private boolean holdResults;
 
+    /** false: results of this quiz show marks, percentage and pass/fail but no grade letter. */
+    @Column(name = "show_grades", nullable = false)
+    private boolean showGrades = true;
+
+    /** What a student may review once the result is published. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "review_mode", nullable = false)
+    private ReviewMode reviewMode = ReviewMode.FULL;
+
     @Column(name = "price_paise", nullable = false)
     private long pricePaise;
 

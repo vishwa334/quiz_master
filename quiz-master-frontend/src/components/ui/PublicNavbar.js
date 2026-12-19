@@ -11,6 +11,7 @@ export const PUBLIC_LINKS = [
   { to: "/about", label: "About" },
   { to: "/pricing", label: "Pricing" },
   { to: "/contact", label: "Contact" },
+  { to: "/verify", label: "Verify a result" },
 ];
 
 const linkClass = ({ isActive }) =>

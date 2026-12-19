@@ -7,7 +7,10 @@ import FormField from "../components/ui/FormField";
 import StatusBadge from "../components/ui/StatusBadge";
 import CollectionView from "../components/ui/CollectionView";
 import LoadingBlock from "../components/ui/LoadingBlock";
+import ImageUploader from "../components/ui/ImageUploader";
+import Avatar from "../components/ui/Avatar";
 import accountServices from "../services/accountServices";
+import resultServices from "../services/resultServices";
 import orgServices from "../services/orgServices";
 import { ROLE_LABELS, fullName, isPlatformAdmin, updateSession } from "../lib/session";
 import useSession from "../lib/useSession";
@@ -97,6 +100,11 @@ const ProfilePage = () => {
   }, [load]);
 
   const person = me ? me.user : user;
+  const onPhoto = (url) => {
+    const next = { ...(person || {}), photoUrl: url || null };
+    setMe((m) => (m ? { ...m, user: next } : m));
+    updateSession({ user: next });
+  };
   const memberships = me ? me.memberships : [];
   const columns = [
     { key: "college", header: "College", render: (m) => <span className="font-semibold">{m.organisationName}</span> },
@@ -112,6 +120,16 @@ const ProfilePage = () => {
       <LoadingBlock loading={state.loading && !person} error={state.error} onRetry={load}>
         {person && (
           <Card className="mb-qm-6">
+            <h2 className="mb-qm-3 text-lg font-bold">Profile photo</h2>
+            <ImageUploader
+              label="Photo"
+              imageUrl={person.photoUrl}
+              fallback={<Avatar user={{ ...person, photoUrl: null }} size="lg" className="!h-full !w-full !text-2xl" />}
+              onUpload={resultServices.setPhoto}
+              onRemove={resultServices.removePhoto}
+              onChange={onPhoto}
+            />
+            <p className="mb-qm-4 mt-qm-2 text-sm text-qm-muted-text">Your photo appears on your result cards and in the account menu.</p>
             <dl className="divide-y divide-qm-border">
               <Row label="Name">{fullName(person)}</Row>
               <Row label="Email">{person.email}</Row>

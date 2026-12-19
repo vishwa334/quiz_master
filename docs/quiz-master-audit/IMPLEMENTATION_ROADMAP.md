@@ -69,6 +69,7 @@ Self-registration as CREATOR creates personal INDIVIDUAL organisation; creator p
 `quiz_attempt` (states NOT_STARTED→IN_PROGRESS→SUBMITTED|EXPIRED→EVALUATED→PUBLISHED; transitions by student, system timer, evaluator), `attempt_answer`, server deadline, autosave API, idempotent submit (unique attempt + version), resume, randomisation per attempt, scheduled expiry job; React: palette, next/prev, mark-for-review, server-synced timer.
 
 ### Phase 9: Results & report cards
+**Status 2026-12-19: done** (V14; grade scales, photo/logo, result card + PDF + QR, review modes, certificates, public verify, summary + CSV; browser-verified).
 **Added 2026-12-18 (coverage check):** certificates (template, issue on pass, verification id).
 Result fields per Module 5; manual evaluation for descriptive answers; publication settings; PDF (OpenPDF) result card with verification id + public verify endpoint; answer review after publication.
 

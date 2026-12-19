@@ -1,6 +1,7 @@
 import React from "react";
 import FormField from "../../ui/FormField";
 import { mayCharge } from "../../../lib/quizRules";
+import { REVIEW_MODES } from "../../../lib/resultRules";
 
 const Check = ({ id, label, hint, checked, disabled, onChange }) => (
   <label htmlFor={id} className="mb-qm-3 flex items-start gap-3">
@@ -31,6 +32,10 @@ const QuizSettingsTab = ({ form, set, errors, kind, disabled }) => (
     <fieldset className="mt-qm-2">
       <legend className="mb-qm-2 text-sm font-semibold">Results</legend>
       <Check id="qz-hold" label="Hold results until I publish" hint="Students see their score only after you publish it. Quizzes with written answers always wait for you." checked={!!form.holdResults} disabled={disabled} onChange={(v) => set({ holdResults: v })} />
+      <Check id="qz-grades" label="Show grades" hint="Shows the grade letter (A+, A, B...) on result cards. Pass or Fail still follows the pass marks." checked={form.showGrades !== false} disabled={disabled} onChange={(v) => set({ showGrades: v })} />
+      <FormField as="select" label="Answer review after results" value={form.reviewMode || "FULL"} disabled={disabled} hint="What a student may review once their result is published." onChange={(e) => set({ reviewMode: e.target.value })}>
+        {REVIEW_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+      </FormField>
     </fieldset>
   </div>
 );

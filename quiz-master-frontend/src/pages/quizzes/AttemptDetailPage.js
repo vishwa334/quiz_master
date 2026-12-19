@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import PageHeader from "../../components/ui/PageHeader";
+import Button from "../../components/ui/Button";
 import Badge from "../../components/ui/Badge";
 import StatusBadge from "../../components/ui/StatusBadge";
 import LoadingBlock from "../../components/ui/LoadingBlock";
@@ -63,6 +64,7 @@ const AttemptDetailPage = () => {
         actions={
           <>
             <Link to={back} className="inline-flex items-center px-3 py-2 text-sm font-semibold">Back to attempts</Link>
+            {["EVALUATED", "PUBLISHED"].includes(d.status) && <Button variant="secondary" to={`/results/${d.id}`}>Result card</Button>}
             {d.status === "EVALUATED" && <PublishResultsButton quizId={d.quizId} attemptIds={[d.id]} label="Publish this result" onDone={reload} />}
           </>
         }

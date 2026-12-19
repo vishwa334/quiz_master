@@ -17,6 +17,7 @@ import com.project.quizmasterbackend.models.OrganisationStatus;
 import com.project.quizmasterbackend.models.User;
 import com.project.quizmasterbackend.repository.MembershipRepository;
 import com.project.quizmasterbackend.services.AuthService;
+import com.project.quizmasterbackend.services.MediaUrls;
 import com.project.quizmasterbackend.services.MembershipService;
 import com.project.quizmasterbackend.services.UserProvisioningService;
 import com.project.quizmasterbackend.support.SpecSupport;
@@ -34,10 +35,12 @@ public class AuthServiceImpl implements AuthService {
     private final UserDetailsServiceImpl userDetailsServiceImpl;
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
+    private final MediaUrls mediaUrls;
 
     public AuthServiceImpl(UserProvisioningService provisioning, MembershipService membershipService,
                            MembershipRepository membershipRepository, UserDetailsServiceImpl userDetailsServiceImpl,
-                           JwtUtil jwtUtil, AuthenticationManager authenticationManager) {
+                           JwtUtil jwtUtil, AuthenticationManager authenticationManager, MediaUrls mediaUrls) {
+        this.mediaUrls = mediaUrls;
         this.provisioning = provisioning;
         this.membershipService = membershipService;
         this.membershipRepository = membershipRepository;
@@ -74,6 +77,6 @@ public class AuthServiceImpl implements AuthService {
                 .map(MembershipView::organisationId).collect(Collectors.toSet());
         Long activeOrganisationId = activeOrgs.size() == 1 ? activeOrgs.iterator().next() : null;
         String token = jwtUtil.generateToken(user, activeOrganisationId);
-        return new LoginResponse(UserResponse.from(user), token, memberships, activeOrganisationId, user.isMustChangePassword());
+        return new LoginResponse(UserResponse.from(user, mediaUrls.urlOf(user.getPhotoMediaId())), token, memberships, activeOrganisationId, user.isMustChangePassword());
     }
 }

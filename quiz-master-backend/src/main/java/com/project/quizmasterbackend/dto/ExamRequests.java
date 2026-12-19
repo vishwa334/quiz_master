@@ -42,4 +42,8 @@ public final class ExamRequests {
     /** POST /api/org/quizzes/{id}/results/publish: the attempts to publish, or none for every evaluated attempt you may see. */
     public record PublishRequest(List<Long> attemptIds) {
     }
+
+    /** POST /api/org/quizzes/{id}/certificates: the attempts to issue certificates for (1 to 500). */
+    public record IssueCertificatesRequest(List<Long> attemptIds) {
+    }
 }

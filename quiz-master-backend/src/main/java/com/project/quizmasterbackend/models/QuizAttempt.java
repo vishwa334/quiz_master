@@ -117,6 +117,18 @@ public class QuizAttempt {
     @Column(name = "integrity_count", nullable = false)
     private int integrityCount;
 
+    /** Assigned when the attempt is PUBLISHED (QM-XXXX-XXXX); the public verification page looks results up by it. */
+    @Column(name = "verification_code")
+    private String verificationCode;
+
+    /** Frozen at publish: the grade letter of the scale in force then (null when the quiz has no marks). */
+    @Column(name = "grade")
+    private String grade;
+
+    /** Frozen at publish: score / max score in percent, 2 decimals. */
+    @Column(name = "percentage")
+    private BigDecimal percentage;
+
     @Column(name = "legacy_result_id")
     private Long legacyResultId;
 

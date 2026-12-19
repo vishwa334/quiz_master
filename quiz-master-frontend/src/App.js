@@ -69,6 +69,12 @@ import QuestionBankPage from "./pages/questions/QuestionBankPage";
 import QuestionImportPage from "./pages/questions/QuestionImportPage";
 import CategoryTreePage from "./pages/admin/categories/CategoryTreePage";
 import MyExamsPage from "./pages/student/MyExamsPage";
+import ResultCardPage from "./pages/results/ResultCardPage";
+import ReviewPage from "./pages/results/ReviewPage";
+import MyCertificatesPage from "./pages/results/MyCertificatesPage";
+import StudentResultsPage from "./pages/results/StudentResultsPage";
+import GradeScalePage from "./pages/results/GradeScalePage";
+import VerifyPage from "./pages/public/VerifyPage";
 import ChooseWorkspacePage from "./pages/ChooseWorkspacePage";
 import { setApiNavigator } from "./services/apiClient";
 
@@ -110,6 +116,8 @@ const App = () => {
         <Route path="/quiz/:slug" element={<QuizLandingPage />} />
         <Route path="/choose-workspace" element={<ProtectedRoute><ChooseWorkspacePage /></ProtectedRoute>} />
         <Route path="/college-registration" element={<CollegeRegistrationPage />} />
+        <Route path="/verify" element={<VerifyPage />} />
+        <Route path="/verify/:code" element={<VerifyPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 
@@ -125,6 +133,9 @@ const App = () => {
           <Route path="/quizManual/" element={<UserQuizManualPage />} />
           <Route path="/my-exams" element={<MyExamsPage />} />
           <Route path="/quizResults/" element={<UserQuizResultPage />} />
+          <Route path="/results/:attemptId" element={<ResultCardPage />} />
+          <Route path="/results/:attemptId/review" element={<ReviewPage />} />
+          <Route path="/my-certificates" element={<MyCertificatesPage />} />
         </Route>
 
         {/* The exam window: full screen, no app menu */}
@@ -136,8 +147,14 @@ const App = () => {
           <Route path="/manage/quizzes/new" element={<QuizBuilderPage />} />
           <Route path="/manage/quizzes/:id" element={<QuizBuilderPage />} />
           <Route path="/manage/attempts/:id" element={<AttemptDetailPage />} />
+          <Route path="/manage/students/:userId/results" element={<StudentResultsPage />} />
           <Route path="/manage/questions" element={<QuestionBankPage />} />
           <Route path="/manage/questions/import" element={<QuestionImportPage />} />
+        </Route>
+
+        {/* Grade scale: college admin, creator (own organisation) and platform admin (platform default) */}
+        <Route element={<Area roles={["ADMIN", "COLLEGE_ADMIN", "CREATOR"]} />}>
+          <Route path="/settings/grade-scale" element={<GradeScalePage />} />
         </Route>
 
         {/* Platform admin */}

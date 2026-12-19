@@ -1,0 +1,51 @@
+package com.project.quizmasterbackend.services;
+
+import com.project.quizmasterbackend.exceptions.ApiException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.LongSupplier;
+
+/**
+ * A small per-address limit for public endpoints that anyone can call without signing in (the verification page): at most
+ * {@code app.public.verify-rate-per-minute} requests per address in each one-minute window, then 429 RATE_LIMITED until the next window.
+ * Kept in memory (each server counts for itself); finished windows are dropped as the table grows. 0 switches the limit off.
+ */
+@Component
+public class PublicRateLimiter {
+
+    static final long WINDOW_MILLIS = 60_000;
+    static final int CLEAN_ABOVE = 10_000;
+
+    private record Window(long start, int count) {
+    }
+
+    private final ConcurrentHashMap<String, Window> windows = new ConcurrentHashMap<>();
+    private final int perMinute;
+    private final LongSupplier clock;
+
+    @Autowired
+    public PublicRateLimiter(@Value("${app.public.verify-rate-per-minute:30}") int perMinute) {
+        this(perMinute, System::currentTimeMillis);
+    }
+
+    PublicRateLimiter(int perMinute, LongSupplier clock) {
+        this.perMinute = perMinute;
+        this.clock = clock;
+    }
+
+    /** Counts one request of this address; throws 429 when it is over the limit. */
+    public void check(String address) {
+        if (perMinute <= 0) return;
+        long now = clock.getAsLong();
+        if (windows.size() > CLEAN_ABOVE) windows.entrySet().removeIf(e -> now - e.getValue().start() >= WINDOW_MILLIS);
+        Window w = windows.compute(address == null ? "?" : address, (k, old) ->
+                old == null || now - old.start() >= WINDOW_MILLIS ? new Window(now, 1) : new Window(old.start(), old.count() + 1));
+        if (w.count() > perMinute) {
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED", "Too many checks. Please wait a minute and try again.");
+        }
+    }
+}

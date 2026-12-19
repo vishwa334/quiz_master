@@ -45,10 +45,12 @@ public class OrganisationService {
     private final AuditService audit;
     private final TenantLookup lookup;
     private final PublicQuizEvents publicEvents;
+    private final MediaUrls mediaUrls;
 
     public OrganisationService(OrganisationRepository organisations, MembershipRepository memberships,
                                DepartmentRepository departments, UserProvisioningService provisioning,
-                               MembershipService membershipService, AuditService audit, TenantLookup lookup, PublicQuizEvents publicEvents) {
+                               MembershipService membershipService, AuditService audit, TenantLookup lookup, PublicQuizEvents publicEvents, MediaUrls mediaUrls) {
+        this.mediaUrls = mediaUrls;
         this.publicEvents = publicEvents;
         this.organisations = organisations;
         this.memberships = memberships;
@@ -109,7 +111,10 @@ public class OrganisationService {
             return cb.and(p.toArray(new Predicate[0]));
         };
         List<Organisation> rows = CursorPaging.fetch(organisations, spec, cursor, limit);
-        return CursorPaging.page(rows, limit, Organisation::getId, page -> page.stream().map(OrganisationView::from).toList());
+        return CursorPaging.page(rows, limit, Organisation::getId, page -> {
+            java.util.Map<Long, String> logos = mediaUrls.urlsOf(page.stream().map(Organisation::getLogoMediaId).toList());
+            return page.stream().map(o -> OrganisationView.from(o, logos.get(o.getLogoMediaId()))).toList();
+        });
     }
 
     /** Detail with counts of departments and ACTIVE teachers and students. */
@@ -119,7 +124,8 @@ public class OrganisationService {
         return OrganisationView.from(o,
                 departments.countByOrganisationIdAndStatus(id, DepartmentStatus.ACTIVE),
                 memberships.countByOrganisation_IdAndRoleAndStatus(id, MembershipRole.TEACHER, MembershipStatus.ACTIVE),
-                memberships.countByOrganisation_IdAndRoleAndStatus(id, MembershipRole.STUDENT, MembershipStatus.ACTIVE));
+                memberships.countByOrganisation_IdAndRoleAndStatus(id, MembershipRole.STUDENT, MembershipStatus.ACTIVE),
+                mediaUrls.urlOf(o.getLogoMediaId()));
     }
 
     /** Approving also activates the applicant's PENDING college admin membership. */
@@ -127,24 +133,24 @@ public class OrganisationService {
     public OrganisationView approve(long id) {
         Organisation o = decide(id, OrganisationStatus.ACTIVE, null, AuditAction.ORG_APPROVED);
         decidePendingAdmins(o, MembershipStatus.ACTIVE, AuditAction.MEMBER_APPROVED);
-        return OrganisationView.from(o);
+        return view(o);
     }
 
     @Transactional
     public OrganisationView reject(long id, String reason) {
         Organisation o = decide(id, OrganisationStatus.REJECTED, reason, AuditAction.ORG_REJECTED);
         decidePendingAdmins(o, MembershipStatus.REJECTED, AuditAction.MEMBER_REJECTED);
-        return OrganisationView.from(o);
+        return view(o);
     }
 
     @Transactional
     public OrganisationView suspend(long id, String reason) {
-        return OrganisationView.from(decide(id, OrganisationStatus.SUSPENDED, reason, AuditAction.ORG_SUSPENDED));
+        return view(decide(id, OrganisationStatus.SUSPENDED, reason, AuditAction.ORG_SUSPENDED));
     }
 
     @Transactional
     public OrganisationView reactivate(long id) {
-        return OrganisationView.from(decide(id, OrganisationStatus.ACTIVE, null, AuditAction.ORG_REACTIVATED));
+        return view(decide(id, OrganisationStatus.ACTIVE, null, AuditAction.ORG_REACTIVATED));
     }
 
     private Organisation decide(long id, OrganisationStatus next, String reason, AuditAction action) {
@@ -175,7 +181,7 @@ public class OrganisationService {
 
     @Transactional(readOnly = true)
     public OrganisationView profile() {
-        return OrganisationView.from(find(lookup.organisationId()));
+        return view(find(lookup.organisationId()));
     }
 
     @Transactional
@@ -187,10 +193,14 @@ public class OrganisationService {
         o.setContactPhone(req.contactPhone());
         o.setAddress(req.address());
         audit.record(lookup.context().userId(), orgId, AuditAction.ORG_UPDATED, "ORGANISATION", orgId, "name=" + o.getName());
-        return OrganisationView.from(o);
+        return view(o);
     }
 
     // ---------------------------------------------------------------- helpers
+
+    private OrganisationView view(Organisation o) {
+        return OrganisationView.from(o, mediaUrls.urlOf(o.getLogoMediaId()));
+    }
 
     private Organisation find(long id) {
         // The built-in platform organisation is not a college: it is never managed through the college endpoints.

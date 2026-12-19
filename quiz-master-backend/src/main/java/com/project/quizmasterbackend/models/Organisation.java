@@ -50,4 +50,8 @@ public class Organisation {
 
     @Column(name = "decided_by")
     private Long decidedBy;
+
+    /** The college logo (a media_asset id), or null. */
+    @Column(name = "logo_media_id")
+    private Long logoMediaId;
 }

@@ -24,6 +24,7 @@ import com.project.quizmasterbackend.models.QuizAttempt;
 import com.project.quizmasterbackend.models.User;
 import com.project.quizmasterbackend.repository.AttemptAnswerRepository;
 import com.project.quizmasterbackend.repository.AttemptEventRepository;
+import com.project.quizmasterbackend.repository.CertificateRepository;
 import com.project.quizmasterbackend.repository.MembershipRepository;
 import com.project.quizmasterbackend.repository.QuizAttemptRepository;
 import com.project.quizmasterbackend.repository.QuizRepository;
@@ -75,11 +76,14 @@ public class AttemptStaffService {
     private final AuditService audit;
     private final EmailService emails;
     private final String publicBaseUrl;
+    private final CertificateRepository certificateRepository;
 
     public AttemptStaffService(AttemptStaffScope scopes, QuizRepository quizzes, QuizAttemptRepository attempts,
                                AttemptAnswerRepository answers, AttemptEventRepository events, UserRepository users,
                                MembershipRepository memberships, AttemptFinalizer finalizer, AttemptJdbc jdbc, AuditService audit,
-                               EmailService emails, @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
+                               EmailService emails, @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl,
+                               CertificateRepository certificateRepository) {
+        this.certificateRepository = certificateRepository;
         this.scopes = scopes;
         this.quizzes = quizzes;
         this.attempts = attempts;
@@ -100,7 +104,7 @@ public class AttemptStaffService {
     @Transactional(readOnly = true)
     public CursorPage<StaffAttemptItem> list(long quizId, AttemptStatus status, String q, Long cursor, int limit) {
         Scope scope = scopes.current();
-        requireQuiz(quizId, scope);
+        Quiz quiz = requireQuiz(quizId, scope);
         Specification<QuizAttempt> spec = Specification.<QuizAttempt>where(scopes.visible(scope))
                 .and((root, query, cb) -> cb.equal(root.get("quizId"), quizId));
         if (status != null) spec = spec.and((root, query, cb) -> cb.equal(root.get("status"), status));
@@ -108,9 +112,12 @@ public class AttemptStaffService {
         List<QuizAttempt> rows = CursorPaging.fetch(attempts, spec, cursor, limit);
         return CursorPaging.page(rows, limit, QuizAttempt::getId, page -> {
             Map<Long, StaffAttemptItem.StudentRef> students = students(page.stream().map(QuizAttempt::getUserId).collect(Collectors.toSet()), scope.organisationId());
+            Map<Long, Long> certificates = certificateRepository.findIssuedByAttemptIds(page.stream().map(QuizAttempt::getId).toList()).stream()
+                    .collect(Collectors.toMap(c -> c.getAttemptId(), c -> c.getId(), (x, y) -> x));
             return page.stream().map(a -> new StaffAttemptItem(a.getId(), a.getAttemptNo(), students.get(a.getUserId()), a.getStatus(),
                     a.getSubmitReason(), a.getStartedAt(), a.getSubmittedAt(), a.getScore(), a.getMaxScore(), a.getPendingCount(),
-                    a.getPassed(), a.getIntegrityCount(), a.getPublishedAt())).toList();
+                    a.getPassed(), a.getIntegrityCount(), a.getPublishedAt(), a.getPercentage(),
+                    quiz.isShowGrades() ? a.getGrade() : null, a.getVerificationCode(), certificates.get(a.getId()))).toList();
         });
     }
 
@@ -273,8 +280,9 @@ public class AttemptStaffService {
         if (page.isEmpty()) return 0;
         Map<Long, User> byId = users.findAllById(page.stream().map(QuizAttempt::getUserId).collect(Collectors.toSet())).stream()
                 .collect(Collectors.toMap(User::getUserId, Function.identity()));
+        AttemptFinalizer.Stamper stamper = finalizer.stamper(quiz, page.size());
         for (QuizAttempt a : page) {
-            finalizer.publish(a, quiz, scope.actor().author(), now);
+            finalizer.publish(a, quiz, scope.actor().author(), now, stamper);
             attempts.save(a);
             User u = byId.get(a.getUserId());
             if (u != null && u.isActive() && EmailService.isValidAddress(u.getEmail())) {

@@ -15,6 +15,8 @@ const STAFF_QUIZ_NAV = [
   { to: "/manage/questions", label: "Question bank" },
 ];
 const MY_EXAMS = { to: "/my-exams", label: "My exams" };
+const MY_CERTIFICATES = { to: "/my-certificates", label: "My certificates" };
+const GRADE_SCALE = { to: "/settings/grade-scale", label: "Grade scale" };
 const NAV = {
   PLATFORM_ADMIN: [
     { to: "/admin/dashboard", label: "Dashboard" },
@@ -34,6 +36,7 @@ const NAV = {
     { to: "/admin/all-quizzes", label: "All quizzes (read-only)" },
     { to: "/admin/featured-quizzes", label: "Featured quizzes" },
     { to: "/adminallResult", label: "All results" },
+    GRADE_SCALE,
     { to: "/adminProfile", label: "Profile" },
   ],
   COLLEGE_ADMIN: [
@@ -44,6 +47,7 @@ const NAV = {
     { to: "/college/imports", label: "Imports" },
     { to: "/college/emails", label: "Emails" },
     { to: "/college/audit-log", label: "Audit log" },
+    GRADE_SCALE,
     ...STAFF_QUIZ_NAV,
     ...QUIZ_NAV,
     { to: "/profile", label: "My profile" },
@@ -59,6 +63,7 @@ const NAV = {
     { to: "/student/dashboard", label: "My college" },
     MY_EXAMS,
     ...QUIZ_NAV,
+    MY_CERTIFICATES,
     { to: "/explore", label: "Explore" },
     { to: "/profile", label: "My profile" },
   ],
@@ -66,6 +71,7 @@ const NAV = {
     { to: "/creator/dashboard", label: "Dashboard" },
     { to: "/creator/profile", label: "Creator profile" },
     { to: "/creator/link", label: "Public link" },
+    GRADE_SCALE,
     ...STAFF_QUIZ_NAV,
     { to: "/profile", label: "My account" },
   ],
@@ -73,6 +79,7 @@ const NAV = {
     { to: "/profile", label: "My profile" },
     MY_EXAMS,
     ...QUIZ_NAV,
+    MY_CERTIFICATES,
     { to: "/explore", label: "Explore" },
   ],
 };
