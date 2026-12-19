@@ -57,6 +57,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/public/college-applications").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/public/site-content/*", "/api/public/media/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/public/creators/*").permitAll()
+                // Phase 9: anyone may check a verification code printed on a result card or certificate (rate limited in the controller).
+                .requestMatchers(HttpMethod.GET, "/api/public/verify/*").permitAll()
                 // Phase 7: public quizzes (landing page, explore list, home rows) and the pages crawlers and link previews fetch.
                 .requestMatchers(HttpMethod.GET, "/api/public/quizzes", "/api/public/quizzes/*", "/api/public/home/quizzes", "/api/categories/tree").permitAll()
                 .requestMatchers(HttpMethod.GET, "/quiz/*", "/creator/*", "/explore", "/sitemap.xml", "/robots.txt").permitAll()
@@ -73,6 +75,10 @@ public class SecurityConfig {
                 // Phase 8: the exam engine. Attempts: any signed-in person on their own (ownership is checked per attempt); staff views of attempts.
                 .requestMatchers("/api/attempts", "/api/attempts/**").authenticated()
                 .requestMatchers("/api/org/attempts/**").hasAnyAuthority("ADMIN", "ORG_COLLEGE_ADMIN", "ORG_TEACHER", "ORG_CREATOR")
+                // Phase 9: results. Certificates (own PDF, staff scope) need a login; staff reports and certificate actions are for staff; the grade scale for whoever runs the organisation.
+                .requestMatchers("/api/certificates/**").authenticated()
+                .requestMatchers("/api/org/certificates/**", "/api/org/students/**").hasAnyAuthority("ADMIN", "ORG_COLLEGE_ADMIN", "ORG_TEACHER", "ORG_CREATOR")
+                .requestMatchers("/api/org/grade-scale").hasAnyAuthority("ADMIN", "ORG_COLLEGE_ADMIN", "ORG_CREATOR")
                 .requestMatchers("/api/categories/tree").authenticated()
                 .requestMatchers("/api/org/**").hasAnyAuthority("ORG_COLLEGE_ADMIN", "ORG_TEACHER", "ORG_STUDENT")
                 .requestMatchers(HttpMethod.GET, "/api/category/**", "/api/quiz/**", "/api/question/**").hasAnyAuthority("USER", "ADMIN")
