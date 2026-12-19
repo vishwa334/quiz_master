@@ -9,6 +9,7 @@ import CollectionView from "../components/ui/CollectionView";
 import LoadingBlock from "../components/ui/LoadingBlock";
 import ImageUploader from "../components/ui/ImageUploader";
 import Avatar from "../components/ui/Avatar";
+import NotificationPreferences from "../components/account/NotificationPreferences";
 import accountServices from "../services/accountServices";
 import resultServices from "../services/resultServices";
 import orgServices from "../services/orgServices";
@@ -89,7 +90,7 @@ const ProfilePage = () => {
     try {
       const data = await accountServices.fetchMe();
       setMe(data);
-      updateSession({ user: data.user, memberships: data.memberships, activeOrganisationId: data.activeOrganisationId, mustChangePassword: data.mustChangePassword });
+      updateSession({ user: data.user, memberships: data.memberships, activeOrganisationId: data.activeOrganisationId, mustChangePassword: data.mustChangePassword, emailVerified: data.emailVerified });
       setState({ loading: false, error: null });
     } catch (e) {
       setState({ loading: false, error: (e.api && e.api.message) || "Could not load your profile." });
@@ -139,9 +140,10 @@ const ProfilePage = () => {
             <div className="mt-qm-4"><Button variant="secondary" to="/change-password">Change password</Button></div>
           </Card>
         )}
+        {person && <NotificationPreferences />}
         {!isPlatformAdmin(person) && (
           <>
-            <h2 className="mb-qm-3 text-lg font-bold">My colleges</h2>
+            <h2 className="mb-qm-3 mt-qm-6 text-lg font-bold">My colleges</h2>
             <div className="mb-qm-6">
               <CollectionView storageKey="my-colleges" caption="My colleges" columns={columns} items={memberships} getKey={(m) => m.membershipId} loading={state.loading} emptyTitle="You are not in a college yet" emptyText="Use the form below with a join code from your college." />
             </div>

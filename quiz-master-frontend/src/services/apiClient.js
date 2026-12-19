@@ -64,6 +64,7 @@ export const withParams = (params) => {
 export const get = async (url, params) => (await client().get(url, withParams(params))).data;
 export const post = async (url, body) => (await client().post(url, body === undefined ? {} : body)).data;
 export const put = async (url, body) => (await client().put(url, body)).data;
+export const patch = async (url, body) => (await client().patch(url, body)).data;
 export const del = async (url) => (await client().delete(url)).data;
 export const upload = async (url, file) => {
   const form = new FormData();
@@ -109,5 +110,5 @@ export const getBlob = async (url) => {
   }
 };
 
-const api = { get, post, put, del, upload, putFile, getBlob, readApi };
+const api = { get, post, put, patch, del, upload, putFile, getBlob, readApi };
 export default api;

@@ -60,6 +60,7 @@ const LoginPage = () => {
           {error && <p role="alert" className="mb-qm-4 rounded-qm bg-red-50 px-qm-4 py-qm-3 font-semibold text-red-900">{error}</p>}
           <Button type="submit" loading={loading} className="w-full">Log in</Button>
         </form>
+        <p className="mt-qm-4 text-sm"><Link to="/forgot-password" className="font-semibold text-qm-primary">Forgot your password?</Link></p>
         <p className="mt-qm-6 text-sm text-qm-muted-text">
           New here? <Link to={`/register${returnToQuery(returnTo)}`} state={location.state} className="font-semibold text-qm-primary">Create an account</Link>
           {" "}or <Link to="/college-registration" className="font-semibold text-qm-primary">register your college</Link>.

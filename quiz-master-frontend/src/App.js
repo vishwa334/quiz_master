@@ -75,6 +75,13 @@ import MyCertificatesPage from "./pages/results/MyCertificatesPage";
 import StudentResultsPage from "./pages/results/StudentResultsPage";
 import GradeScalePage from "./pages/results/GradeScalePage";
 import VerifyPage from "./pages/public/VerifyPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
+import VerifyEmailPage from "./pages/VerifyEmailPage";
+import AdminEmailTemplatesPage from "./pages/admin/AdminEmailTemplatesPage";
+import AdminEmailTemplateEditorPage from "./pages/admin/AdminEmailTemplateEditorPage";
+import AdminNotificationSettingsPage from "./pages/admin/AdminNotificationSettingsPage";
+import AdminContactMessagesPage from "./pages/admin/AdminContactMessagesPage";
 import ChooseWorkspacePage from "./pages/ChooseWorkspacePage";
 import { setApiNavigator } from "./services/apiClient";
 
@@ -120,6 +127,9 @@ const App = () => {
         <Route path="/verify/:code" element={<VerifyPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
 
         {/* Any logged-in person */}
         <Route element={<Area />}>
@@ -169,6 +179,10 @@ const App = () => {
           <Route path="/admin/audit-log" element={<AdminAuditPage />} />
           <Route path="/admin/emails" element={<AdminEmailsPage />} />
           <Route path="/admin/email-settings" element={<AdminEmailSettingsPage />} />
+          <Route path="/admin/email-templates" element={<AdminEmailTemplatesPage />} />
+          <Route path="/admin/email-templates/:key" element={<AdminEmailTemplateEditorPage />} />
+          <Route path="/admin/notification-settings" element={<AdminNotificationSettingsPage />} />
+          <Route path="/admin/contact-messages" element={<AdminContactMessagesPage />} />
           <Route path="/admin/dev-mailbox" element={<AdminDevMailboxPage />} />
           <Route path="/admin/website" element={<WebsiteContentPage />} />
           <Route path="/admin/all-quizzes" element={<AllQuizzesPage />} />

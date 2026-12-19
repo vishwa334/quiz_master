@@ -1,4 +1,4 @@
-import { get, post } from "./apiClient";
+import { get, post, put, patch, del } from "./apiClient";
 
 /** Platform admin: colleges, accounts, audit log. All lists are cursor pages {items, nextCursor}. */
 const adminServices = {
@@ -20,6 +20,16 @@ const adminServices = {
   getEmailConfig: () => get("/api/admin/emails/config"),
   listDevMailbox: (params) => get("/api/admin/dev-mailbox", params),
   getDevMailboxMessage: (id) => get(`/api/admin/dev-mailbox/${id}`),
+  listEmailTemplates: () => get("/api/admin/email-templates"),
+  getEmailTemplate: (key) => get(`/api/admin/email-templates/${encodeURIComponent(key)}`),
+  saveEmailTemplate: (key, body) => put(`/api/admin/email-templates/${encodeURIComponent(key)}`, body),
+  resetEmailTemplate: (key) => del(`/api/admin/email-templates/${encodeURIComponent(key)}`),
+  previewEmailTemplate: (key, body) => post(`/api/admin/email-templates/${encodeURIComponent(key)}/preview`, body),
+  listEmailTemplateHistory: (key, params) => get(`/api/admin/email-templates/${encodeURIComponent(key)}/history`, params),
+  getNotificationSettings: () => get("/api/admin/notification-settings"),
+  saveNotificationSettings: (body) => put("/api/admin/notification-settings", body),
+  listContactMessages: (params) => get("/api/admin/contact-messages", params),
+  setContactMessageStatus: (id, status) => patch(`/api/admin/contact-messages/${id}`, { status }),
   listAudit: (params) => get("/api/admin/audit-log", params),
 };
 export default adminServices;
