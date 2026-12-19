@@ -8,6 +8,10 @@ import java.util.Optional;
 
 public interface MediaAssetRepository extends JpaRepository<MediaAsset, Long>, JpaSpecificationExecutor<MediaAsset> {
 
+    /** All bytes stored for the organisation (every purpose): the college media quota counts this. */
+    @org.springframework.data.jpa.repository.Query("select coalesce(sum(a.sizeBytes), 0) from MediaAsset a where a.organisationId = :organisationId")
+    long totalBytesOfOrganisation(@org.springframework.data.repository.query.Param("organisationId") Long organisationId);
+
     Optional<MediaAsset> findByStorageKey(String storageKey);
 
     boolean existsByStorageKey(String storageKey);

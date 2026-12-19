@@ -395,7 +395,7 @@ class EmailNotificationsIntegrationTest {
     void aPersonSwitchesOffOnlyTheNonCriticalEmailsAndTheOthersAreLocked() throws Exception {
         Member s = registerUser();
         JsonNode list = get(s.token(), "/api/me/notification-preferences", 200);
-        assertThat(list).hasSize(12); // Phase 11 added PAYMENT_NOTICE (critical)
+        assertThat(list).hasSize(13); // Phase 11 added PAYMENT_NOTICE, Phase 12 LEARNING_NOTICE (both critical)
         long locked = 0;
         for (JsonNode n : list) {
             assertThat(n.get("enabled").asBoolean()).isTrue();
@@ -404,7 +404,7 @@ class EmailNotificationsIntegrationTest {
                 assertThat(n.get("reason").asText()).isNotBlank();
             }
         }
-        assertThat(locked).isEqualTo(7);
+        assertThat(locked).isEqualTo(8);
 
         JsonNode after = put(s.token(), "/api/me/notification-preferences", List.of(Map.of("category", "EXAM_REMINDER", "enabled", false)), 200);
         for (JsonNode n : after) assertThat(n.get("enabled").asBoolean()).isEqualTo(!n.get("category").asText().equals("EXAM_REMINDER"));

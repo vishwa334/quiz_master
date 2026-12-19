@@ -1,0 +1,11 @@
+Subject: Your {{itemKindLabel}} "{{itemTitle}}" is published
+
+Hello {{recipientName}},
+
+Your {{itemKindLabel}} "{{itemTitle}}" was approved and is now live.
+
+View it: {{itemLink}}
+
+You can edit it any time from your learning studio: {{studioLink}}
+
+Quiz Master

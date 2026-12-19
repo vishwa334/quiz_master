@@ -72,6 +72,14 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/public/payments/config").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/quizzes/*/checkout").authenticated()
                 .requestMatchers("/api/payments/**").authenticated()
+                // Phase 12: learning content. Public lists, home rows and one item by its link need no login (visibility is checked in the service: what the
+                // reader may not see is a 404); a note's file is open to visitors for public notes; the feed needs a login; the studio is for people who may author.
+                .requestMatchers(HttpMethod.GET, "/api/public/learning", "/api/public/learning/home", "/api/public/learning/*/*").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/learning/items/*/download").permitAll()
+                .requestMatchers(HttpMethod.GET, "/learn", "/learn/*", "/learn/*/*").permitAll()
+                .requestMatchers(HttpMethod.HEAD, "/learn", "/learn/*", "/learn/*/*").permitAll()
+                .requestMatchers("/api/learning/feed").authenticated()
+                .requestMatchers("/api/learning/items", "/api/learning/items/**").hasAnyAuthority("ADMIN", "ORG_COLLEGE_ADMIN", "ORG_TEACHER", "ORG_CREATOR")
                 // Phase 3: identity, organisations. Finer rules are @PreAuthorize on the controllers.
                 .requestMatchers("/api/me/memberships").hasAuthority("USER")
                 .requestMatchers("/api/me", "/api/me/**", "/api/auth/switch-organisation").authenticated()
