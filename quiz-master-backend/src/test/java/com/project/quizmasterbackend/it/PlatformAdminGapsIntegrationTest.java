@@ -22,6 +22,19 @@ class PlatformAdminGapsIntegrationTest extends LearningTestBase {
 
     static final Pattern TOKEN = Pattern.compile("token=([A-Za-z0-9_-]+)");
 
+    /** Mails queued by this class would wait in the shared schema in front of the mails other classes wait for: remove them when the class is done. */
+    java.sql.Timestamp mailsFrom;
+
+    @org.junit.jupiter.api.BeforeAll
+    void markMailStart() {
+        mailsFrom = jdbc.queryForObject("select now()", java.sql.Timestamp.class);
+    }
+
+    @org.junit.jupiter.api.AfterAll
+    void removeQueuedMails() {
+        jdbc.update("delete from email_outbox where status = 'QUEUED' and created_at >= ?", mailsFrom);
+    }
+
     long myAdminId() throws Exception {
         return get(adminToken, "/api/me", 200).at("/user/userId").asLong();
     }

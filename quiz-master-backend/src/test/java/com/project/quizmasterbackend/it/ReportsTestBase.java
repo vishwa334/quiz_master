@@ -18,6 +18,19 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 abstract class ReportsTestBase extends LearningTestBase {
 
+    /** Mails queued by this class would wait in the shared schema in front of the mails other classes wait for: remove them when the class is done. */
+    java.sql.Timestamp mailsFrom;
+
+    @org.junit.jupiter.api.BeforeAll
+    void markMailStart() {
+        mailsFrom = jdbc.queryForObject("select now()", java.sql.Timestamp.class);
+    }
+
+    @org.junit.jupiter.api.AfterAll
+    void removeQueuedMails() {
+        jdbc.update("delete from email_outbox where status = 'QUEUED' and created_at >= ?", mailsFrom);
+    }
+
     // college A
     College a;
     long dA1, dA2;

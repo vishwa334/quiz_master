@@ -395,7 +395,7 @@ class EmailNotificationsIntegrationTest {
     void aPersonSwitchesOffOnlyTheNonCriticalEmailsAndTheOthersAreLocked() throws Exception {
         Member s = registerUser();
         JsonNode list = get(s.token(), "/api/me/notification-preferences", 200);
-        assertThat(list).hasSize(13); // Phase 11 added PAYMENT_NOTICE, Phase 12 LEARNING_NOTICE (both critical)
+        assertThat(list).hasSize(14); // Phase 11 added PAYMENT_NOTICE, Phase 12 LEARNING_NOTICE, Phase 13 EXPORT_NOTICE (all critical)
         long locked = 0;
         for (JsonNode n : list) {
             assertThat(n.get("enabled").asBoolean()).isTrue();
@@ -404,7 +404,7 @@ class EmailNotificationsIntegrationTest {
                 assertThat(n.get("reason").asText()).isNotBlank();
             }
         }
-        assertThat(locked).isEqualTo(8);
+        assertThat(locked).isEqualTo(9); // Phase 13 added EXPORT_NOTICE (critical)
 
         JsonNode after = put(s.token(), "/api/me/notification-preferences", List.of(Map.of("category", "EXAM_REMINDER", "enabled", false)), 200);
         for (JsonNode n : after) assertThat(n.get("enabled").asBoolean()).isEqualTo(!n.get("category").asText().equals("EXAM_REMINDER"));
@@ -450,7 +450,7 @@ class EmailNotificationsIntegrationTest {
         get(null, "/api/admin/email-templates", 401);
 
         JsonNode list = get(adminToken, "/api/admin/email-templates", 200);
-        assertThat(list).hasSize(24); // Phase 11 added five payment templates, Phase 12 four learning templates
+        assertThat(list).hasSize(27); // Phase 11 added five payment templates, Phase 12 four learning templates, Phase 13 three (email change notice, platform role change, export ready)
         assertThat(list.toString()).contains("password-reset").contains("result-published").contains("contact-received");
         JsonNode view = get(adminToken, "/api/admin/email-templates/exam-reminder", 200);
         assertThat(view.get("customised").asBoolean()).isFalse();

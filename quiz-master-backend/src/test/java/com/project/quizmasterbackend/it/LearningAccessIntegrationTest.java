@@ -578,7 +578,8 @@ class LearningAccessIntegrationTest extends LearningTestBase {
         // a cover for learning content
         long item = create(teacher.token(), "BLOG", "With cover " + uniq("t"));
         JsonNode covered = upload(HttpMethod.PUT, teacher.token(), "/api/learning/items/" + item + "/cover", "cover.png", "image/png", smallPng(), 200);
-        assertThat(covered.get("coverUrl").asText()).startsWith("/api/public/media/");
+        // Phase 13: a college item's cover is served by the visibility-checked cover endpoint, not by the open media address
+        assertThat(covered.get("coverUrl").asText()).startsWith("/api/learning/items/" + item + "/cover?v=");
         assertThat(ids(get(c.admin().token(), "/api/org/media", 200), "storageKey")).as("covers stay out of the library").hasSize(1);
         upload(HttpMethod.PUT, teacher.token(), "/api/learning/items/" + item + "/cover", "cover.png", "image/png", "GIF89a".getBytes(), 400);
 
