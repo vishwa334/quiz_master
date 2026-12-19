@@ -8,6 +8,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -30,6 +31,20 @@ public class LocalDiskStorageService implements StorageService {
         Path target = resolve(key).orElseThrow(() -> new IOException("Invalid storage key"));
         Files.createDirectories(root);
         Files.write(target, content, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+    }
+
+    @Override
+    public void save(String key, InputStream content) throws IOException {
+        Path target = resolve(key).orElseThrow(() -> new IOException("Invalid storage key"));
+        Files.createDirectories(root);
+        try (InputStream in = content) {
+            Files.copy(in, target); // fails if the key exists (never overwrites)
+        } catch (java.nio.file.FileAlreadyExistsException e) {
+            throw e; // somebody else's file: leave it alone
+        } catch (IOException | RuntimeException e) {
+            Files.deleteIfExists(target); // a half-written file is never kept
+            throw e;
+        }
     }
 
     @Override

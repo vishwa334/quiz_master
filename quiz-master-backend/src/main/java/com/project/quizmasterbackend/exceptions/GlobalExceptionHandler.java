@@ -61,7 +61,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
     public ResponseEntity<ApiError> tooLarge(Exception e, jakarta.servlet.http.HttpServletRequest request) {
-        String message = isCsvUpload(request) ? "The file must be 1 MB or smaller" : "Image must be 2 MB or smaller";
+        String message = isCsvUpload(request) ? "The file must be 1 MB or smaller"
+                : isNoteUpload(request) ? "The PDF must be 20 MB or smaller" : "Image must be 2 MB or smaller";
         return ResponseEntity.badRequest().body(ApiError.of("VALIDATION_FAILED", "Request has invalid fields",
                 Map.of("file", message)));
     }
@@ -69,9 +70,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({org.springframework.web.multipart.MultipartException.class,
             org.springframework.web.multipart.support.MissingServletRequestPartException.class})
     public ResponseEntity<ApiError> badUpload(Exception e, jakarta.servlet.http.HttpServletRequest request) {
-        String message = isCsvUpload(request) ? "Choose a CSV file to upload" : "Choose an image to upload";
+        String message = isCsvUpload(request) ? "Choose a CSV file to upload" : isNoteUpload(request) ? "Choose a PDF file to upload" : "Choose an image to upload";
         return ResponseEntity.badRequest().body(ApiError.of("VALIDATION_FAILED", "Request has invalid fields",
                 Map.of("file", message)));
+    }
+
+    /** The PDF of a learning note: PUT /api/learning/items/{id}/file. */
+    private static boolean isNoteUpload(jakarta.servlet.http.HttpServletRequest request) {
+        return request != null && request.getRequestURI() != null && request.getRequestURI().startsWith("/api/learning/items/") && request.getRequestURI().endsWith("/file");
     }
 
     private static boolean isCsvUpload(jakarta.servlet.http.HttpServletRequest request) {

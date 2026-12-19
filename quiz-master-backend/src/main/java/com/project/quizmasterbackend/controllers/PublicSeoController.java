@@ -17,7 +17,7 @@ import java.time.Duration;
 
 /**
  * What crawlers and link previews see (no login, outside /api): HTML with title, description, canonical, Open Graph, Twitter
- * and JSON-LD tags for /quiz/{slug}, /creator/{slug} and /explore; /sitemap.xml; /robots.txt. In production the web server
+ * and JSON-LD tags for /quiz/{slug}, /creator/{slug}, /explore and /learn/{tutorial|blog|note}/{slug}; /sitemap.xml; /robots.txt. In production the web server
  * sends these paths (or just crawler and preview requests) to the backend; people keep getting the web app.
  */
 @RestController
@@ -49,6 +49,21 @@ public class PublicSeoController {
     @GetMapping("/explore")
     public ResponseEntity<String> explore() {
         return respond(pages.explore());
+    }
+
+    @GetMapping("/learn")
+    public ResponseEntity<String> learnHub() {
+        return respond(pages.learningHub(null));
+    }
+
+    @GetMapping("/learn/{list}")
+    public ResponseEntity<String> learnList(@PathVariable String list) {
+        return respond(pages.learningHub(list));
+    }
+
+    @GetMapping("/learn/{kind}/{slug}")
+    public ResponseEntity<String> learn(@PathVariable String kind, @PathVariable String slug) {
+        return respond(pages.learning(kind, slug));
     }
 
     @GetMapping("/sitemap.xml")

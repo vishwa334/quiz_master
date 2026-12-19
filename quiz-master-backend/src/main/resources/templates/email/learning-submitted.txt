@@ -1,0 +1,9 @@
+Subject: Review needed: {{itemTitle}}
+
+Hello {{recipientName}},
+
+{{authorName}} submitted the {{itemKindLabel}} "{{itemTitle}}" for review. {{reviewKindNote}}
+
+Open the review queue: {{queueLink}}
+
+Quiz Master

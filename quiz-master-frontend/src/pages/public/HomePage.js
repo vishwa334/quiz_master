@@ -9,6 +9,7 @@ import { defaultFor, ILLUSTRATIONS } from "../../assets/illustrations";
 import useSiteContent, { visibleSection } from "../../content/useSiteContent";
 import useSession from "../../lib/useSession";
 import HomeQuizRows from "../../components/quiz/HomeQuizRows";
+import HomeLearningRows from "../../components/learning/HomeLearningRows";
 
 /** Logged-out visitors get a nudge to sign up; the quiz rows (Featured / Popular / Latest) are shown to everyone. */
 const SignUpNudge = () => {
@@ -115,6 +116,7 @@ export const HomeView = ({ sections }) => {
         </Section>
       )}
       <HomeQuizRows />
+      <HomeLearningRows hidden={!!(sections && sections.learning && sections.learning.visible === false)} />
       <SignUpNudge />
       {cta && (
         <section className="bg-qm-primary py-qm-12 text-white">

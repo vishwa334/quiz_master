@@ -192,16 +192,15 @@ public class QuestionBankService {
         categoryTree.requireActive(d.categoryId());
     }
 
-    /** Question images come from the caller's own media: a creator's library or the platform library; colleges have none yet. */
+    /** Question images come from the caller's own media: a creator's or college's own library, or the platform library. */
     private void checkImage(QuizActor actor, String key, String current) {
         if (key == null || key.equals(current)) return;
         boolean ok = switch (actor.kind()) {
             case CREATOR -> media.existsByStorageKeyAndOrganisationId(key, actor.organisationId());
             case PLATFORM -> media.findByStorageKey(key).map(a -> a.getOrganisationId() == null).orElse(false);
-            case COLLEGE -> false;
+            case COLLEGE -> media.existsByStorageKeyAndOrganisationId(key, actor.organisationId());
         };
-        if (!ok) throw new FieldValidationException("imageKey", actor.kind() == QuizActor.Kind.COLLEGE
-                ? "Images are not available for college questions yet" : "Choose an image from your own media");
+        if (!ok) throw new FieldValidationException("imageKey", "Choose an image from your own media");
     }
 
     /** Copies the cleaned draft onto the entity; options are updated in place by position so the unique key never clashes. */

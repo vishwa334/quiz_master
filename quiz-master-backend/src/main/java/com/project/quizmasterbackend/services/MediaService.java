@@ -2,12 +2,14 @@ package com.project.quizmasterbackend.services;
 
 import com.project.quizmasterbackend.dto.CursorPage;
 import com.project.quizmasterbackend.dto.MediaView;
+import com.project.quizmasterbackend.exceptions.ApiException;
 import com.project.quizmasterbackend.exceptions.FieldValidationException;
 import com.project.quizmasterbackend.exceptions.NotFoundException;
 import com.project.quizmasterbackend.models.AuditAction;
 import com.project.quizmasterbackend.models.MediaAsset;
 import com.project.quizmasterbackend.models.MediaPurpose;
 import com.project.quizmasterbackend.repository.MediaAssetRepository;
+import com.project.quizmasterbackend.learning.LearningSettings;
 import com.project.quizmasterbackend.storage.StorageService;
 import com.project.quizmasterbackend.support.CursorPaging;
 import com.project.quizmasterbackend.support.ImageType;
@@ -16,6 +18,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.Resource;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -26,6 +29,7 @@ import javax.imageio.stream.ImageInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.Iterator;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -45,12 +49,15 @@ public class MediaService {
     private final StorageService storage;
     private final AuditService audit;
     private final TenantLookup lookup;
+    private final LearningSettings learningSettings;
 
-    public MediaService(MediaAssetRepository assets, StorageService storage, AuditService audit, TenantLookup lookup) {
+    public MediaService(MediaAssetRepository assets, StorageService storage, AuditService audit, TenantLookup lookup,
+                        LearningSettings learningSettings) {
         this.assets = assets;
         this.storage = storage;
         this.audit = audit;
         this.lookup = lookup;
+        this.learningSettings = learningSettings;
     }
 
     /** Platform admin upload: belongs to the shared library (no owner organisation). */
@@ -63,6 +70,50 @@ public class MediaService {
     @Transactional
     public MediaView uploadForOrganisation(MultipartFile file) {
         return MediaView.from(store(file, lookup.organisationId(), MediaPurpose.LIBRARY));
+    }
+
+    /**
+     * College staff upload (college admin or teacher): the same image rules, owned by the caller's college, and the college's total is
+     * kept under its quota (admin setting, 500 MB by default) so a college cannot fill the disk.
+     */
+    @Transactional
+    public MediaView uploadForCollege(MultipartFile file) {
+        long organisationId = lookup.organisationId();
+        requireQuota(organisationId, file == null ? 0 : file.getSize());
+        return MediaView.from(store(file, organisationId, MediaPurpose.LIBRARY));
+    }
+
+    /** A cover image of a learning item (library rules; a college's cover counts against its quota). The caller links it to the item. */
+    @Transactional
+    public MediaAsset storeLearningCover(MultipartFile file, Long organisationId, boolean college) {
+        if (college) requireQuota(organisationId, file == null ? 0 : file.getSize());
+        return store(file, organisationId, MediaPurpose.LEARNING_COVER);
+    }
+
+    /** An image made by the server itself (the first-page thumbnail of a PDF note). Same checks, no quota refusal. */
+    @Transactional
+    public MediaAsset storeGeneratedImage(byte[] bytes, String name, Long organisationId, MediaPurpose purpose) {
+        return storeBytes(bytes, name, organisationId, purpose);
+    }
+
+    /** Bytes the college's media already use (all purposes). */
+    @Transactional(readOnly = true)
+    public long usedBytes(long organisationId) {
+        return assets.totalBytesOfOrganisation(organisationId);
+    }
+
+    private void requireQuota(long organisationId, long incoming) {
+        long quota = learningSettings.collegeMediaQuotaBytes();
+        long used = assets.totalBytesOfOrganisation(organisationId);
+        if (used + incoming > quota) {
+            throw new ApiException(HttpStatus.CONFLICT, "MEDIA_QUOTA_EXCEEDED",
+                    "Your college's media storage is full (" + mb(used) + " of " + mb(quota) + " used). Delete unused images or ask the platform admin for more space.",
+                    Map.of("usedBytes", Long.toString(used), "quotaBytes", Long.toString(quota)));
+        }
+    }
+
+    private static String mb(long bytes) {
+        return java.math.BigDecimal.valueOf(bytes).divide(java.math.BigDecimal.valueOf(1024L * 1024), 1, java.math.RoundingMode.HALF_UP) + " MB";
     }
 
     /**
@@ -113,6 +164,10 @@ public class MediaService {
         } catch (IOException e) {
             throw new FieldValidationException("file", "The file could not be read");
         }
+        return storeBytes(bytes, file.getOriginalFilename(), organisationId, purpose);
+    }
+
+    private MediaAsset storeBytes(byte[] bytes, String originalName, Long organisationId, MediaPurpose purpose) {
         if (bytes.length > MAX_BYTES) throw new FieldValidationException("file", "Image must be 2 MB or smaller");
         ImageType type = ImageType.detect(bytes)
                 .orElseThrow(() -> new FieldValidationException("file", "Only PNG, JPEG or WebP images are allowed"));
@@ -131,7 +186,7 @@ public class MediaService {
         try {
             MediaAsset a = new MediaAsset();
             a.setStorageKey(key);
-            a.setOriginalName(cleanName(file.getOriginalFilename()));
+            a.setOriginalName(cleanName(originalName));
             a.setContentType(type.contentType());
             a.setSizeBytes(bytes.length);
             a.setWidth(size == null ? null : size[0]);

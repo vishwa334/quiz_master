@@ -174,9 +174,9 @@ describe("editor", () => {
     expect(screen.getByText("Fix the highlighted fields.")).toBeInTheDocument();
   });
 
-  test("college workspaces have no image picker yet; creators do", () => {
+  test("college staff and creators can add images; the picker uses their own library", () => {
     const { unmount } = render(<QuestionEditor kind="COLLEGE" onSubmit={jest.fn()} />);
-    expect(screen.queryByRole("button", { name: /Add image/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Add image from my media/ })).toBeInTheDocument();
     unmount();
     render(<QuestionEditor kind="CREATOR" onSubmit={jest.fn()} />);
     expect(screen.getByRole("button", { name: /Add image from my media/ })).toBeInTheDocument();

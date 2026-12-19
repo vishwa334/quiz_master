@@ -1,8 +1,8 @@
 # Quiz Master: Progress
 
-Last updated: 2026-12-19 18:50 IST
+Last updated: 2026-12-19 23:00 IST
 
-**Overall status:** Phases 0–11 done, verified (real PostgreSQL 18, real build, browser) and merged to local `devp` (nothing pushed). Schema at Flyway V16. Backend 473 tests, frontend 326 tests green. Master checklist: quiz-master-audit/REQUIREMENTS_COVERAGE.md. Next: Phase 12 (LMS) plan.
+**Overall status:** Phases 0–12 done, verified (real PostgreSQL 18, real build, browser) and merged to local `devp` (nothing pushed). Schema at Flyway V17. Backend 513 tests, frontend 355 tests green. Master checklist: quiz-master-audit/REQUIREMENTS_COVERAGE.md. Next: Phase 13 (dashboards, reports, exports) plan.
 
 ## Phase status
 | Phase | Name | Status | Notes |
@@ -19,7 +19,7 @@ Last updated: 2026-12-19 18:50 IST
 | 9 | Results & report cards | Done | V14; grade scales, photo/logo, result card + PDF, review, certificates, /verify, summary + CSV |
 | 10 | Email & notifications | Done | V15; forgot/reset, verification, templates, exam emails + reminders, PDF attachments, preferences, contact form |
 | 11 | Payments (Stripe, demo fallback) + Cloudflare email | Done | V16; DEMO verified in browser; real Stripe needs owner test keys |
-| 12 | LMS | Not started | |
+| 12 | LMS | Done | V17; tutorials, blogs, PDF notes, review, visibility, /learn pages |
 | 13 | Dashboards, reports, exports | Not started | |
 | 14 | Security, integration, performance testing | Not started | |
 | 15 | Deployment & monitoring | Not started | |
@@ -34,7 +34,7 @@ Last updated: 2026-12-19 18:50 IST
 | # | Step | Owner | Status |
 |---|---|---|---|
 | 1 | Rotate the MySQL password committed in git history | Product owner | Open (urgent) |
-| 2 | Phase 12 plan (LMS) | Opus / low | Next, needs approval |
+| 2 | Phase 13 plan (dashboards, reports, exports) | Opus / low | Next, needs approval |
 | 7 | Stripe test keys (+ Connect, webhook with 8 events) to run real test-mode payments | Product owner | Open |
 | 6 | Real Quiz Master logo file for PDFs and cards | Product owner | Open |
 | 3 | Payment gateway re-check before Phase 11 (Stripe vs UPI/netbanking need) | Product owner | Open |

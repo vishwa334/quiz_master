@@ -20,7 +20,8 @@ public enum NotificationCategory {
     RESULT_PUBLISHED("Result published", "Your result, with the result card PDF", true),
     CERTIFICATE_ISSUED("Certificate issued", "Your certificate, with the PDF", true),
     SECURITY_NOTICE("Security notices", "Alerts about your account", true),
-    PAYMENT_NOTICE("Payments and refunds", "Receipts, failed payments, refunds and payout account updates", true);
+    PAYMENT_NOTICE("Payments and refunds", "Receipts, failed payments, refunds and payout account updates", true),
+    LEARNING_NOTICE("Learning content", "Review decisions and take-downs of tutorials, blogs and notes you publish", true);
 
     private final String label;
     private final String description;

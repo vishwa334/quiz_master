@@ -52,6 +52,10 @@ public class EmailTemplateCatalog {
         add("refund-processed", "Refund processed", "A refund was sent back to the buyer.", NotificationCategory.PAYMENT_NOTICE);
         add("refund-rejected", "Refund request rejected", "A refund request was not approved.", NotificationCategory.PAYMENT_NOTICE);
         add("payout-account-ready", "Payout account ready", "A creator's payout account can receive earnings.", NotificationCategory.PAYMENT_NOTICE);
+        add("learning-submitted", "Learning content to review", "Sent to the platform admins when a creator submits a tutorial, blog or note (or an edit of a published one) for review.", NotificationCategory.LEARNING_NOTICE);
+        add("learning-approved", "Learning content approved", "Tells an author their tutorial, blog or note is published.", NotificationCategory.LEARNING_NOTICE);
+        add("learning-rejected", "Learning content rejected", "Tells an author their submission was not approved, with the reason.", NotificationCategory.LEARNING_NOTICE);
+        add("learning-taken-down", "Learning content taken down", "Tells an author the platform admin took their content down, with the reason.", NotificationCategory.LEARNING_NOTICE);
         add("contact-received", "Contact message received", "Sent to the platform admins when the contact form is used.", NotificationCategory.SECURITY_NOTICE);
     }
 
@@ -104,6 +108,13 @@ public class EmailTemplateCatalog {
         p("purchasesLink", "Link to the buyer's purchases page", "https://quiz.example/my-purchases");
         p("refundAmountText", "The amount refunded, for example INR 499.00", "INR 499.00");
         p("noteText", "The note the admin wrote when rejecting a refund", "The quiz was already attempted.");
+        p("itemTitle", "The title of the tutorial, blog or note", "Algebra basics");
+        p("itemKindLabel", "What it is: Tutorial, Blog or PDF note", "Tutorial");
+        p("authorName", "Who wrote it", "Asha Rao");
+        p("reviewKindNote", "Says whether it is a new submission or an edit of a published item", "It is a new submission.");
+        p("queueLink", "Link to the review queue", "https://quiz.example/admin/learning/review");
+        p("itemLink", "Public link of the content", "https://quiz.example/learn/tutorial/algebra-basics");
+        p("studioLink", "Link to the author's learning studio", "https://quiz.example/studio/learning");
         p("earningsLink", "Link to the creator's earnings page", "https://quiz.example/creator/earnings");
     }
 

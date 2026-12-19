@@ -89,6 +89,7 @@ Common: `payment` state machine (CREATED → PENDING → PAID | FAILED | CANCELL
 **Cloudflare email provider (moved here from Phase 4 by owner):** add the `CLOUDFLARE` adapter to the Phase 4 email service using the research notes in specs/PHASE4_SPEC.md §2.6 (REST `…/accounts/{id}/email/sending/send`, Bearer token, beta product); needs the owner's sending domain on Cloudflare.
 
 ### Phase 12: LMS
+**Status 2026-12-19: done** (V17; tutorials, blogs, PDF notes; admin review for public creator content; Public/College/Department visibility; FTS search; SEO pages + sitemap; college staff question images; browser/API verified).
 Category tree, tutorials, blogs (rich text sanitised server-side), PDF notes with `StorageService` (local/S3), magic-byte check, size limit, download counter, visibility rules.
 
 ### Phase 13: Dashboards, reports, exports

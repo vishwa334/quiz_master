@@ -1,6 +1,6 @@
 # Requirements coverage: Modules 1–11 vs phases
 
-Last updated 2026-12-19 (Phase 11 close); 2026-12-19 (Phase 10 close); 2026-12-19 (Phase 9 close); 2026-12-19 (Phase 8 close); 2026-12-19 (Phase 7 close); 2026-12-18 (Phase 6 close) ; 17:28 IST (Phase 5 close: verified in browser). Checked against the source on branch `feat/20261218-0008-phase5` (Phases 0–5 built) and IMPLEMENTATION_ROADMAP.md. Status per owner's scale: EXISTING / PARTIALLY IMPLEMENTED / MISSING / BROKEN / NEEDS IMPROVEMENT. "Phase" = where it was built or is planned. **NEW** = was not assigned to any phase before this check; now assigned.
+Last updated 2026-12-19 (Phase 12 close); 2026-12-19 (Phase 11 close); 2026-12-19 (Phase 10 close); 2026-12-19 (Phase 9 close); 2026-12-19 (Phase 8 close); 2026-12-19 (Phase 7 close); 2026-12-18 (Phase 6 close) ; 17:28 IST (Phase 5 close: verified in browser). Checked against the source on branch `feat/20261218-0008-phase5` (Phases 0–5 built) and IMPLEMENTATION_ROADMAP.md. Status per owner's scale: EXISTING / PARTIALLY IMPLEMENTED / MISSING / BROKEN / NEEDS IMPROVEMENT. "Phase" = where it was built or is planned. **NEW** = was not assigned to any phase before this check; now assigned.
 
 ## Module 1: Platform administration
 | # | Feature | Status | Phase | Note |
@@ -13,10 +13,10 @@ Last updated 2026-12-19 (Phase 11 close); 2026-12-19 (Phase 10 close); 2026-12-1
 | 6 | Manage students (platform-wide) | PARTIALLY | 3 → 13 | Same as 5 |
 | 7 | Manage users and roles | PARTIALLY | 3 | Users list, suspend/reactivate; changing platform roles not built → 13 **NEW** |
 | 8 | Manage departments (platform view) | PARTIALLY | 3 → 13 | College admins manage; read-only platform view in 13 **NEW** |
-| 9 | Categories and subjects | EXISTING (quiz) | 6 → 12 | Subject → subcategory tree, admin-managed (Phase 6); LMS reuse in 12 |
+| 9 | Categories and subjects | EXISTING | 6, 12 | Subject → subcategory tree, admin-managed (Phase 6); LMS reuse in 12 |
 | 10 | Manage all quizzes | EXISTING | 6 | Owner org, draft/published/archived, admin read-only view of every quiz |
 | 11 | Public/private quizzes | EXISTING | 6, 7 | Visibility enforced (6); public landing pages, Explore, featured admin (7) |
-| 12 | Tutorials, blogs, notes | MISSING | 12 | |
+| 12 | Tutorials, blogs, notes | EXISTING | 12 | Studio, review, visibility, public /learn pages |
 | 13 | Subscriptions and payments | EXISTING | 11 | Subscription model evaluation **NEW** in 11 |
 | 14 | Creator earnings and commissions | EXISTING | 11 | |
 | 15 | Refunds and transactions | EXISTING | 11 | |
@@ -40,13 +40,13 @@ Last updated 2026-12-19 (Phase 11 close); 2026-12-19 (Phase 10 close); 2026-12-1
 | Report cards; send results by email | EXISTING | 9, 10 | Result email carries the PDF + link |
 | Teacher: quizzes, question banks, time limit, pass marks, negative marking | EXISTING | 6, 8 | Negative marking applied by the exam engine (8, browser-verified) |
 | Teacher: view attempts, evaluate descriptive, publish results, result cards, PDF | EXISTING | 8, 9 | View, mark, publish (8); result card + PDF, staff preview, results summary, CSV, certificates (9, browser-verified) |
-| Teacher: tutorials, PDF notes, blogs, category-wise | MISSING | 12 | |
+| Teacher: tutorials, PDF notes, blogs, category-wise | EXISTING | 12 | Department-limited |
 | Teacher isolation (other college, unassigned students) | EXISTING | 3, 6 | Tested incl. quizzes and assignment scope |
 | Student: login, profile | EXISTING | 3 | |
 | Student: assigned/upcoming/completed exams, attempt | EXISTING | 6, 8 | All 5 question types, autosave, resume, integrity guards (8) |
 | Student: results, performance history | PARTIALLY | 9, 13 | Result card, PDF, answer review, certificates (9); performance analytics in 13 |
 | Student: result cards, certificates | MISSING | 9 | Certificates **NEW** in 9 |
-| Student: LMS view/download | MISSING | 12 | |
+| Student: LMS view/download | EXISTING | 12 | Learning feed + downloads (browser/API verified on dev) |
 | Student: exam notification emails | EXISTING | 10 | |
 | Students see only own results | EXISTING | 1 | Tested |
 
@@ -91,11 +91,11 @@ Last updated 2026-12-19 (Phase 11 close); 2026-12-19 (Phase 10 close); 2026-12-1
 | **Password reset (forgot password)** | EXISTING | 10 | Hashed single-use 60-min token, rate limited, browser-verified on dev |
 | Exam events (assigned, reminder, scheduled, cancelled, attempt, result) | EXISTING | 10 | Reminders 24 h + 1 h; non-critical opt-out per user |
 | Payment events, receipts | EXISTING | 11 | |
-| LMS events | MISSING | 12 | |
+| LMS events | EXISTING | 12 | Submitted/approved/rejected/taken-down emails |
 | PDF attachments (result card, receipt) | EXISTING | 10, 11 | Result card + certificate attached (10); payment receipt in 11 |
 
 ## Module 7: LMS
-All MISSING → Phase 12: categories/subcategories (admin), tutorials (all fields), blogs (rich text, SEO URLs, draft/publish, visibility, search), PDF notes (upload, thumbnail, visibility, download stats, replace, unpublish), per-role permissions, secure storage (local dev, S3 prod), magic-byte checks. Image upload checks and StorageService EXISTING (Phase 3) and will be reused.
+EXISTING (Phase 12, 2026-12-19) — was all MISSING: categories/subcategories (admin), tutorials (all fields), blogs (rich text, SEO URLs, draft/publish, visibility, search), PDF notes (upload, thumbnail, visibility, download stats, replace, unpublish), per-role permissions, secure storage (local dev, S3 prod), magic-byte checks. Image upload checks and StorageService EXISTING (Phase 3) and will be reused.
 
 ## Module 8: Multi-tenant database and authorisation
 | Requirement | Status | Phase |
@@ -111,7 +111,7 @@ All MISSING → Phase 12: categories/subcategories (admin), tutorials (all field
 | 9 Audit trail admin + financial | EXISTING admin; financial in 11 | 3, 11 |
 | Entities: User, Role, College, Department, membership (teacher/student/creator) | EXISTING | 3, 5 |
 | Quiz, Question, Option (6); QuizAttempt, AttemptAnswer, AttemptEvent (8); Result card, Certificate, GradeScale (9) | EXISTING | 9 |
-| Tutorial, Blog, LearningNote | MISSING | 12 |
+| Tutorial, Blog, LearningNote | EXISTING | 12 |
 | Payment, Transaction, Refund, CreatorEarning, Commission, Settlement | EXISTING | 11 |
 | EmailNotification | EXISTING (email_outbox) | 4 |
 | Certificate | MISSING | **NEW** → 9 |
@@ -121,9 +121,9 @@ All MISSING → Phase 12: categories/subcategories (admin), tutorials (all field
 |---|---|---|
 | Home, About, Explore, Become a creator, College registration, Individual registration, Login, Pricing, Contact, Terms, Privacy, Refund | EXISTING | 3, 4e, 5 (admin-editable) |
 | Public quiz details | EXISTING | 7 |
-| Learning resources, Tutorials, Blogs, PDF notes pages | MISSING | 12 |
+| Learning resources, Tutorials, Blogs, PDF notes pages | EXISTING | 12 |
 | Home: featured/popular/latest quizzes | EXISTING | 7 |
-| Home: learning categories, latest tutorials/blogs, popular notes | MISSING | 12 |
+| Home: learning categories, latest tutorials/blogs, popular notes | EXISTING | 12 |
 | CTAs for college and creator registration | EXISTING | 3 |
 | Responsive, SEO | PARTIALLY | 3 → 7 | Titles/meta per page; pre-rendering in 7 |
 | Contact form | PARTIALLY | 3 → 10 | Disabled until email (queue now exists) **NEW** in 10 |
@@ -165,7 +165,7 @@ All MISSING → Phase 12: categories/subcategories (admin), tutorials (all field
 | 3 | Individual independence | FULFILLED | Creator = own INDIVIDUAL workspace, no college/department (Phase 5) |
 | 4 | Financial accuracy (separate payments, commissions, earnings, refunds, payouts) | EXISTING (Phase 11) | Phase 11: separate `payment`, `refund`, `creator_earning`, `commission_config`, `settlement` tables; demo payments flagged and excluded from earnings |
 | 5 | Result integrity (cards from verified, finalised records) | EXISTING (Phase 9) | Phase 8 attempt state machine (SUBMITTED → EVALUATED → PUBLISHED); Phase 9 cards only from PUBLISHED results + verification id. Today's legacy scoring is server-side and owner-bound (Phase 1) but has no finalise step |
-| 6 | Content ownership (teacher notes) | PARTIALLY | Ownership model exists for media (owner organisation, creators isolated, Phase 5); notes ownership + visibility rules in Phase 12 |
+| 6 | Content ownership (teacher notes) | EXISTING (Phase 12) | Ownership model exists for media (owner organisation, creators isolated, Phase 5); notes ownership + visibility rules in Phase 12 |
 | 7 | Email reliability | FULFILLED | Background scheduler, retries with backoff, backup provider, dedupe, never blocks the action (Phase 4) |
 | 8 | Public access rules for quizzes and learning materials | PARTIALLY | Quizzes FULFILLED (6–7: only PUBLIC+PUBLISHED of active owners, identical 404 otherwise, no answers exposed); learning materials in 12 |
 | B | Payments go to the platform's gateway first; commissions/payouts from verified transactions; settlement per gateway model and law | AGREED, PLANNED | Phase 11 design: platform-owned gateway account, webhook-verified payments only, earnings computed from verified records, payouts via the gateway's supported marketplace product (Stripe Connect, or Razorpay Route if the gateway changes) after KYC/tax sign-off |
@@ -181,3 +181,4 @@ All MISSING → Phase 12: categories/subcategories (admin), tutorials (all field
 | Gap (Phase 9) | Real Quiz Master logo file for PDFs/cards (indigo QM mark used); PDF fonts for non-Latin names; public base URL + proxy-aware rate limit for /verify | OPEN | Logo: owner; fonts + URL/proxy: Phase 15 |
 | Gap (Phase 10) | Self-service change of own email address (re-verification exists only via college-admin member edit); queue-after-commit for emails (currently in-transaction outbox) | OPEN | Phase 13/14 |
 | Gap (Phase 11) | Real Stripe test-mode run (checkout, webhook, refund, Connect) not yet executed — needs owner test keys; tax/GST invoicing + legal review; dashboards in 13 | OPEN | Owner keys; 13; 15 |
+| Gap (Phase 12) | Cover image removal endpoint; admin site-content switch for home learning rows (schema has no `learning` section; rows shown by default); cover URLs of college-only items reachable by exact key | OPEN | Phase 13/14 |

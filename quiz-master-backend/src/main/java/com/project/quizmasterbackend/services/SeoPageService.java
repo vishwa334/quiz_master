@@ -6,6 +6,13 @@ import com.project.quizmasterbackend.dto.PublicCreatorView;
 import com.project.quizmasterbackend.dto.PublicQuizView;
 import com.project.quizmasterbackend.exceptions.ApiException;
 import com.project.quizmasterbackend.exceptions.NotFoundException;
+import com.project.quizmasterbackend.learning.LearningDtos;
+import com.project.quizmasterbackend.learning.LearningItem;
+import com.project.quizmasterbackend.learning.LearningKind;
+import com.project.quizmasterbackend.learning.LearningReaderService;
+import com.project.quizmasterbackend.learning.LearningViewer;
+import com.project.quizmasterbackend.learning.LearningViews;
+import com.project.quizmasterbackend.learning.RichText;
 import com.project.quizmasterbackend.support.SeoHtml;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,6 +46,8 @@ public class SeoPageService {
 
     private final PublicQuizService quizzes;
     private final CreatorService creators;
+    private final LearningReaderService learning;
+    private final LearningViews learningViews;
     private final ObjectMapper json;
     private final String baseUrl;
     private final String siteName;
@@ -48,13 +57,15 @@ public class SeoPageService {
     private volatile String cachedIndex;
     private volatile long cachedModified = -1;
 
-    public SeoPageService(PublicQuizService quizzes, CreatorService creators, ObjectMapper json,
+    public SeoPageService(PublicQuizService quizzes, CreatorService creators, LearningReaderService learning, LearningViews learningViews, ObjectMapper json,
                           @Value("${app.public-base-url:http://localhost:3000}") String baseUrl,
                           @Value("${app.seo.site-name:Quiz Master}") String siteName,
                           @Value("${app.seo.default-image:/logo512.png}") String defaultImage,
                           @Value("${app.frontend.index-path:}") String indexPath) {
         this.quizzes = quizzes;
         this.creators = creators;
+        this.learning = learning;
+        this.learningViews = learningViews;
         this.json = json;
         this.baseUrl = baseUrl.replaceAll("/+$", "");
         this.siteName = siteName;
@@ -121,6 +132,67 @@ public class SeoPageService {
         SeoHtml.Meta meta = new SeoHtml.Meta(siteName, "Explore quizzes | " + siteName,
                 "Browse free and paid quizzes from colleges, teachers and creators, and test yourself in minutes.",
                 baseUrl + path, defaultImage(), "website", false, null);
+        return new Page(200, render(meta, path), null);
+    }
+
+    /** /learn/{tutorial|blog|note}/{slug}: public, published items only; an old link answers 301, anything else the generic 404 page. */
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public Page learning(String kindWord, String slug) {
+        LearningItem item = learning.readableItem(kindWord, slug, LearningViewer.ANONYMOUS);
+        if (item == null || item.getVisibility() != com.project.quizmasterbackend.learning.LearningVisibility.PUBLIC) {
+            String current = learning.redirectOf(kindWord, slug, LearningViewer.ANONYMOUS);
+            if (current != null) {
+                LearningKind k = LearningKind.parse(kindWord).orElseThrow();
+                return new Page(301, null, "/learn/" + k.word() + "/" + current);
+            }
+            return notFound();
+        }
+        LearningDtos.Detail d = learningViews.detail(item, LearningViewer.ANONYMOUS);
+        LearningDtos.Card c = d.card();
+        String path = c.path();
+        String fallback = item.getKind().hasBody() ? RichText.excerpt(item.getBodyHtml(), SeoHtml.DESCRIPTION_CHARS) : item.getKind().label() + " by " + c.ownerName() + ".";
+        String description = SeoHtml.shorten(c.summary() != null && !c.summary().isBlank() ? c.summary() : fallback);
+        String image = c.coverUrl() != null ? baseUrl + c.coverUrl() : defaultImage();
+        Map<String, Object> ld = new LinkedHashMap<>();
+        ld.put("@context", "https://schema.org");
+        ld.put("@type", switch (item.getKind()) {
+            case BLOG -> "BlogPosting";
+            case TUTORIAL -> "Article";
+            case NOTE -> "LearningResource";
+        });
+        ld.put("headline", c.title());
+        if (description != null) ld.put("description", description);
+        ld.put("url", baseUrl + path);
+        if (c.coverUrl() != null) ld.put("image", image);
+        if (item.getKind() == LearningKind.NOTE) ld.put("learningResourceType", "Notes");
+        if (c.ownerName() != null) {
+            Map<String, Object> author = new LinkedHashMap<>();
+            author.put("@type", c.ownerSlug() != null ? "Person" : "Organization");
+            author.put("name", c.ownerName());
+            if (c.ownerSlug() != null) author.put("url", baseUrl + "/creator/" + c.ownerSlug());
+            ld.put("author", author);
+        }
+        if (c.publishedAt() != null) ld.put("datePublished", c.publishedAt().atZone(ZoneOffset.UTC).toLocalDate().toString());
+        if (item.getUpdatedAt() != null) ld.put("dateModified", item.getUpdatedAt().atZone(ZoneOffset.UTC).toLocalDate().toString());
+        if (c.categoryTitle() != null) ld.put("about", c.categoryTitle());
+        ld.put("isAccessibleForFree", true);
+        SeoHtml.Meta meta = new SeoHtml.Meta(siteName, c.title() + " | " + siteName, description, baseUrl + path, image, "article", false, SeoHtml.jsonLd(json, ld));
+        return new Page(200, render(meta, path), null);
+    }
+
+    /** /learn and its three list pages (tutorials, blogs, notes). */
+    public Page learningHub(String listWord) {
+        String path = "/learn";
+        String title = "Learn";
+        String description = "Free tutorials, blogs and PDF notes from colleges, teachers and creators.";
+        if (listWord != null) {
+            LearningKind k = LearningKind.parse(listWord).filter(x -> x.plural().equals(listWord.trim().toLowerCase(java.util.Locale.ROOT))).orElse(null);
+            if (k == null) return notFound();
+            path = "/learn/" + k.plural();
+            title = k == LearningKind.TUTORIAL ? "Tutorials" : k == LearningKind.BLOG ? "Blogs" : "PDF notes";
+            description = "Free " + title.toLowerCase(java.util.Locale.ROOT) + " to learn from and share.";
+        }
+        SeoHtml.Meta meta = new SeoHtml.Meta(siteName, title + " | " + siteName, description, baseUrl + path, defaultImage(), "website", false, null);
         return new Page(200, render(meta, path), null);
     }
 
