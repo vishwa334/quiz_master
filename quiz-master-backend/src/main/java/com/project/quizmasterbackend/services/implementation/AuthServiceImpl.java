@@ -19,6 +19,7 @@ import com.project.quizmasterbackend.repository.MembershipRepository;
 import com.project.quizmasterbackend.services.AuthService;
 import com.project.quizmasterbackend.services.MediaUrls;
 import com.project.quizmasterbackend.services.MembershipService;
+import com.project.quizmasterbackend.services.EmailVerificationService;
 import com.project.quizmasterbackend.services.UserProvisioningService;
 import com.project.quizmasterbackend.support.SpecSupport;
 
@@ -36,10 +37,13 @@ public class AuthServiceImpl implements AuthService {
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
     private final MediaUrls mediaUrls;
+    private final EmailVerificationService verification;
 
     public AuthServiceImpl(UserProvisioningService provisioning, MembershipService membershipService,
                            MembershipRepository membershipRepository, UserDetailsServiceImpl userDetailsServiceImpl,
-                           JwtUtil jwtUtil, AuthenticationManager authenticationManager, MediaUrls mediaUrls) {
+                           JwtUtil jwtUtil, AuthenticationManager authenticationManager, MediaUrls mediaUrls,
+                           EmailVerificationService verification) {
+        this.verification = verification;
         this.mediaUrls = mediaUrls;
         this.provisioning = provisioning;
         this.membershipService = membershipService;
@@ -59,6 +63,7 @@ public class AuthServiceImpl implements AuthService {
         User user = provisioning.createWithPassword(request.getFirstName(), request.getLastName(), request.getEmail(),
                 request.getUsername(), request.getPhoneNumber(), request.getPassword());
         if (plan != null) membershipService.requestToJoin(user, plan);
+        verification.onRegistered(user, null); // soft verification: the person signs in at once and is asked to confirm the address
         return UserResponse.from(user);
     }
 
@@ -77,6 +82,6 @@ public class AuthServiceImpl implements AuthService {
                 .map(MembershipView::organisationId).collect(Collectors.toSet());
         Long activeOrganisationId = activeOrgs.size() == 1 ? activeOrgs.iterator().next() : null;
         String token = jwtUtil.generateToken(user, activeOrganisationId);
-        return new LoginResponse(UserResponse.from(user, mediaUrls.urlOf(user.getPhotoMediaId())), token, memberships, activeOrganisationId, user.isMustChangePassword());
+        return new LoginResponse(UserResponse.from(user, mediaUrls.urlOf(user.getPhotoMediaId())), token, memberships, activeOrganisationId, user.isMustChangePassword(), user.isEmailVerified());
     }
 }

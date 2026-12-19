@@ -36,9 +36,12 @@ public class AccountService {
     private final AuditService audit;
     private final TenantLookup lookup;
     private final MediaUrls mediaUrls;
+    private final AccountEmails accountEmails;
 
     public AccountService(UserRepository users, MembershipRepository memberships, MembershipService membershipService,
-                          PasswordEncoder encoder, JwtUtil jwtUtil, AuditService audit, TenantLookup lookup, MediaUrls mediaUrls) {
+                          PasswordEncoder encoder, JwtUtil jwtUtil, AuditService audit, TenantLookup lookup, MediaUrls mediaUrls,
+                          AccountEmails accountEmails) {
+        this.accountEmails = accountEmails;
         this.mediaUrls = mediaUrls;
         this.users = users;
         this.memberships = memberships;
@@ -53,7 +56,7 @@ public class AccountService {
     public MeResponse me() {
         TenantContext ctx = lookup.context();
         User user = current(ctx);
-        return new MeResponse(UserResponse.from(user, mediaUrls.urlOf(user.getPhotoMediaId())), membershipViews(user.getUserId()), ctx.organisationId(), user.isMustChangePassword());
+        return new MeResponse(UserResponse.from(user, mediaUrls.urlOf(user.getPhotoMediaId())), membershipViews(user.getUserId()), ctx.organisationId(), user.isMustChangePassword(), user.isEmailVerified());
     }
 
     @Transactional
@@ -62,9 +65,13 @@ public class AccountService {
         if (!encoder.matches(req.currentPassword(), user.getPassword())) {
             throw new FieldValidationException("currentPassword", "is incorrect");
         }
+        boolean wasTemporary = user.isMustChangePassword();
         user.setPassword(encoder.encode(req.newPassword()));
         user.setMustChangePassword(false);
+        // The temporary password reached the person at this address, so replacing it confirms the address (invited and imported accounts).
+        if (wasTemporary && user.getEmailVerifiedAt() == null && AccountEmails.reachable(user)) user.setEmailVerifiedAt(java.time.Instant.now());
         audit.record(user.getUserId(), null, AuditAction.PASSWORD_CHANGED, "USER", user.getUserId(), null);
+        accountEmails.passwordChanged(user);
     }
 
     /** An existing user asks to join a college with a department join code (membership PENDING). */

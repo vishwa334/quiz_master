@@ -62,6 +62,18 @@ public class SendGridProvider implements EmailProvider {
         // SendGrid requires text/plain before text/html.
         body.put("content", List.of(Map.of("type", "text/plain", "value", email.bodyText()),
                 Map.of("type", "text/html", "value", email.bodyHtml())));
+        if (!email.attachments().isEmpty()) {
+            List<Map<String, Object>> files = new ArrayList<>();
+            for (OutgoingEmail.Attachment a : email.attachments()) {
+                Map<String, Object> f = new LinkedHashMap<>();
+                f.put("content", java.util.Base64.getEncoder().encodeToString(a.content()));
+                f.put("type", a.contentType());
+                f.put("filename", a.filename());
+                f.put("disposition", "attachment");
+                files.add(f);
+            }
+            body.put("attachments", files);
+        }
         try {
             return client.post().uri("/v3/mail/send").contentType(MediaType.APPLICATION_JSON).body(body)
                     .exchange((request, response) -> {

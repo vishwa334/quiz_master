@@ -3,6 +3,7 @@ package com.project.quizmasterbackend.services;
 import com.project.quizmasterbackend.dto.CertificateBulkView;
 import com.project.quizmasterbackend.dto.CertificateView;
 import com.project.quizmasterbackend.dto.CursorPage;
+import com.project.quizmasterbackend.email.EmailAttachmentRef;
 import com.project.quizmasterbackend.email.EmailRequest;
 import com.project.quizmasterbackend.email.EmailService;
 import com.project.quizmasterbackend.exceptions.ApiException;
@@ -184,7 +185,8 @@ public class CertificateService {
             emails.queue(new EmailRequest("certificate-issued", Map.of("recipientName", name, "quizTitle", quiz.getTitle(),
                     "ownerName", cards.ownerName(owner), "verificationCode", c.getVerificationCode(),
                     "certificatesLink", publicBaseUrl + "/certificates"),
-                    student.getEmail(), name, c.getOrganisationId(), c.getIssuedBy(), "cert:" + c.getId()));
+                    student.getEmail(), name, c.getOrganisationId(), c.getIssuedBy(), "cert:" + c.getId())
+                    .withAttachments(List.of(EmailAttachmentRef.certificate(c.getId(), "certificate-" + c.getVerificationCode() + ".pdf"))));
         }
     }
 
@@ -229,6 +231,18 @@ public class CertificateService {
         } else if (c.getStatus() == CertificateStatus.REVOKED) {
             throw new ApiException(HttpStatus.CONFLICT, "CERTIFICATE_REVOKED", "This certificate has been revoked.");
         }
+        return render(c);
+    }
+
+    /** The PDF of an ISSUED certificate for an email attachment (no signed-in caller; the email was queued for this student). Empty when revoked or gone. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<ResultCardService.Pdf> pdfForEmail(long certificateId) {
+        Certificate c = certificates.findById(certificateId).orElse(null);
+        if (c == null || c.getStatus() != CertificateStatus.ISSUED) return java.util.Optional.empty();
+        return java.util.Optional.of(render(c));
+    }
+
+    private ResultCardService.Pdf render(Certificate c) {
         QuizAttempt a = attempts.findById(c.getAttemptId()).orElseThrow(() -> new NotFoundException("Attempt", c.getAttemptId()));
         Quiz quiz = quizzes.findById(a.getQuizId()).orElseThrow(() -> new NotFoundException("Quiz", a.getQuizId()));
         Organisation owner = organisations.findById(a.getOrganisationId()).orElseThrow(() -> new NotFoundException("Organisation", a.getOrganisationId()));

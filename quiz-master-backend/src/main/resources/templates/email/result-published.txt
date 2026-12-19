@@ -2,7 +2,7 @@ Subject: Your result is ready: {{quizTitle}}
 
 Hello {{recipientName}},
 
-The result of your attempt at "{{quizTitle}}" has been published.
+The result of your attempt at "{{quizTitle}}" has been published. A PDF copy of your result card is attached.
 
 See your result here: {{resultsLink}}
 

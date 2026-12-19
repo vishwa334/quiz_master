@@ -249,9 +249,13 @@ public class PublicQuizService {
                 .map(r -> (Long) r[1]).findFirst().orElse(null);
         try {
             // The exam engine takes every question type: no engine check. A running attempt can always be resumed.
-            if (running == null) access.requireCanTake(q, a, false, false);
+            if (running == null) {
+                access.requireVerifiedToStart(a);
+                access.requireCanTake(q, a, false, false);
+            }
         } catch (ApiException e) {
             reason = switch (e.code()) {
+                case "EMAIL_NOT_VERIFIED" -> "EMAIL_NOT_VERIFIED";
                 case "PAYMENT_REQUIRED" -> "PAYMENT_REQUIRED";
                 case "EXAM_NOT_OPEN", "EXAM_CLOSED" -> "WINDOW";
                 case "ATTEMPTS_EXHAUSTED" -> "ATTEMPTS";

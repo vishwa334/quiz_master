@@ -12,12 +12,13 @@ import java.util.Set;
  * SENDING  -> SENT | RETRYING | FAILED (dispatcher result; RETRYING also by crash recovery)
  * RETRYING -> SENDING (dispatcher claim) | FAILED (5th attempt, by dispatcher) | CANCELLED (admin)
  * FAILED   -> QUEUED (admin Retry, attempts reset) | CANCELLED (admin)
- * SENT, CANCELLED are final.
+ * SENT, CANCELLED, SKIPPED_PREFERENCE are final.
+ * SKIPPED_PREFERENCE: the recipient switched this (non-critical) notification off; the row is kept in the log and never sent.
  * </pre>
  * Who moves it: the dispatcher job (claim and result) and the platform admin (retry, cancel). Illegal moves are 409.
  */
 public enum EmailStatus {
-    QUEUED, SENDING, RETRYING, SENT, FAILED, CANCELLED;
+    QUEUED, SENDING, RETRYING, SENT, FAILED, CANCELLED, SKIPPED_PREFERENCE;
 
     public Set<EmailStatus> allowedNext() {
         return switch (this) {
@@ -25,7 +26,7 @@ public enum EmailStatus {
             case SENDING -> EnumSet.of(SENT, RETRYING, FAILED);
             case RETRYING -> EnumSet.of(SENDING, FAILED, CANCELLED);
             case FAILED -> EnumSet.of(QUEUED, CANCELLED);
-            case SENT, CANCELLED -> EnumSet.noneOf(EmailStatus.class);
+            case SENT, CANCELLED, SKIPPED_PREFERENCE -> EnumSet.noneOf(EmailStatus.class);
         };
     }
 

@@ -51,9 +51,11 @@ public class AttemptFinalizer {
     private final QuizResultRepository results;
     private final QuizAttemptRepository attempts;
     private final GradeScaleService scales;
+    private final ExamNotifications notifications;
 
     public AttemptFinalizer(AttemptAnswerRepository answers, AttemptJdbc jdbc, QuizRepository quizzes, QuizResultRepository results,
-                            QuizAttemptRepository attempts, GradeScaleService scales) {
+                            QuizAttemptRepository attempts, GradeScaleService scales, ExamNotifications notifications) {
+        this.notifications = notifications;
         this.attempts = attempts;
         this.scales = scales;
         this.answers = answers;
@@ -88,6 +90,8 @@ public class AttemptFinalizer {
             a.setEvaluatedAt(now);
             if (!quiz.isHoldResults()) publish(a, quiz, null, now);
         }
+        // One receipt per submitted attempt that is not shown at once: instant (auto-published) results send no email at all.
+        if (a.getStatus() != AttemptStatus.PUBLISHED) notifications.attemptReceipt(a, quiz);
     }
 
     /** Marks again after an evaluator awarded marks: updates the totals and moves SUBMITTED to EVALUATED once nothing is pending. */

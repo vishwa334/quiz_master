@@ -1,0 +1,10 @@
+Subject: New contact message: {{contactSubject}}
+
+From: {{senderName}} ({{senderEmail}})
+Subject: {{contactSubject}}
+
+{{contactMessage}}
+
+Open contact messages: {{adminLink}}
+
+Quiz Master

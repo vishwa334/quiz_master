@@ -46,10 +46,13 @@ public class OrganisationService {
     private final TenantLookup lookup;
     private final PublicQuizEvents publicEvents;
     private final MediaUrls mediaUrls;
+    private final EmailVerificationService verification;
 
     public OrganisationService(OrganisationRepository organisations, MembershipRepository memberships,
                                DepartmentRepository departments, UserProvisioningService provisioning,
-                               MembershipService membershipService, AuditService audit, TenantLookup lookup, PublicQuizEvents publicEvents, MediaUrls mediaUrls) {
+                               MembershipService membershipService, AuditService audit, TenantLookup lookup, PublicQuizEvents publicEvents, MediaUrls mediaUrls,
+                               EmailVerificationService verification) {
+        this.verification = verification;
         this.mediaUrls = mediaUrls;
         this.publicEvents = publicEvents;
         this.organisations = organisations;
@@ -68,6 +71,7 @@ public class OrganisationService {
     public CollegeApplicationResponse apply(CollegeApplicationRequest req) {
         CollegeApplicationRequest.Applicant a = req.applicant();
         User applicant = provisioning.createWithPassword(a.firstName(), a.lastName(), a.email(), a.username(), null, a.password());
+        verification.onRegistered(applicant, null);
         Organisation org = newOrganisation(req.collegeName(), req.contactEmail(), req.contactPhone(), req.address(), OrganisationStatus.APPLIED);
         membershipService.addCollegeAdmin(applicant, org, MembershipStatus.PENDING);
         audit.record(applicant.getUserId(), org.getId(), AuditAction.ORG_APPLIED, "ORGANISATION", org.getId(), "name=" + org.getName());

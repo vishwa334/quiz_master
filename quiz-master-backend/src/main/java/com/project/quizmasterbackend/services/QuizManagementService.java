@@ -68,11 +68,13 @@ public class QuizManagementService {
     private final CatalogViews views;
     private final PublicSlugService publicSlugs;
     private final PublicQuizEvents publicEvents;
+    private final ExamNotifications examNotifications;
 
     public QuizManagementService(QuizRepository quizzes, QuestionRepository questions, QuizQuestionRepository links,
                                  CategoryRepository categories, CategoryTreeService categoryTree, QuestionBankService bank,
                                  AuditService audit, QuizActors actors, CatalogViews views, PublicSlugService publicSlugs,
-                                 PublicQuizEvents publicEvents) {
+                                 PublicQuizEvents publicEvents, ExamNotifications examNotifications) {
+        this.examNotifications = examNotifications;
         this.publicSlugs = publicSlugs;
         this.publicEvents = publicEvents;
         this.quizzes = quizzes;
@@ -148,9 +150,12 @@ public class QuizManagementService {
                 throw new FieldValidationException("passMarks", "Pass marks cannot be more than the total marks (" + total.stripTrailingZeros().toPlainString() + ")");
             }
         }
+        java.time.Instant oldStarts = quiz.getStartsAt(), oldEnds = quiz.getEndsAt();
+        long versionBefore = quiz.getVersion();
         apply(quiz, s, actor, s.slug() == null ? quiz.getSlug() : s.slug());
         quizzes.save(quiz);
         audit.record(actor.author(), actor.organisationId(), AuditAction.QUIZ_UPDATED, "QUIZ", id, "title=" + quiz.getTitle());
+        examNotifications.windowChanged(quiz, oldStarts, oldEnds, versionBefore, actor.author()); // set or changed exam window of a published, assigned quiz
         publicEvents.quizChanged(quiz, actor.author()); // a published quiz that became PUBLIC gets its link; the home rows refresh
         return views.quiz(quiz, actor);
     }

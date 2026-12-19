@@ -1,0 +1,12 @@
+Subject: Reminder: {{quizTitle}} starts in {{startsInText}}
+
+Hello {{recipientName}},
+
+A reminder from {{collegeName}}: your exam opens in {{startsInText}}, at {{startsAtText}}.
+
+Quiz: {{quizTitle}}
+Exam window: {{windowText}}
+
+Open your exams here: {{quizLink}}
+
+Quiz Master

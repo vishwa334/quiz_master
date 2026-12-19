@@ -44,10 +44,13 @@ public class QuizLifecycleService {
     private final QuizActors actors;
     private final CatalogViews views;
     private final PublicQuizEvents publicEvents;
+    private final ExamNotifications examNotifications;
 
     public QuizLifecycleService(QuizManagementService management, QuizRepository quizzes, QuizQuestionRepository links,
                                 QuestionRepository questions, QuizResultRepository results, QuizAttemptRepository attempts, QuizAssignmentService assignments,
-                                AuditService audit, QuizActors actors, CatalogViews views, PublicQuizEvents publicEvents) {
+                                AuditService audit, QuizActors actors, CatalogViews views, PublicQuizEvents publicEvents,
+                                ExamNotifications examNotifications) {
+        this.examNotifications = examNotifications;
         this.publicEvents = publicEvents;
         this.management = management;
         this.quizzes = quizzes;
@@ -90,10 +93,12 @@ public class QuizLifecycleService {
             throw new ApiException(HttpStatus.CONFLICT, "QUIZ_HAS_ATTEMPTS",
                     "Students have already attempted this quiz, so it cannot go back to draft. Archive it instead.");
         }
+        long versionBefore = quiz.getVersion();
         quiz.moveTo(QuizStatus.DRAFT);
         quizzes.save(quiz);
         audit.record(actor.author(), actor.organisationId(), AuditAction.QUIZ_UNPUBLISHED, "QUIZ", id, "title=" + quiz.getTitle());
         publicEvents.quizChanged(quiz, actor.author());
+        examNotifications.quizWithdrawn(quiz, true, versionBefore, "The quiz was taken back by your college. You will be told if it is published again.", actor.author());
         return views.quiz(quiz, actor);
     }
 
@@ -103,10 +108,13 @@ public class QuizLifecycleService {
         QuizActor actor = actors.current();
         Quiz quiz = editable(actor, id);
         if (quiz.getStatus() == QuizStatus.ARCHIVED) throw illegal(quiz.getStatus(), QuizStatus.ARCHIVED);
+        boolean wasPublished = quiz.getStatus() == QuizStatus.PUBLISHED;
+        long versionBefore = quiz.getVersion();
         quiz.moveTo(QuizStatus.ARCHIVED);
         quizzes.save(quiz);
         audit.record(actor.author(), actor.organisationId(), AuditAction.QUIZ_ARCHIVED, "QUIZ", id, "title=" + quiz.getTitle());
         publicEvents.quizChanged(quiz, actor.author());
+        examNotifications.quizWithdrawn(quiz, wasPublished, versionBefore, "The quiz was archived by your college.", actor.author());
         return views.quiz(quiz, actor);
     }
 

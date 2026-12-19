@@ -55,6 +55,10 @@ public class SecurityConfig {
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/api/register", "/api/login", "/error").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/public/college-applications").permitAll()
+                // Phase 10: forgotten password, reset and email verification links (public, rate limited in the service) and the public contact form.
+                .requestMatchers(HttpMethod.POST, "/api/auth/forgot-password", "/api/auth/reset-password", "/api/auth/verify-email").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/public/contact").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/public/contact/status").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/public/site-content/*", "/api/public/media/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/public/creators/*").permitAll()
                 // Phase 9: anyone may check a verification code printed on a result card or certificate (rate limited in the controller).
@@ -96,7 +100,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource(@Value("${app.cors.allowed-origins}") String allowedOrigins) {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(Arrays.stream(allowedOrigins.split(",")).map(String::trim).filter(o -> !o.isEmpty()).collect(Collectors.toList()));
-        config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type"));
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", config);

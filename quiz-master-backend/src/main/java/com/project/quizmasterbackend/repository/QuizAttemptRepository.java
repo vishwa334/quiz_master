@@ -55,4 +55,8 @@ public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, Long>,
     @Query("select a.id from QuizAttempt a where a.status = com.project.quizmasterbackend.models.AttemptStatus.IN_PROGRESS "
             + "and a.deadlineAt < :cutoff order by a.deadlineAt")
     List<Long> expiredRunningIds(@Param("cutoff") Instant cutoff, Pageable page);
+
+    /** Of the given students, those who have any attempt (started, running or finished) of the quiz: reminders and cancellations skip them. */
+    @Query("select distinct a.userId from QuizAttempt a where a.quizId = :quizId and a.userId in :userIds")
+    List<Long> userIdsWithAttempt(@Param("quizId") Long quizId, @Param("userIds") Collection<Long> userIds);
 }

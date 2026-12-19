@@ -67,10 +67,12 @@ public class MembershipService {
     private final UserRepository users;
     private final AuditService audit;
     private final TenantLookup lookup;
+    private final EmailVerificationService verification;
 
     public MembershipService(MembershipRepository memberships, DepartmentRepository departments,
                              OrganisationRepository organisations, UserProvisioningService provisioning, UserRepository users,
-                             AuditService audit, TenantLookup lookup) {
+                             AuditService audit, TenantLookup lookup, EmailVerificationService verification) {
+        this.verification = verification;
         this.memberships = memberships;
         this.departments = departments;
         this.organisations = organisations;
@@ -279,11 +281,13 @@ public class MembershipService {
             if (!java.util.Objects.equals(last, u.getLastName())) changed.add("lastName");
             if (!email.equals(u.getEmail())) changed.add("email");
             if (!java.util.Objects.equals(phone, u.getPhoneNumber())) changed.add("phone");
+            boolean newAddress = u.getEmail() == null || !email.equalsIgnoreCase(u.getEmail());
             u.setFirstName(first);
             u.setLastName(last);
             u.setEmail(email);
             u.setPhoneNumber(phone);
             users.save(u);
+            if (newAddress) verification.onEmailChanged(u, ctx.userId()); // a new address starts unverified and gets its own link
         }
         if (regNo != null) m.setRegistrationNo(regNo);
         if (!changed.isEmpty()) {

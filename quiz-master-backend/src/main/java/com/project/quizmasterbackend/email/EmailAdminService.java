@@ -40,10 +40,15 @@ public class EmailAdminService {
     private final AuditService audit;
     private final TenantLookup lookup;
     private final org.springframework.core.env.Environment env;
+    private final EmailAttachmentRepository attachments;
+    private final DevMailboxAttachmentRepository devAttachments;
 
     public EmailAdminService(EmailOutboxRepository outbox, EmailAttemptRepository attempts, DevMailboxRepository devMailbox,
                              EmailService emails, ProviderRegistry registry, MailProperties properties,
-                             AuditService audit, TenantLookup lookup, org.springframework.core.env.Environment env) {
+                             AuditService audit, TenantLookup lookup, org.springframework.core.env.Environment env,
+                             EmailAttachmentRepository attachments, DevMailboxAttachmentRepository devAttachments) {
+        this.attachments = attachments;
+        this.devAttachments = devAttachments;
         this.outbox = outbox;
         this.attempts = attempts;
         this.devMailbox = devMailbox;
@@ -78,7 +83,9 @@ public class EmailAdminService {
     public EmailDetailView detail(long id) {
         EmailOutbox row = outbox.findById(id).orElseThrow(() -> new NotFoundException("Email", id));
         List<EmailAttemptView> history = attempts.findByOutboxIdOrderByAttemptNoAsc(id).stream().map(EmailAttemptView::from).toList();
-        return new EmailDetailView(EmailView.from(row), history);
+        List<EmailDetailView.Attachment> files = attachments.findByOutboxIdOrderByIdAsc(id).stream()
+                .map(a -> new EmailDetailView.Attachment(a.getKind().name(), a.getFilename(), a.getRefId())).toList();
+        return new EmailDetailView(EmailView.from(row), history, files);
     }
 
     /** FAILED -> QUEUED with attempts reset. Any other state: 409. */
@@ -137,7 +144,10 @@ public class EmailAdminService {
 
     @Transactional(readOnly = true)
     public DevMailboxDetailView devMailboxMessage(long id) {
-        return devMailbox.findById(id).map(DevMailboxDetailView::from).orElseThrow(() -> new NotFoundException("Dev mailbox message", id));
+        return devMailbox.findById(id)
+                .map(m -> DevMailboxDetailView.from(m, devAttachments.summariesOf(id).stream()
+                        .map(r -> new DevMailboxDetailView.AttachmentInfo((String) r[0], (String) r[1], (Integer) r[2])).toList()))
+                .orElseThrow(() -> new NotFoundException("Dev mailbox message", id));
     }
 
     // ------------------------------------------------------------------ college admin

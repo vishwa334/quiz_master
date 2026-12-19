@@ -26,4 +26,8 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
 
     @Query("select count(u) > 0 from User u where lower(u.email) = lower(:email)")
     boolean existsByEmail(@Param("email") String email);
+
+    /** Active platform admins that have an email address (they receive the contact-form messages). */
+    @Query("select distinct u from User u join u.roles r where r.roleName = 'ADMIN' and u.isActive = true and u.email is not null order by u.userId")
+    java.util.List<User> findActiveAdmins();
 }

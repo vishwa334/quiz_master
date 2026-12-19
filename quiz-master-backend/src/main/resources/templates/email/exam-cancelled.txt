@@ -1,0 +1,11 @@
+Subject: Exam cancelled: {{quizTitle}}
+
+Hello {{recipientName}},
+
+{{collegeName}} has withdrawn a quiz that was assigned to you: "{{quizTitle}}".
+
+{{reasonText}}
+
+Your exams: {{quizLink}}
+
+Quiz Master

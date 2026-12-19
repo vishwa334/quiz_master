@@ -6,6 +6,8 @@ Hello {{recipientName}},
 
 Verification code: {{verificationCode}}
 
+A PDF copy of your certificate is attached.
+
 Download it from your certificates page: {{certificatesLink}}
 
 Quiz Master

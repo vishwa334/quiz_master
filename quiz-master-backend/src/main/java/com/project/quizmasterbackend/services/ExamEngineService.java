@@ -117,6 +117,7 @@ public class ExamEngineService {
             logEvents(running, List.of(new ExamRequests.EventInput(AttemptEventType.RESUMED, null)), now);
             return studentView(running, quiz, true, now);
         }
+        access.requireVerifiedToStart(acc);
         access.requireCanTake(quiz, acc, false, false);
         QuizAttempt a = createAttempt(quiz, viewer.userId(), now, AttemptRules.deadline(now, quiz.getDurationMinutes(), quiz.getEndsAt()), true);
         return AttemptViews.student(a, quiz, List.of(), false, now);

@@ -15,6 +15,9 @@ public class EmailResultRecorder {
 
     private static final Logger log = LoggerFactory.getLogger(EmailResultRecorder.class);
     static final int MAX_ERROR = 500;
+    /** Templates whose body holds a one-time link; their stored text is replaced once the email is SENT. */
+    static final java.util.Set<String> SENSITIVE_TEMPLATES = java.util.Set.of("password-reset", "email-verify");
+    static final String REDACTED = "[Removed after sending: this email held a one-time link.]";
     private static final Pattern SECRET_LIKE = Pattern.compile("(?i)(bearer|basic)\\s+[A-Za-z0-9._~+/=-]+|(api[_-]?key|password|token|secret)\\s*[=:]\\s*\\S+");
 
     private final EmailOutboxRepository outbox;
@@ -56,6 +59,11 @@ public class EmailResultRecorder {
             row.setSentAt(now);
             row.setProviderMessageId(truncate(result.messageId(), 200));
             row.setLastError(null);
+            // A one-time link (reset, verify) must not stay readable in the database once it has been delivered.
+            if (SENSITIVE_TEMPLATES.contains(row.getTemplate())) {
+                row.setBodyText(REDACTED);
+                row.setBodyHtml(REDACTED);
+            }
         } else if (!result.retryable() || row.getAttempts() >= Backoff.MAX_ATTEMPTS) {
             row.moveTo(EmailStatus.FAILED);
             row.setLastError(error);

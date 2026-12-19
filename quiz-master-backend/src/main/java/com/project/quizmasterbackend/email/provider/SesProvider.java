@@ -61,6 +61,7 @@ public class SesProvider implements EmailProvider {
     @Override
     public SendResult send(OutgoingEmail email) {
         try {
+            if (!email.attachments().isEmpty()) return sendRaw(email);
             SendEmailRequest request = SendEmailRequest.builder()
                     .fromEmailAddress(MailAddresses.format(email.fromAddress(), email.fromName()))
                     .destination(Destination.builder().toAddresses(MailAddresses.format(email.toAddress(), email.toName())).build())
@@ -77,6 +78,38 @@ public class SesProvider implements EmailProvider {
             return SendResult.retryable("Could not reach SES (" + e.getClass().getSimpleName() + ")");
         } catch (SdkException e) {
             return SendResult.retryable("SES client error (" + e.getClass().getSimpleName() + ")");
+        }
+    }
+
+    /** SES "simple" messages cannot carry attachments, so an email with PDFs is sent as a raw MIME message (built here, in memory). */
+    private SendResult sendRaw(OutgoingEmail email) {
+        try {
+            jakarta.mail.internet.MimeMessage message = new jakarta.mail.internet.MimeMessage(jakarta.mail.Session.getInstance(new java.util.Properties()));
+            org.springframework.mail.javamail.MimeMessageHelper helper = new org.springframework.mail.javamail.MimeMessageHelper(message, true, "UTF-8");
+            helper.setFrom(new jakarta.mail.internet.InternetAddress(email.fromAddress(), email.fromName() == null ? "" : email.fromName(), "UTF-8"));
+            helper.setTo(new jakarta.mail.internet.InternetAddress(email.toAddress(), email.toName() == null ? "" : email.toName(), "UTF-8"));
+            helper.setSubject(email.subject());
+            helper.setText(email.bodyText(), email.bodyHtml());
+            for (OutgoingEmail.Attachment a : email.attachments()) {
+                helper.addAttachment(a.filename(), new org.springframework.core.io.ByteArrayResource(a.content()), a.contentType());
+            }
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(64 * 1024);
+            message.writeTo(out);
+            SendEmailRequest request = SendEmailRequest.builder()
+                    .fromEmailAddress(MailAddresses.format(email.fromAddress(), email.fromName()))
+                    .destination(Destination.builder().toAddresses(MailAddresses.format(email.toAddress(), email.toName())).build())
+                    .content(EmailContent.builder().raw(software.amazon.awssdk.services.sesv2.model.RawMessage.builder()
+                            .data(software.amazon.awssdk.core.SdkBytes.fromByteArray(out.toByteArray())).build()).build())
+                    .build();
+            return SendResult.success(client.sendEmail(request).messageId());
+        } catch (SesV2Exception e) {
+            return classify(e);
+        } catch (SdkClientException e) {
+            return SendResult.retryable("Could not reach SES (" + e.getClass().getSimpleName() + ")");
+        } catch (SdkException e) {
+            return SendResult.retryable("SES client error (" + e.getClass().getSimpleName() + ")");
+        } catch (jakarta.mail.MessagingException | java.io.IOException | IllegalArgumentException e) {
+            return SendResult.permanent("Email could not be built (" + e.getClass().getSimpleName() + ")");
         }
     }
 

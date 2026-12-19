@@ -44,9 +44,11 @@ public class QuizAccessService {
     private final QuizAttemptRepository attempts;
     private final QuizQuestionRepository links;
     private final OrganisationRepository organisations;
+    private final EmailVerificationService verification;
 
     public QuizAccessService(PlatformOrganisation platform, QuizAssignmentRepository assignments, QuizAttemptRepository attempts,
-                             QuizQuestionRepository links, OrganisationRepository organisations) {
+                             QuizQuestionRepository links, OrganisationRepository organisations, EmailVerificationService verification) {
+        this.verification = verification;
         this.organisations = organisations;
         this.platform = platform;
         this.assignments = assignments;
@@ -135,6 +137,17 @@ public class QuizAccessService {
         if (legacyPage && (quiz.isHoldResults() || !links.quizIdsNeedingEngine(List.of(quiz.getQuizId())).isEmpty())) {
             throw new ApiException(HttpStatus.CONFLICT, "REQUIRES_EXAM_ENGINE", "This quiz opens with the new exam engine.");
         }
+    }
+
+    /**
+     * Where a participant starts a NEW attempt: 409 EMAIL_NOT_VERIFIED when the platform setting requireVerifiedEmailToAttempt is on and
+     * the person's address is not confirmed (off by default). Staff and anonymous callers are not checked; resuming a running attempt is
+     * never blocked (callers skip this check then).
+     */
+    public void requireVerifiedToStart(Access access) {
+        if (access == Access.STAFF) return;
+        QuizViewer v = viewer();
+        if (v != null) verification.requireVerifiedToStart(v.userId());
     }
 
     /** Same checks without throwing: true when a participant can start the quiz now (lists of questions use it to hide closed quizzes). */
