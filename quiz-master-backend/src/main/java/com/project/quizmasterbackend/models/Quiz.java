@@ -87,6 +87,10 @@ public class Quiz {
     @Column(name = "shuffle_options", nullable = false)
     private boolean shuffleOptions;
 
+    /** true: results of this quiz wait until its staff publish them (otherwise objective-only results show at once). */
+    @Column(name = "hold_results", nullable = false)
+    private boolean holdResults;
+
     @Column(name = "price_paise", nullable = false)
     private long pricePaise;
 

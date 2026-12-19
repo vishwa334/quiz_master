@@ -23,7 +23,15 @@ public final class QuizRules {
     public record Settings(String title, String slug, String description, String instructions, Difficulty difficulty,
                            QuizVisibility visibility, Integer durationMinutes, Instant startsAt, Instant endsAt,
                            Integer maxAttempts, BigDecimal passMarks, boolean negativeMarking, boolean shuffleQuestions,
-                           boolean shuffleOptions, long pricePaise, String currency) {
+                           boolean shuffleOptions, long pricePaise, String currency, boolean holdResults) {
+        /** Without the hold-results setting (false): the settings of before the exam engine. */
+        public Settings(String title, String slug, String description, String instructions, Difficulty difficulty,
+                        QuizVisibility visibility, Integer durationMinutes, Instant startsAt, Instant endsAt,
+                        Integer maxAttempts, BigDecimal passMarks, boolean negativeMarking, boolean shuffleQuestions,
+                        boolean shuffleOptions, long pricePaise, String currency) {
+            this(title, slug, description, instructions, difficulty, visibility, durationMinutes, startsAt, endsAt, maxAttempts,
+                    passMarks, negativeMarking, shuffleQuestions, shuffleOptions, pricePaise, currency, false);
+        }
     }
 
     private QuizRules() {
@@ -69,7 +77,7 @@ public final class QuizRules {
         return new Settings(title, slug, description, instructions, s.difficulty() == null ? Difficulty.MEDIUM : s.difficulty(),
                 visibility, s.durationMinutes(), s.startsAt(), s.endsAt(), s.maxAttempts(),
                 pass == null ? null : pass.setScale(2, java.math.RoundingMode.UNNECESSARY), s.negativeMarking(),
-                s.shuffleQuestions(), s.shuffleOptions(), s.pricePaise(), currency);
+                s.shuffleQuestions(), s.shuffleOptions(), s.pricePaise(), currency, s.holdResults());
     }
 
     private static String trim(String s) {

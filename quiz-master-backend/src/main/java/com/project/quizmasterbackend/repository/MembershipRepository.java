@@ -79,6 +79,11 @@ public interface MembershipRepository extends JpaRepository<Membership, Long>, J
             + "and m.status = com.project.quizmasterbackend.models.MembershipStatus.ACTIVE and m.user.userId in :userIds")
     List<Membership> findActiveStudents(@Param("orgId") long orgId, @Param("userIds") Collection<Long> userIds);
 
+    /** [userId, registrationNo] of the college's students among the given users (staff lists of attempts). */
+    @Query("select m.user.userId, m.registrationNo from Membership m where m.organisation.id = :orgId "
+            + "and m.role = com.project.quizmasterbackend.models.MembershipRole.STUDENT and m.user.userId in :userIds")
+    List<Object[]> registrationNosOf(@Param("orgId") long orgId, @Param("userIds") Collection<Long> userIds);
+
     /** Active students of one department after the given user id, in user id order (email batches; one page at a time). */
     @Query("select distinct u from Membership m join m.user u join m.departments d where d.id = :deptId and m.organisation.id = :orgId "
             + "and m.role = com.project.quizmasterbackend.models.MembershipRole.STUDENT "
