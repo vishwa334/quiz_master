@@ -14,6 +14,7 @@ import com.project.quizmasterbackend.repository.CategoryRepository;
 import com.project.quizmasterbackend.repository.QuestionRepository;
 import com.project.quizmasterbackend.repository.QuizQuestionRepository;
 import com.project.quizmasterbackend.repository.QuizRepository;
+import com.project.quizmasterbackend.repository.QuizAttemptRepository;
 import com.project.quizmasterbackend.repository.QuizResultRepository;
 import com.project.quizmasterbackend.services.AuditService;
 import com.project.quizmasterbackend.services.LegacyQuizAccess;
@@ -39,6 +40,7 @@ public class QuizServiceImpl implements QuizService {
     private final QuizRepository quizRepository;
     private final CategoryRepository categoryRepository;
     private final QuizResultRepository quizResultRepository;
+    private final QuizAttemptRepository attempts;
     private final QuizQuestionRepository links;
     private final QuestionRepository questions;
     private final LegacyQuizAccess access;
@@ -48,13 +50,14 @@ public class QuizServiceImpl implements QuizService {
     private final PublicQuizEvents publicEvents;
 
     public QuizServiceImpl(QuizRepository quizRepository, CategoryRepository categoryRepository,
-                           QuizResultRepository quizResultRepository, QuizQuestionRepository links, QuestionRepository questions,
+                           QuizResultRepository quizResultRepository, QuizAttemptRepository attempts, QuizQuestionRepository links, QuestionRepository questions,
                            LegacyQuizAccess access, LegacyViews views, AuditService audit, QuizActors actors,
                            PublicQuizEvents publicEvents) {
         this.publicEvents = publicEvents;
         this.quizRepository = quizRepository;
         this.categoryRepository = categoryRepository;
         this.quizResultRepository = quizResultRepository;
+        this.attempts = attempts;
         this.links = links;
         this.questions = questions;
         this.access = access;
@@ -117,7 +120,8 @@ public class QuizServiceImpl implements QuizService {
         QuizStatus before = existing.getStatus();
         existing.setTitle(changes.title());
         existing.setDescription(changes.description());
-        if (!changes.isActive() && existing.getStatus() == QuizStatus.PUBLISHED && quizResultRepository.existsByQuiz(existing)) {
+        if (!changes.isActive() && existing.getStatus() == QuizStatus.PUBLISHED
+                && (quizResultRepository.existsByQuiz(existing) || attempts.existsByQuizId(quizId))) {
             // Same rule as the new quiz builder: a quiz students have attempted cannot go back to draft.
             throw new ApiException(HttpStatus.CONFLICT, "QUIZ_HAS_ATTEMPTS",
                     "Students have already attempted this quiz, so it cannot go back to draft. Archive it instead.");
@@ -138,7 +142,7 @@ public class QuizServiceImpl implements QuizService {
     public void deleteQuiz(Long quizId) {
         QuizActor actor = actors.platform();
         Quiz existing = access.requireManageable(quizRepository.findById(quizId).orElse(null), quizId);
-        if (quizResultRepository.existsByQuiz(existing)) {
+        if (quizResultRepository.existsByQuiz(existing) || attempts.existsByQuizId(quizId)) {
             throw new ConflictException("Quiz already has student results and cannot be deleted. Unpublish it instead.");
         }
         // Before the bank, deleting a quiz deleted its questions: the platform questions used only by this quiz still go with it.

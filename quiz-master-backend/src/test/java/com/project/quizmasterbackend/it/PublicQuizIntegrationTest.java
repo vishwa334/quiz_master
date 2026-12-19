@@ -742,7 +742,10 @@ class PublicQuizIntegrationTest {
         post(c.token(), "/api/org/quizzes/" + engine + "/questions/new", Map.of("type", "MULTIPLE_CHOICE", "content", "Pick all " + uniq("x"), "options", List.of(
                 Map.of("text", "A", "correct", true), Map.of("text", "B", "correct", true), Map.of("text", "C", "correct", false))), 200);
         post(c.token(), "/api/org/quizzes/" + engine + "/publish", null, 200);
-        assertThat(get(user.token(), "/api/me/quizzes/" + publicSlug(engine) + "/status", 200).get("blockedReason").asText()).isEqualTo("REQUIRES_EXAM_ENGINE");
+        JsonNode engineStatus = get(user.token(), "/api/me/quizzes/" + publicSlug(engine) + "/status", 200);
+        assertThat(engineStatus.get("canStart").asBoolean()).isTrue(); // the exam engine takes every question type
+        assertThat(engineStatus.get("blockedReason").isNull()).isTrue();
+        assertThat(engineStatus.get("inProgressAttemptId").isNull()).isTrue();
         assertThat(get(null, "/api/public/quizzes/" + publicSlug(engine), 200).get("requiresExamEngine").asBoolean()).isTrue();
         assertThat(code(post(user.token(), "/api/quizResult/submit?quizId=" + engine, Map.of(), 409))).isEqualTo("REQUIRES_EXAM_ENGINE");
     }

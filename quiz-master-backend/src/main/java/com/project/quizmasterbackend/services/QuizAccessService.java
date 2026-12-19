@@ -9,7 +9,7 @@ import com.project.quizmasterbackend.models.QuizVisibility;
 import com.project.quizmasterbackend.repository.OrganisationRepository;
 import com.project.quizmasterbackend.repository.QuizAssignmentRepository;
 import com.project.quizmasterbackend.repository.QuizQuestionRepository;
-import com.project.quizmasterbackend.repository.QuizResultRepository;
+import com.project.quizmasterbackend.repository.QuizAttemptRepository;
 import com.project.quizmasterbackend.support.QuizAccessPolicy;
 import com.project.quizmasterbackend.support.QuizAccessPolicy.Access;
 import com.project.quizmasterbackend.tenant.PlatformOrganisation;
@@ -41,16 +41,16 @@ public class QuizAccessService {
 
     private final PlatformOrganisation platform;
     private final QuizAssignmentRepository assignments;
-    private final QuizResultRepository results;
+    private final QuizAttemptRepository attempts;
     private final QuizQuestionRepository links;
     private final OrganisationRepository organisations;
 
-    public QuizAccessService(PlatformOrganisation platform, QuizAssignmentRepository assignments, QuizResultRepository results,
+    public QuizAccessService(PlatformOrganisation platform, QuizAssignmentRepository assignments, QuizAttemptRepository attempts,
                              QuizQuestionRepository links, OrganisationRepository organisations) {
         this.organisations = organisations;
         this.platform = platform;
         this.assignments = assignments;
-        this.results = results;
+        this.attempts = attempts;
         this.links = links;
     }
 
@@ -100,11 +100,17 @@ public class QuizAccessService {
 
     /**
      * Start/submit checks for a participant: a paid public quiz (409 PAYMENT_REQUIRED until Phase 11), the exam window (409 EXAM_NOT_OPEN / EXAM_CLOSED), the attempt limit
-     * (409 ATTEMPTS_EXHAUSTED) and whether the old exam page can show every question (409 REQUIRES_EXAM_ENGINE).
+     * (409 ATTEMPTS_EXHAUSTED) and, for the old exam page only, whether it can show every question (409 REQUIRES_EXAM_ENGINE).
      * Staff previewing their own quiz are exempt. A submit is accepted until the window end plus the quiz duration,
      * because a student who started at the last minute still gets their time.
+     * The 3-argument form is the old exam page's rule (with the engine check); the exam engine itself calls the 4-argument form with legacyPage = false.
      */
     public void requireCanTake(Quiz quiz, Access access, boolean submitting) {
+        requireCanTake(quiz, access, submitting, true);
+    }
+
+    /** @param legacyPage true: the old exam page (one answer of four options, results shown at once), so a quiz it cannot show or that holds results is 409 REQUIRES_EXAM_ENGINE */
+    public void requireCanTake(Quiz quiz, Access access, boolean submitting, boolean legacyPage) {
         if (access == Access.STAFF) return;
         if (quiz.getVisibility() == QuizVisibility.PUBLIC && quiz.getPricePaise() > 0) {
             throw new ApiException(HttpStatus.CONFLICT, "PAYMENT_REQUIRED", "This quiz is paid; buying opens in a later release.",
@@ -126,7 +132,7 @@ public class QuizAccessService {
                         Map.of("maxAttempts", String.valueOf(quiz.getMaxAttempts()), "attemptsUsed", String.valueOf(used)));
             }
         }
-        if (!links.quizIdsNeedingEngine(List.of(quiz.getQuizId())).isEmpty()) {
+        if (legacyPage && (quiz.isHoldResults() || !links.quizIdsNeedingEngine(List.of(quiz.getQuizId())).isEmpty())) {
             throw new ApiException(HttpStatus.CONFLICT, "REQUIRES_EXAM_ENGINE", "This quiz opens with the new exam engine.");
         }
     }
@@ -148,6 +154,6 @@ public class QuizAccessService {
 
     public long attemptsUsed(long quizId) {
         QuizViewer v = viewer();
-        return v == null ? 0 : results.countByQuiz_QuizIdAndUserId(quizId, v.userId());
+        return v == null ? 0 : attempts.countByQuizIdAndUserId(quizId, v.userId());
     }
 }

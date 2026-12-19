@@ -115,7 +115,7 @@ public class CatalogViews {
                     q.getPublicSlug(), q.getPublicSlug() == null ? null : publicBaseUrl + "/quiz/" + q.getPublicSlug(),
                     CreatorSlugs.canChange(q.getPublicSlugChangedAt(), today),
                     nextChange == null || CreatorSlugs.canChange(q.getPublicSlugChangedAt(), today) ? null : nextChange.toString(),
-                    q.getFeaturedRank());
+                    q.getFeaturedRank(), q.isHoldResults());
         }).toList();
     }
 

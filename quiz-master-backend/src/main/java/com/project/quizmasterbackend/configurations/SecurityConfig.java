@@ -70,6 +70,9 @@ public class SecurityConfig {
                 .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
                 // Phase 6: quizzes and the question bank are managed by college staff, creators and the platform admin (never students).
                 .requestMatchers("/api/org/quizzes/**", "/api/org/questions/**").hasAnyAuthority("ADMIN", "ORG_COLLEGE_ADMIN", "ORG_TEACHER", "ORG_CREATOR")
+                // Phase 8: the exam engine. Attempts: any signed-in person on their own (ownership is checked per attempt); staff views of attempts.
+                .requestMatchers("/api/attempts", "/api/attempts/**").authenticated()
+                .requestMatchers("/api/org/attempts/**").hasAnyAuthority("ADMIN", "ORG_COLLEGE_ADMIN", "ORG_TEACHER", "ORG_CREATOR")
                 .requestMatchers("/api/categories/tree").authenticated()
                 .requestMatchers("/api/org/**").hasAnyAuthority("ORG_COLLEGE_ADMIN", "ORG_TEACHER", "ORG_STUDENT")
                 .requestMatchers(HttpMethod.GET, "/api/category/**", "/api/quiz/**", "/api/question/**").hasAnyAuthority("USER", "ADMIN")

@@ -30,12 +30,13 @@ public record QuizRequest(@Size(max = 400) String title,
                           Boolean shuffleOptions,
                           Long pricePaise,
                           @Size(max = 10) String currency,
-                          Long version) {
+                          Long version,
+                          Boolean holdResults) {
 
     public QuizRules.Settings toSettings() {
         return new QuizRules.Settings(title, slug, description, instructions, difficulty, visibility, durationMinutes,
                 startsAt, endsAt, maxAttempts, passMarks, Boolean.TRUE.equals(negativeMarking),
                 Boolean.TRUE.equals(shuffleQuestions), Boolean.TRUE.equals(shuffleOptions),
-                pricePaise == null ? 0 : pricePaise, currency);
+                pricePaise == null ? 0 : pricePaise, currency, Boolean.TRUE.equals(holdResults));
     }
 }
