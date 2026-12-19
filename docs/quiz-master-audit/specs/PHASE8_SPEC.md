@@ -33,3 +33,5 @@ Covers REQUIREMENTS_COVERAGE.md Phase 8 rows: M2 schedule/monitor attempts, teac
 
 ## 4. Tests
 Backend: AttemptScorer all types incl. negative, multi exact-set, short answer case rules, descriptive pending, overrides, floor at 0, BigDecimal; snapshot immunity to question edits; start/resume/one IN_PROGRESS; deadline enforcement + auto-submit job; answers validation; no correct flags leaked to student; evaluation range checks; publish + email queued once; hold_results; teacher scope; isolation 404s; legacy migration (counts preserved, legacy endpoints still return same data); events cap. Frontend RTL: each type input, autosave + retry + offline indicator, resume restores state, timer from server offset, integrity hook logs (simulated events), marking page validation, publish, resume button. Real-app boot with scheduling ON on it_test.
+
+Owner decision 2026-12-19: auto-marked results shown at submit send no email; the result email goes only when staff publish.
