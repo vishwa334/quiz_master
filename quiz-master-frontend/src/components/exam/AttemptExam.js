@@ -8,6 +8,7 @@ import ExamWatermark from "./ExamWatermark";
 import ExamResultPanel from "./ExamResultPanel";
 import useExamIntegrity, { enterFullscreen, fullscreenSupported, useEventBatcher } from "./useExamIntegrity";
 import examServices from "../../services/examServices";
+import BuyButton from "../payments/BuyButton";
 import useAutosave from "../../lib/useAutosave";
 import useSession from "../../lib/useSession";
 import { fullName } from "../../lib/session";
@@ -16,6 +17,7 @@ const HUMAN = {
   ATTEMPTS_EXHAUSTED: "You have used all your attempts for this quiz.",
   EXAM_NOT_OPEN: "This exam has not opened yet.",
   EXAM_CLOSED: "This exam is closed.",
+  PAYMENT_REQUIRED: "This quiz is paid. Buy it to start.",
   EMAIL_NOT_VERIFIED: "Please verify your email address before you start. Open the link we emailed you, or leave the exam and use \"Resend link\" in the yellow bar at the top of the app.",
 };
 
@@ -157,11 +159,13 @@ const AttemptExam = ({ quizId, attemptId, quizTitle }) => {
   const [phase, setPhase] = useState("GATE");
   const [attempt, setAttempt] = useState(null);
   const [error, setError] = useState(null);
+  const [errorCode, setErrorCode] = useState(null);
   const canFull = fullscreenSupported();
   const resuming = !!attemptId;
 
   const begin = async () => {
     setError(null);
+    setErrorCode(null);
     if (canFull) {
       // Never let a full-screen request that never settles (some embedded browsers) hold the exam back.
       try { await Promise.race([enterFullscreen(), new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* the overlay asks again once the exam is open */ }
@@ -174,6 +178,7 @@ const AttemptExam = ({ quizId, attemptId, quizTitle }) => {
     } catch (e) {
       const api = e && e.api;
       setError((api && (HUMAN[api.code] || api.message)) || "Could not start the quiz. Please try again.");
+      setErrorCode((api && api.code) || null);
       setPhase("ERROR");
       try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (x) { /* ignore */ }
     }
@@ -189,6 +194,7 @@ const AttemptExam = ({ quizId, attemptId, quizTitle }) => {
       <div className="mx-auto max-w-lg p-qm-6 text-center">
         <p role="alert" className="font-semibold text-qm-danger">{error}</p>
         <div className="mt-qm-4 flex justify-center gap-qm-3">
+          {errorCode === "PAYMENT_REQUIRED" && quizId && <BuyButton quizId={quizId} size="md" />}
           <Button variant="secondary" onClick={() => setPhase("GATE")}>Try again</Button>
           <Button variant="ghost" to="/my-exams">Back to my exams</Button>
         </div>

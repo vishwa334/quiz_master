@@ -9,7 +9,7 @@ import LoadingBlock from "../../components/ui/LoadingBlock";
 import useCreatorProfile, { completenessItems, completenessPercent, publicUrl } from "../../lib/creatorProfile";
 import usePageMeta from "../../lib/usePageMeta";
 
-/** Creator home: profile completeness, the public link, and what is coming next. */
+/** Creator home: profile completeness, the public link, and your quizzes and earnings. */
 const CreatorDashboardPage = () => {
   usePageMeta("Creator dashboard");
   const { profile, loading, error, reload } = useCreatorProfile();
@@ -50,11 +50,13 @@ const CreatorDashboardPage = () => {
             </Card>
             <Card>
               <h2 className="text-lg font-bold">Quizzes</h2>
-              <p className="mt-2 text-qm-muted-text">Quizzes are coming soon. You will be able to publish your own quizzes from here.</p>
+              <p className="mt-2 text-qm-muted-text">Build and publish your own quizzes, free or paid.</p>
+              <Button className="mt-qm-3" size="sm" variant="secondary" to="/manage/quizzes">Manage quizzes</Button>
             </Card>
             <Card>
-              <h2 className="text-lg font-bold">Payouts</h2>
-              <p className="mt-2 text-qm-muted-text">Payouts: set up in a later release. Nothing is needed from you now.</p>
+              <h2 className="text-lg font-bold">Earnings and payouts</h2>
+              <p className="mt-2 text-qm-muted-text">See what your paid quizzes earned and connect your payout account.</p>
+              <Button className="mt-qm-3" size="sm" variant="secondary" to="/creator/earnings">Open earnings</Button>
             </Card>
           </div>
         )}

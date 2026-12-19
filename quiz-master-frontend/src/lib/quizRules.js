@@ -39,6 +39,7 @@ export const ERROR_TEXT = {
   QUIZ_PUBLISHED: "Unpublish this quiz first, then edit its questions.",
   QUESTION_IN_PUBLISHED_QUIZ: "This question is in a published quiz. Duplicate it to edit a copy, or unpublish the quiz first.",
   STALE_QUIZ: "Someone else changed this quiz. Reload the page and try again.",
+  PAYOUT_ACCOUNT_REQUIRED: "Connect your payout account before you publish a paid quiz. Open Earnings to connect payouts.",
 };
 /** Friendly message for an API failure (`error.api`). */
 export const apiMessage = (api, fallback = "That did not work. Please try again.") => (api && (ERROR_TEXT[api.code] || api.message)) || fallback;

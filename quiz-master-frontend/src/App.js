@@ -83,6 +83,14 @@ import AdminEmailTemplateEditorPage from "./pages/admin/AdminEmailTemplateEditor
 import AdminNotificationSettingsPage from "./pages/admin/AdminNotificationSettingsPage";
 import AdminContactMessagesPage from "./pages/admin/AdminContactMessagesPage";
 import ChooseWorkspacePage from "./pages/ChooseWorkspacePage";
+import PaymentReturnPage from "./pages/payments/PaymentReturnPage";
+import MyPurchasesPage from "./pages/payments/MyPurchasesPage";
+import CreatorEarningsPage from "./pages/creator/CreatorEarningsPage";
+import AdminPaymentsPage from "./pages/admin/payments/AdminPaymentsPage";
+import AdminRefundsPage from "./pages/admin/payments/AdminRefundsPage";
+import AdminCommissionPage from "./pages/admin/payments/AdminCommissionPage";
+import AdminFinancePage from "./pages/admin/payments/AdminFinancePage";
+import AdminSettlementsPage from "./pages/admin/payments/AdminSettlementsPage";
 import { setApiNavigator } from "./services/apiClient";
 
 
@@ -146,6 +154,8 @@ const App = () => {
           <Route path="/results/:attemptId" element={<ResultCardPage />} />
           <Route path="/results/:attemptId/review" element={<ReviewPage />} />
           <Route path="/my-certificates" element={<MyCertificatesPage />} />
+          <Route path="/my-purchases" element={<MyPurchasesPage />} />
+          <Route path="/payments/:ref/return" element={<PaymentReturnPage />} />
         </Route>
 
         {/* The exam window: full screen, no app menu */}
@@ -187,6 +197,11 @@ const App = () => {
           <Route path="/admin/website" element={<WebsiteContentPage />} />
           <Route path="/admin/all-quizzes" element={<AllQuizzesPage />} />
           <Route path="/admin/featured-quizzes" element={<AdminFeaturedQuizzesPage />} />
+          <Route path="/admin/payments" element={<AdminPaymentsPage />} />
+          <Route path="/admin/refunds" element={<AdminRefundsPage />} />
+          <Route path="/admin/commission" element={<AdminCommissionPage />} />
+          <Route path="/admin/finance" element={<AdminFinancePage />} />
+          <Route path="/admin/settlements" element={<AdminSettlementsPage />} />
           <Route path="/manage/categories" element={<CategoryTreePage />} />
           <Route path="/adminProfile" element={<AdminProfilePage />} />
           <Route path="/adminCategories" element={<AdminCategoriesPage />} />
@@ -219,6 +234,7 @@ const App = () => {
           <Route path="/creator/dashboard" element={<CreatorDashboardPage />} />
           <Route path="/creator/profile" element={<CreatorProfilePage />} />
           <Route path="/creator/link" element={<CreatorLinkPage />} />
+          <Route path="/creator/earnings" element={<CreatorEarningsPage />} />
         </Route>
 
         {/* Teacher */}
