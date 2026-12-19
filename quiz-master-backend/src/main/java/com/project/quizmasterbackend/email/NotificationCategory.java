@@ -19,7 +19,8 @@ public enum NotificationCategory {
     INVITE("Invitations and welcome", "Needed to join a college or workspace", true),
     RESULT_PUBLISHED("Result published", "Your result, with the result card PDF", true),
     CERTIFICATE_ISSUED("Certificate issued", "Your certificate, with the PDF", true),
-    SECURITY_NOTICE("Security notices", "Alerts about your account", true);
+    SECURITY_NOTICE("Security notices", "Alerts about your account", true),
+    PAYMENT_NOTICE("Payments and refunds", "Receipts, failed payments, refunds and payout account updates", true);
 
     private final String label;
     private final String description;

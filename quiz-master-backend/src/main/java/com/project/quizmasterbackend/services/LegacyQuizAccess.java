@@ -73,7 +73,7 @@ public class LegacyQuizAccess {
     public boolean listable(Quiz q) {
         Access a = accessOf(q);
         if (a == Access.STAFF) return true;
-        // A paid public quiz cannot be started yet (Phase 11), so the old lists keep hiding it as before.
+        // The old lists keep hiding paid public quizzes (they are bought and taken through the public pages).
         if (q.getVisibility() == com.project.quizmasterbackend.models.QuizVisibility.PUBLIC && q.getPricePaise() > 0) return false;
         return QuizAccessPolicy.windowState(q, Instant.now()) == QuizAccessPolicy.WindowState.AVAILABLE;
     }

@@ -3,6 +3,7 @@ package com.project.quizmasterbackend.services;
 import com.project.quizmasterbackend.dto.QuizView;
 import com.project.quizmasterbackend.exceptions.ApiException;
 import com.project.quizmasterbackend.models.AuditAction;
+import com.project.quizmasterbackend.payments.PublishPayoutGuard;
 import com.project.quizmasterbackend.models.Question;
 import com.project.quizmasterbackend.models.Quiz;
 import com.project.quizmasterbackend.models.QuizQuestion;
@@ -45,11 +46,13 @@ public class QuizLifecycleService {
     private final CatalogViews views;
     private final PublicQuizEvents publicEvents;
     private final ExamNotifications examNotifications;
+    private final PublishPayoutGuard payoutGuard;
 
     public QuizLifecycleService(QuizManagementService management, QuizRepository quizzes, QuizQuestionRepository links,
                                 QuestionRepository questions, QuizResultRepository results, QuizAttemptRepository attempts, QuizAssignmentService assignments,
                                 AuditService audit, QuizActors actors, CatalogViews views, PublicQuizEvents publicEvents,
-                                ExamNotifications examNotifications) {
+                                ExamNotifications examNotifications, PublishPayoutGuard payoutGuard) {
+        this.payoutGuard = payoutGuard;
         this.examNotifications = examNotifications;
         this.publicEvents = publicEvents;
         this.management = management;
@@ -75,6 +78,7 @@ public class QuizLifecycleService {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "QUIZ_NOT_PUBLISHABLE",
                     "This quiz cannot be published yet: " + failures.size() + (failures.size() == 1 ? " thing needs" : " things need") + " fixing.", failures);
         }
+        payoutGuard.require(quiz, quiz.getPricePaise()); // 409 PAYOUT_ACCOUNT_REQUIRED: a creator's paid quiz needs a ready payout account under Stripe
         quiz.moveTo(QuizStatus.PUBLISHED);
         quizzes.save(quiz);
         audit.record(actor.author(), actor.organisationId(), AuditAction.QUIZ_PUBLISHED, "QUIZ", id, "title=" + quiz.getTitle());

@@ -6,6 +6,7 @@ import com.project.quizmasterbackend.models.MembershipRole;
 import com.project.quizmasterbackend.models.OrganisationStatus;
 import com.project.quizmasterbackend.models.Quiz;
 import com.project.quizmasterbackend.models.QuizVisibility;
+import com.project.quizmasterbackend.payments.PaymentRepository;
 import com.project.quizmasterbackend.repository.OrganisationRepository;
 import com.project.quizmasterbackend.repository.QuizAssignmentRepository;
 import com.project.quizmasterbackend.repository.QuizQuestionRepository;
@@ -45,10 +46,13 @@ public class QuizAccessService {
     private final QuizQuestionRepository links;
     private final OrganisationRepository organisations;
     private final EmailVerificationService verification;
+    private final PaymentRepository payments;
 
     public QuizAccessService(PlatformOrganisation platform, QuizAssignmentRepository assignments, QuizAttemptRepository attempts,
-                             QuizQuestionRepository links, OrganisationRepository organisations, EmailVerificationService verification) {
+                             QuizQuestionRepository links, OrganisationRepository organisations, EmailVerificationService verification,
+                             PaymentRepository payments) {
         this.verification = verification;
+        this.payments = payments;
         this.organisations = organisations;
         this.platform = platform;
         this.assignments = assignments;
@@ -101,7 +105,7 @@ public class QuizAccessService {
     // ---------------------------------------------------------------- taking a quiz
 
     /**
-     * Start/submit checks for a participant: a paid public quiz (409 PAYMENT_REQUIRED until Phase 11), the exam window (409 EXAM_NOT_OPEN / EXAM_CLOSED), the attempt limit
+     * Start/submit checks for a participant: a paid public quiz the person has not bought (409 PAYMENT_REQUIRED; a PAID or PARTIALLY_REFUNDED payment unlocks it, a full refund locks it again), the exam window (409 EXAM_NOT_OPEN / EXAM_CLOSED), the attempt limit
      * (409 ATTEMPTS_EXHAUSTED) and, for the old exam page only, whether it can show every question (409 REQUIRES_EXAM_ENGINE).
      * Staff previewing their own quiz are exempt. A submit is accepted until the window end plus the quiz duration,
      * because a student who started at the last minute still gets their time.
@@ -114,8 +118,8 @@ public class QuizAccessService {
     /** @param legacyPage true: the old exam page (one answer of four options, results shown at once), so a quiz it cannot show or that holds results is 409 REQUIRES_EXAM_ENGINE */
     public void requireCanTake(Quiz quiz, Access access, boolean submitting, boolean legacyPage) {
         if (access == Access.STAFF) return;
-        if (quiz.getVisibility() == QuizVisibility.PUBLIC && quiz.getPricePaise() > 0) {
-            throw new ApiException(HttpStatus.CONFLICT, "PAYMENT_REQUIRED", "This quiz is paid; buying opens in a later release.",
+        if (quiz.getVisibility() == QuizVisibility.PUBLIC && quiz.getPricePaise() > 0 && !purchased(quiz)) {
+            throw new ApiException(HttpStatus.CONFLICT, "PAYMENT_REQUIRED", "This quiz is paid. Buy it to start.",
                     Map.of("pricePaise", String.valueOf(quiz.getPricePaise()), "currency", quiz.getCurrency()));
         }
         Instant now = Instant.now();
@@ -158,6 +162,12 @@ public class QuizAccessService {
         } catch (ApiException e) {
             return false;
         }
+    }
+
+    /** True when the signed-in person owns the quiz: a payment of theirs for it is PAID or PARTIALLY_REFUNDED. */
+    private boolean purchased(Quiz quiz) {
+        QuizViewer v = viewer();
+        return v != null && v.userId() > 0 && payments.hasEntitlement(v.userId(), quiz.getQuizId());
     }
 
     private static boolean withinSubmitGrace(Quiz quiz, Instant now) {

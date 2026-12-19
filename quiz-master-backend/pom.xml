@@ -108,6 +108,12 @@
 			<artifactId>core</artifactId>
 			<version>3.5.4</version>
 		</dependency>
+		<!-- Phase 11: payments. Official Stripe library (29.x builds on Java 17); used only behind PaymentGateway so tests never reach the network. -->
+		<dependency>
+			<groupId>com.stripe</groupId>
+			<artifactId>stripe-java</artifactId>
+			<version>29.5.0</version>
+		</dependency>
 		<dependency>
 			<groupId>org.flywaydb</groupId>
 			<artifactId>flyway-core</artifactId>
