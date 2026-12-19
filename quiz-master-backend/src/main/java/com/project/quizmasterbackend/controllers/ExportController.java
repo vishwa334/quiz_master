@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.nio.charset.StandardCharsets;
 
 /** "My exports": the reports the signed-in person asked for that were big enough to be prepared in the background. Only the owner sees or downloads one. */
 @RestController
@@ -44,7 +43,7 @@ public class ExportController {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .header("X-Content-Type-Options", "nosniff")
-                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(d.fileName(), StandardCharsets.UTF_8).build().toString())
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(d.fileName()).build().toString())
                 .contentType(MediaType.parseMediaType(d.format().contentType()))
                 .contentLength(d.sizeBytes())
                 .body(d.resource());
