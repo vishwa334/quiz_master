@@ -1,0 +1,9 @@
+Subject: Your result is ready: {{quizTitle}}
+
+Hello {{recipientName}},
+
+The result of your attempt at "{{quizTitle}}" has been published.
+
+See your result here: {{resultsLink}}
+
+Quiz Master

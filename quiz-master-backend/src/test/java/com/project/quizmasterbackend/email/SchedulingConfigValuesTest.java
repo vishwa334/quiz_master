@@ -37,4 +37,27 @@ class SchedulingConfigValuesTest {
         assertTrue(m.find());
         assertDoesNotThrow(() -> Duration.parse(m.group(1)));
     }
+
+    @Test
+    void examAutoSubmitJobDelayDefaultsAreIsoDurations() throws Exception {
+        Scheduled s = com.project.quizmasterbackend.configurations.ExamAutoSubmitJob.class.getMethod("run").getAnnotation(Scheduled.class);
+        for (String value : new String[]{s.fixedDelayString(), s.initialDelayString()}) {
+            Matcher m = DEFAULT.matcher(value);
+            assertTrue(m.find(), "expected a ${key:default} placeholder in " + value);
+            assertDoesNotThrow(() -> Duration.parse(m.group(1)));
+        }
+    }
+
+    @Test
+    void applicationPropertiesExamDurationsAreIsoDurations() throws Exception {
+        Properties p = new Properties();
+        try (InputStream in = getClass().getResourceAsStream("/application.properties")) {
+            p.load(in);
+        }
+        for (String key : new String[]{"app.exam.auto-submit-interval", "app.exam.auto-submit-grace"}) {
+            Matcher m = DEFAULT.matcher(p.getProperty(key));
+            assertTrue(m.find(), key);
+            assertDoesNotThrow(() -> Duration.parse(m.group(1)));
+        }
+    }
 }

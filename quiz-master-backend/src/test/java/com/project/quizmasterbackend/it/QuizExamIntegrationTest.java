@@ -665,9 +665,11 @@ class QuizExamIntegrationTest {
         get(student.token(), "/api/quiz/" + quiz, 200);
         assertThat(get(adminToken, "/api/question/?quizId=" + quiz, 200)).hasSize(1);
         JsonNode card = examCard(student.token(), quiz);
+        // the exam engine takes every question type, so the card is startable; only the old endpoints keep refusing
         assertThat(card.get("engineRequired").asBoolean()).isTrue();
-        assertThat(card.get("canStart").asBoolean()).isFalse();
-        assertThat(card.get("blockedReason").asText()).isEqualTo("REQUIRES_EXAM_ENGINE");
+        assertThat(card.get("canStart").asBoolean()).isTrue();
+        assertThat(card.get("blockedReason").isNull()).isTrue();
+        assertThat(card.get("inProgressAttemptId").isNull()).isTrue();
     }
 
     @Test
@@ -726,7 +728,7 @@ class QuizExamIntegrationTest {
         window(upcoming, Instant.now().plus(Duration.ofDays(1)), Instant.now().plus(Duration.ofDays(2)));
         window(closed, Instant.now().minus(Duration.ofDays(2)), Instant.now().minus(Duration.ofDays(1)));
         jdbc.update("update quizzes set max_attempts = 1 where quiz_id = ?", limited);
-        jdbc.update("insert into quiz_results (user_id, total_obtained_marks, attempt_datetime, quiz_quiz_id) values (?, 5, '2026-12-18 10:00:00', ?)", student.userId(), limited);
+        post(student.token(), "/api/quizResult/submit?quizId=" + limited, Map.of(), 200); // one attempt used (through the old endpoint, now run by the engine)
         long platform = publishedQuiz(adminToken, "Platform exam " + uniq("q"));
         long platformPrivate = readyQuiz(adminToken, "Platform private " + uniq("q"));
 

@@ -13,6 +13,7 @@ import QuizSettingsTab from "../../components/quiz/builder/QuizSettingsTab";
 import QuizQuestionsTab, { toItems, toRequestList } from "../../components/quiz/builder/QuizQuestionsTab";
 import QuizAssignTab from "../../components/quiz/builder/QuizAssignTab";
 import QuizPreviewTab from "../../components/quiz/builder/QuizPreviewTab";
+import QuizAttemptsTab from "../../components/attempts/QuizAttemptsTab";
 import quizManageServices from "../../services/quizManageServices";
 import useSession from "../../lib/useSession";
 import useCategoryOptions from "../../lib/useCategoryOptions";
@@ -172,6 +173,7 @@ const QuizBuilder = () => {
     { id: "settings", label: "Settings", count: failureCount("settings") },
     ...(showAssign ? [{ id: "assign", label: "Assign" }] : []),
     { id: "preview", label: "Preview", disabled: isNew },
+    { id: "attempts", label: "Attempts", disabled: isNew || status === "DRAFT", title: status === "DRAFT" ? "Attempts appear once the quiz is published" : undefined },
   ];
   const active = tabs.find((t) => t.id === tab && !t.disabled) ? tab : "details";
 
@@ -242,6 +244,7 @@ const QuizBuilder = () => {
       )}
       {active === "assign" && <TabPanel id="assign"><QuizAssignTab quizId={quiz.id} published={status === "PUBLISHED"} /></TabPanel>}
       {active === "preview" && <TabPanel id="preview"><QuizPreviewTab quiz={quiz} items={items} /></TabPanel>}
+      {active === "attempts" && <TabPanel id="attempts"><QuizAttemptsTab quizId={quiz.id} /></TabPanel>}
       {lifecycle.dialogs}
     </div>
   );

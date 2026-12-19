@@ -23,6 +23,7 @@ import com.project.quizmasterbackend.repository.CategoryRepository;
 import com.project.quizmasterbackend.repository.CreatorProfileRepository;
 import com.project.quizmasterbackend.repository.OrganisationRepository;
 import com.project.quizmasterbackend.repository.PublicQuizRepository;
+import com.project.quizmasterbackend.repository.QuizAttemptRepository;
 import com.project.quizmasterbackend.repository.QuizQuestionRepository;
 import com.project.quizmasterbackend.repository.QuizRepository;
 import com.project.quizmasterbackend.support.QuizAccessPolicy;
@@ -69,11 +70,13 @@ public class PublicQuizService {
     private final PublicSlugService slugs;
     private final PublicHomeCache cache;
     private final QuizAccessService access;
+    private final QuizAttemptRepository attempts;
     private final String publicBaseUrl;
 
     public PublicQuizService(QuizRepository quizzes, PublicQuizRepository publicQuizzes, QuizQuestionRepository links,
                              OrganisationRepository organisations, CreatorProfileRepository profiles, CategoryRepository categories,
                              PublicQuizSearch search, PublicSlugService slugs, PublicHomeCache cache, QuizAccessService access,
+                             QuizAttemptRepository attempts,
                              @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
         this.quizzes = quizzes;
         this.publicQuizzes = publicQuizzes;
@@ -85,6 +88,7 @@ public class PublicQuizService {
         this.slugs = slugs;
         this.cache = cache;
         this.access = access;
+        this.attempts = attempts;
         this.publicBaseUrl = publicBaseUrl.replaceAll("/+$", "");
     }
 
@@ -240,19 +244,22 @@ public class PublicQuizService {
         if (a == Access.NONE) throw notFound();
         long used = access.attemptsUsed(q.getQuizId());
         String reason = null;
+        var viewer = access.viewer();
+        Long running = viewer == null ? null : attempts.runningOf(viewer.userId(), List.of(q.getQuizId()), Instant.now()).stream()
+                .map(r -> (Long) r[1]).findFirst().orElse(null);
         try {
-            access.requireCanTake(q, a, false);
+            // The exam engine takes every question type: no engine check. A running attempt can always be resumed.
+            if (running == null) access.requireCanTake(q, a, false, false);
         } catch (ApiException e) {
             reason = switch (e.code()) {
                 case "PAYMENT_REQUIRED" -> "PAYMENT_REQUIRED";
                 case "EXAM_NOT_OPEN", "EXAM_CLOSED" -> "WINDOW";
                 case "ATTEMPTS_EXHAUSTED" -> "ATTEMPTS";
-                case "REQUIRES_EXAM_ENGINE" -> "REQUIRES_EXAM_ENGINE";
                 default -> throw e;
             };
         }
         return new MyQuizStatusView(q.getQuizId(), q.getPublicSlug(), used, q.getMaxAttempts(), reason == null, reason,
-                QuizAccessPolicy.windowState(q, Instant.now()));
+                QuizAccessPolicy.windowState(q, Instant.now()), running);
     }
 
     // ---------------------------------------------------------------- pieces

@@ -19,7 +19,7 @@ const Tabs = ({ tabs, value, onChange, label = "Sections" }) => {
     }
   };
   return (
-    <div role="tablist" aria-label={label} onKeyDown={onKey} className="mb-qm-4 flex gap-1 overflow-x-auto border-b border-qm-border">
+    <div role="tablist" aria-label={label} onKeyDown={onKey} className="mb-qm-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-qm-border">
       {tabs.map((t) => (
         <button
           key={t.id}

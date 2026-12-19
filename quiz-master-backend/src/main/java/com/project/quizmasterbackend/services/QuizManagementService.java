@@ -209,6 +209,7 @@ public class QuizManagementService {
         copy.setNegativeMarking(source.isNegativeMarking());
         copy.setShuffleQuestions(source.isShuffleQuestions());
         copy.setShuffleOptions(source.isShuffleOptions());
+        copy.setHoldResults(source.isHoldResults());
         copy.setPricePaise(source.getPricePaise());
         copy.setCurrency(source.getCurrency());
         quizzes.save(copy);
@@ -330,6 +331,7 @@ public class QuizManagementService {
         quiz.setNegativeMarking(s.negativeMarking());
         quiz.setShuffleQuestions(s.shuffleQuestions());
         quiz.setShuffleOptions(s.shuffleOptions());
+        quiz.setHoldResults(s.holdResults());
         quiz.setPricePaise(s.pricePaise());
         quiz.setCurrency(s.currency());
         Long id = quiz.getQuizId();

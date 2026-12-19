@@ -17,6 +17,7 @@ export const formFromQuiz = (q, defaults = {}) => ({
   negativeMarking: q ? !!q.negativeMarking : false,
   shuffleQuestions: q ? !!q.shuffleQuestions : false,
   shuffleOptions: q ? !!q.shuffleOptions : false,
+  holdResults: q ? !!q.holdResults : false,
   price: q && q.pricePaise ? String(q.pricePaise / 100) : "",
   currency: q ? q.currency || "INR" : "INR",
 });
@@ -40,6 +41,7 @@ export const toQuizRequest = (f, version) => ({
   negativeMarking: !!f.negativeMarking,
   shuffleQuestions: !!f.shuffleQuestions,
   shuffleOptions: !!f.shuffleOptions,
+  holdResults: !!f.holdResults,
   pricePaise: f.price === "" ? 0 : Math.round(Number(f.price) * 100),
   currency: f.currency || "INR",
   version: version != null ? version : undefined,

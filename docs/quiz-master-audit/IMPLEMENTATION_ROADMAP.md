@@ -65,6 +65,7 @@ Self-registration as CREATOR creates personal INDIVIDUAL organisation; creator p
 `/quiz/{creator-slug}/{quiz-slug}`, explore, home, legal pages; public read APIs (no auth, published+public only, no answers); pre-rendered meta tags; responsive.
 
 ### Phase 8: Examination engine
+**Status 2026-12-19: done.** V13 exam engine: attempts with frozen question snapshot, autosave + resume with server clock, auto-submit job, all 5 types marked (multi-choice all-or-nothing, negative marking), teacher marking + publish (email on publish only), hold results, live monitor, integrity log (full screen, tab/blur, copy/paste/right-click, Print Screen, print, leave page) + watermark. Old results moved to published attempts.
 `quiz_attempt` (states NOT_STARTED→IN_PROGRESS→SUBMITTED|EXPIRED→EVALUATED→PUBLISHED; transitions by student, system timer, evaluator), `attempt_answer`, server deadline, autosave API, idempotent submit (unique attempt + version), resume, randomisation per attempt, scheduled expiry job; React: palette, next/prev, mark-for-review, server-synced timer.
 
 ### Phase 9: Results & report cards

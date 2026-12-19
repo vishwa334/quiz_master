@@ -76,3 +76,12 @@ h1, h2, h3, h4, h5, h6, .qm-heading {
 .list-group-item { border-color: var(--qm-border); }
 [class$="Page__content"], [class$="Page__container"] { color: var(--qm-text); }
 [class$="Page__content"] > h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; }
+
+/* Exam window (Phase 8): the questions cannot be selected, and nothing of the exam prints. */
+.qm-exam-root [data-testid="exam-content"] { -webkit-user-select: none; user-select: none; }
+.qm-exam-root input, .qm-exam-root textarea { -webkit-user-select: text; user-select: text; }
+.qm-exam-root img { -webkit-user-drag: none; }
+@media print {
+  .qm-exam-root, [data-testid="exam-watermark"] { display: none !important; }
+  body::before { content: "The exam cannot be printed."; display: block; font: 700 20px sans-serif; padding: 24px; }
+}

@@ -1,49 +1,36 @@
-import { fmtDateTime } from "../../lib/format";
-import React, { useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import { fetchQuizResult } from "../../actions/quizResultActions";
-import * as quizResultConstants from "../../constants/quizResultConstants";
+import React from "react";
 import PageHeader from "../../components/ui/PageHeader";
 import Button from "../../components/ui/Button";
 import CollectionView from "../../components/ui/CollectionView";
-import { quizFigures } from "../../components/ui/QuizCard";
+import ResultState from "../../components/exam/ResultState";
+import examServices from "../../services/examServices";
+import useCursorList from "../../lib/useCursorList";
+import { fmtDateTime } from "../../lib/format";
+import { resumeLink } from "../../lib/resumeLink";
 import usePageMeta from "../../lib/usePageMeta";
+import { useNavigate } from "react-router-dom";
+import { isLoggedIn } from "../../lib/session";
 
+/** A running attempt can be resumed until its deadline passes (then the server closes it). */
+const resumable = (a) => a.status === "IN_PROGRESS" && (!a.deadlineAt || new Date(a.deadlineAt).getTime() > Date.now());
+
+/** My results (/quizResults): every attempt with its state: In progress, Awaiting evaluation, Results held, or the score with Pass / Fail once published. */
 const UserQuizResultPage = () => {
   usePageMeta("My results");
-  const dispatch = useDispatch();
   const navigate = useNavigate();
+  const list = useCursorList(examServices.myAttempts, {}, { limit: 20 });
 
-  const [quizResults, setQuizResults] = useState(null);
-  const token = JSON.parse(localStorage.getItem("jwtToken"));
-  const user = JSON.parse(localStorage.getItem("user"));
-  const userId = user ? user.userId : null;
-
-  useEffect(() => {
-    if (quizResults == null)
-      fetchQuizResult(dispatch, userId, token).then((data) => {
-        if (data.type === quizResultConstants.FETCH_QUIZ_RESULT_SUCCESS) {
-          setQuizResults(data.payload);
-        } else {
-          setQuizResults([]);
-        }
-      });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    if (!localStorage.getItem("jwtToken")) navigate("/");
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  React.useEffect(() => {
+    if (!isLoggedIn()) navigate("/");
+  }, [navigate]);
 
   const columns = [
-    { key: "quiz", header: "Quiz", render: (r) => <span className="font-semibold">{r.quiz.title}</span> },
-    { key: "quizId", header: "Quiz Id", render: (r) => r.quiz.quizId },
-    { key: "category", header: "Category", render: (r) => (r.quiz.category ? r.quiz.category.title : "-") },
-    { key: "obtained", header: "Obtained marks", render: (r) => r.totalObtainedMarks },
-    { key: "total", header: "Total marks", render: (r) => quizFigures(r.quiz).marks },
-    { key: "date", header: "Date", render: (r) => fmtDateTime(r.attemptDatetime) },
+    { key: "quiz", header: "Quiz", render: (a) => <span className="font-semibold">{a.quizTitle}</span> },
+    { key: "attempt", header: "Attempt", render: (a) => `#${a.attemptNo}` },
+    { key: "result", header: "Result", render: (a) => <ResultState attempt={a} /> },
+    { key: "started", header: "Started", render: (a) => fmtDateTime(a.startedAt) },
+    { key: "submitted", header: "Submitted", render: (a) => fmtDateTime(a.submittedAt) },
+    { key: "actions", header: "Actions", render: (a) => (resumable(a) ? <Button size="sm" to={resumeLink(a.quizId, a.quizTitle, a.id)} aria-label={`Resume ${a.quizTitle}`}>Resume</Button> : null) },
   ];
 
   return (
@@ -54,9 +41,12 @@ const UserQuizResultPage = () => {
         defaultView="grid"
         caption="My results"
         columns={columns}
-        items={quizResults || []}
-        getKey={(r) => r.quizResId ?? `${r.quiz.quizId}-${r.attemptDatetime}`}
-        loading={quizResults === null}
+        items={list.items}
+        getKey={(a) => a.id}
+        loading={list.loading}
+        error={list.error}
+        hasMore={list.hasMore}
+        onLoadMore={list.loadMore}
         emptyTitle="No results to display"
         emptyText="Attempt any quiz and your result will show up here."
         emptyAction={<Button to="/quizzes">Browse quizzes</Button>}

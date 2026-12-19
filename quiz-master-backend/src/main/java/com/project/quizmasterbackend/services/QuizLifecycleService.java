@@ -10,6 +10,7 @@ import com.project.quizmasterbackend.models.QuizStatus;
 import com.project.quizmasterbackend.repository.QuestionRepository;
 import com.project.quizmasterbackend.repository.QuizQuestionRepository;
 import com.project.quizmasterbackend.repository.QuizRepository;
+import com.project.quizmasterbackend.repository.QuizAttemptRepository;
 import com.project.quizmasterbackend.repository.QuizResultRepository;
 import com.project.quizmasterbackend.support.QuizPublishChecks;
 import com.project.quizmasterbackend.tenant.QuizActor;
@@ -37,6 +38,7 @@ public class QuizLifecycleService {
     private final QuizQuestionRepository links;
     private final QuestionRepository questions;
     private final QuizResultRepository results;
+    private final QuizAttemptRepository attempts;
     private final QuizAssignmentService assignments;
     private final AuditService audit;
     private final QuizActors actors;
@@ -44,7 +46,7 @@ public class QuizLifecycleService {
     private final PublicQuizEvents publicEvents;
 
     public QuizLifecycleService(QuizManagementService management, QuizRepository quizzes, QuizQuestionRepository links,
-                                QuestionRepository questions, QuizResultRepository results, QuizAssignmentService assignments,
+                                QuestionRepository questions, QuizResultRepository results, QuizAttemptRepository attempts, QuizAssignmentService assignments,
                                 AuditService audit, QuizActors actors, CatalogViews views, PublicQuizEvents publicEvents) {
         this.publicEvents = publicEvents;
         this.management = management;
@@ -52,6 +54,7 @@ public class QuizLifecycleService {
         this.links = links;
         this.questions = questions;
         this.results = results;
+        this.attempts = attempts;
         this.assignments = assignments;
         this.audit = audit;
         this.actors = actors;
@@ -83,7 +86,7 @@ public class QuizLifecycleService {
         QuizActor actor = actors.current();
         Quiz quiz = editable(actor, id);
         if (quiz.getStatus() != QuizStatus.PUBLISHED) throw illegal(quiz.getStatus(), QuizStatus.DRAFT);
-        if (results.existsByQuiz(quiz)) {
+        if (results.existsByQuiz(quiz) || attempts.existsByQuizId(quiz.getQuizId())) {
             throw new ApiException(HttpStatus.CONFLICT, "QUIZ_HAS_ATTEMPTS",
                     "Students have already attempted this quiz, so it cannot go back to draft. Archive it instead.");
         }
