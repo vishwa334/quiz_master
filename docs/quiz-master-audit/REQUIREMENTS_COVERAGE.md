@@ -1,6 +1,6 @@
 # Requirements coverage: Modules 1–11 vs phases
 
-Last updated 2026-12-19 (Phase 8 close); 2026-12-19 (Phase 7 close); 2026-12-18 (Phase 6 close) ; 17:28 IST (Phase 5 close: verified in browser). Checked against the source on branch `feat/20261218-0008-phase5` (Phases 0–5 built) and IMPLEMENTATION_ROADMAP.md. Status per owner's scale: EXISTING / PARTIALLY IMPLEMENTED / MISSING / BROKEN / NEEDS IMPROVEMENT. "Phase" = where it was built or is planned. **NEW** = was not assigned to any phase before this check; now assigned.
+Last updated 2026-12-19 (Phase 9 close); 2026-12-19 (Phase 8 close); 2026-12-19 (Phase 7 close); 2026-12-18 (Phase 6 close) ; 17:28 IST (Phase 5 close: verified in browser). Checked against the source on branch `feat/20261218-0008-phase5` (Phases 0–5 built) and IMPLEMENTATION_ROADMAP.md. Status per owner's scale: EXISTING / PARTIALLY IMPLEMENTED / MISSING / BROKEN / NEEDS IMPROVEMENT. "Phase" = where it was built or is planned. **NEW** = was not assigned to any phase before this check; now assigned.
 
 ## Module 1: Platform administration
 | # | Feature | Status | Phase | Note |
@@ -39,12 +39,12 @@ Last updated 2026-12-19 (Phase 8 close); 2026-12-19 (Phase 7 close); 2026-12-18 
 | Department/teacher/student-wise results, download reports | MISSING | 13 | |
 | Report cards; send results by email | MISSING | 9, 10 | |
 | Teacher: quizzes, question banks, time limit, pass marks, negative marking | EXISTING | 6, 8 | Negative marking applied by the exam engine (8, browser-verified) |
-| Teacher: view attempts, evaluate descriptive, publish results, result cards, PDF | PARTIALLY | 8, 9 | View attempts, mark written answers, publish (8, browser-verified); result cards + PDF in 9 |
+| Teacher: view attempts, evaluate descriptive, publish results, result cards, PDF | EXISTING | 8, 9 | View, mark, publish (8); result card + PDF, staff preview, results summary, CSV, certificates (9, browser-verified) |
 | Teacher: tutorials, PDF notes, blogs, category-wise | MISSING | 12 | |
 | Teacher isolation (other college, unassigned students) | EXISTING | 3, 6 | Tested incl. quizzes and assignment scope |
 | Student: login, profile | EXISTING | 3 | |
 | Student: assigned/upcoming/completed exams, attempt | EXISTING | 6, 8 | All 5 question types, autosave, resume, integrity guards (8) |
-| Student: results, performance history | PARTIALLY | 1 → 9, 13 | Own results list exists |
+| Student: results, performance history | PARTIALLY | 9, 13 | Result card, PDF, answer review, certificates (9); performance analytics in 13 |
 | Student: result cards, certificates | MISSING | 9 | Certificates **NEW** in 9 |
 | Student: LMS view/download | MISSING | 12 | |
 | Student: exam notification emails | MISSING | 10 | Queue exists |
@@ -57,7 +57,7 @@ Last updated 2026-12-19 (Phase 8 close); 2026-12-19 (Phase 7 close); 2026-12-18 
 | Quizzes, questions, banks, difficulty, duration, attempts, pass marks | EXISTING | 6 |
 | Paid or free quizzes | PARTIALLY | 6 (price field done), 11 (payment) |
 | Publish publicly, share link, landing page `/quiz/{quiz}` (owner choice) with all listed fields, SEO | EXISTING | 7 (browser-verified; production proxy routing for meta pages in 15) |
-| Participants, attempts, results, reports, report cards | PARTIALLY | Attempts + results per quiz (8); report cards 9; reports 13 |
+| Participants, attempts, results, reports, report cards | PARTIALLY | Attempts + results (8); report cards, summary, CSV, student history (9); reports 13 |
 | Earnings reports, payment details | MISSING | 11 (placeholder card EXISTING in 5) |
 | Public creator profile page | EXISTING | 5 (extra, not in brief) |
 | Paid: pay before attempt; free: registration/attempt rules | PARTIALLY | Free: sign-up + attempt rules done (7); paid: 11 |
@@ -110,7 +110,7 @@ All MISSING → Phase 12: categories/subcategories (admin), tutorials (all field
 | 8 One user, many roles | EXISTING | 3, 5 |
 | 9 Audit trail admin + financial | EXISTING admin; financial in 11 | 3, 11 |
 | Entities: User, Role, College, Department, membership (teacher/student/creator) | EXISTING | 3, 5 |
-| Quiz, Question, Option (6); QuizAttempt, AttemptAnswer, AttemptEvent (8); Result card | PARTIALLY | 9 (result cards) |
+| Quiz, Question, Option (6); QuizAttempt, AttemptAnswer, AttemptEvent (8); Result card, Certificate, GradeScale (9) | EXISTING | 9 |
 | Tutorial, Blog, LearningNote | MISSING | 12 |
 | Payment, Transaction, Refund, CreatorEarning, Commission, Settlement | MISSING | 11 |
 | EmailNotification | EXISTING (email_outbox) | 4 |
@@ -146,7 +146,7 @@ All MISSING → Phase 12: categories/subcategories (admin), tutorials (all field
 |---|---|
 | Forgot password / password reset | Phase 10 (recommend pulling earlier: small, high user value) |
 | Email verification | Phase 10 |
-| Certificates | Phase 9 |
+| Certificates | Done in Phase 9 (manual issue, revoke, verify code) |
 | Platform settings screen | Phase 13 |
 | Admin-editable email templates | Phase 10 |
 | Change platform roles of a user | Phase 13 |
@@ -164,7 +164,7 @@ All MISSING → Phase 12: categories/subcategories (admin), tutorials (all field
 | 2 | College isolation | FULFILLED for built data (students, members, departments, imports, emails, audit) | TenantContext + org-scoped queries, other-college ids → 404, isolation tests (Phases 3–4). Private quizzes isolated by owner org since Phase 6 (tested); attempts/results isolation in 8–9 |
 | 3 | Individual independence | FULFILLED | Creator = own INDIVIDUAL workspace, no college/department (Phase 5) |
 | 4 | Financial accuracy (separate payments, commissions, earnings, refunds, payouts) | PLANNED | Phase 11: separate `payment`, `refund`, `creator_earning`, `commission_config`, `settlement` tables; demo payments flagged and excluded from earnings |
-| 5 | Result integrity (cards from verified, finalised records) | PLANNED | Phase 8 attempt state machine (SUBMITTED → EVALUATED → PUBLISHED); Phase 9 cards only from PUBLISHED results + verification id. Today's legacy scoring is server-side and owner-bound (Phase 1) but has no finalise step |
+| 5 | Result integrity (cards from verified, finalised records) | EXISTING (Phase 9) | Phase 8 attempt state machine (SUBMITTED → EVALUATED → PUBLISHED); Phase 9 cards only from PUBLISHED results + verification id. Today's legacy scoring is server-side and owner-bound (Phase 1) but has no finalise step |
 | 6 | Content ownership (teacher notes) | PARTIALLY | Ownership model exists for media (owner organisation, creators isolated, Phase 5); notes ownership + visibility rules in Phase 12 |
 | 7 | Email reliability | FULFILLED | Background scheduler, retries with backoff, backup provider, dedupe, never blocks the action (Phase 4) |
 | 8 | Public access rules for quizzes and learning materials | PARTIALLY | Quizzes FULFILLED (6–7: only PUBLIC+PUBLISHED of active owners, identical 404 otherwise, no answers exposed); learning materials in 12 |
@@ -177,3 +177,5 @@ All MISSING → Phase 12: categories/subcategories (admin), tutorials (all field
 | 2026-12-18 | Application-level API security: RSA + AES-256-GCM hybrid encryption, RSA-PSS signatures, client key management, replay protection, docs/security (owner master prompt) | 16 (new, after all existing phases) |
 | 2026-12-18 | Question images for college teachers/admins (only creators and platform admin have media storage today) | 12 (with LMS file storage) |
 | 2026-12-19 | Production: route /quiz/*, /creator/*, /explore, /sitemap.xml, /robots.txt to the backend meta pages; set public base URL and default share image | 15 |
+
+| Gap (Phase 9) | Real Quiz Master logo file for PDFs/cards (indigo QM mark used); PDF fonts for non-Latin names; public base URL + proxy-aware rate limit for /verify | OPEN | Logo: owner; fonts + URL/proxy: Phase 15 |
