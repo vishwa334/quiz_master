@@ -1,6 +1,6 @@
 import axios from "axios";
 import { authHeader } from "../lib/session";
-import { get } from "./apiClient";
+import { get, post } from "./apiClient";
 
 /** Turns an ApiError response into one readable message plus a field map. */
 export const readApiError = (error, fallback = "Something went wrong. Please try again.") => {
@@ -21,5 +21,8 @@ const switchOrganisation = async (organisationId) =>
 
 const applyCollege = async (application) => (await axios.post("/api/public/college-applications", application)).data;
 
-const accountServices = { fetchMe, changePassword, switchOrganisation, applyCollege, readApiError };
+/** Asks to change the sign-in email: the new address is only used after its verification link is opened. Resolves to {status, pendingEmail}. */
+const changeEmail = (newEmail, currentPassword) => post("/api/me/email", { newEmail, currentPassword });
+
+const accountServices = { fetchMe, changeEmail, changePassword, switchOrganisation, applyCollege, readApiError };
 export default accountServices;
