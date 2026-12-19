@@ -119,7 +119,7 @@ describe("Result card", () => {
   test("shows branding, student, exam, score, grade, Pass, verification code and a QR", () => {
     renderAt(<ResultCard card={card()} />);
     expect(screen.getByAltText("Demo College logo")).toHaveAttribute("src", "/media/logo.png");
-    expect(screen.getByAltText("Photo of Asha Rao")).toBeInTheDocument();
+    expect(screen.getByAltText("Asha Rao (student)")).toBeInTheDocument();
     ["Asha Rao", "R-101", "Physics", "Mixed Quiz", "Science > Physics", "#2", "Mr Teacher", "QM-7K3D-9XPA"].forEach((t) => expect(screen.getAllByText((_, el) => !!el && el.textContent === t).length).toBeGreaterThan(0));
     expect(screen.getByText("Published 2026-12-20")).toBeInTheDocument();
     expect(screen.getByText("42 / 50")).toBeInTheDocument();

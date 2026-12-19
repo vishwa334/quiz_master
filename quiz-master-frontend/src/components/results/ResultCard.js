@@ -35,7 +35,7 @@ const ResultCard = ({ card }) => {
         </div>
         <div className="flex items-center gap-qm-3">
           {student.photoUrl ? (
-            <img src={student.photoUrl} alt={`Photo of ${student.name}`} className="h-16 w-16 rounded-qm border border-qm-border object-cover object-center" />
+            <img src={student.photoUrl} alt={`${student.name} (student)`} className="h-16 w-16 rounded-qm border border-qm-border object-cover object-center" />
           ) : (
             <Avatar user={{ firstName: student.name, username: student.username }} size="lg" className="!rounded-qm" />
           )}
