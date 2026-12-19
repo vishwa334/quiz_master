@@ -44,12 +44,12 @@ class ProviderRegistryTest {
     }
 
     @Test
-    void cloudflareFailsStartupWithClearMessage() {
+    void cloudflareWithoutCredentialsFailsStartupWithClearMessage() {
         var dev = List.of(fake(MailProviderType.DEV));
         assertThatThrownBy(() -> new ProviderRegistry(dev, props("CLOUDFLARE", "")))
-                .isInstanceOf(IllegalStateException.class).hasMessageContaining("Cloudflare provider not available yet");
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("CLOUDFLARE_ACCOUNT_ID").hasMessageContaining("CLOUDFLARE_API_TOKEN");
         assertThatThrownBy(() -> new ProviderRegistry(dev, props("DEV", "cloudflare")))
-                .isInstanceOf(IllegalStateException.class).hasMessageContaining("Cloudflare provider not available yet");
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("MAIL_BACKUP_PROVIDER").hasMessageContaining("CLOUDFLARE_API_TOKEN");
     }
 
     @Test
