@@ -10,6 +10,7 @@ import LoadingBlock from "../components/ui/LoadingBlock";
 import ImageUploader from "../components/ui/ImageUploader";
 import Avatar from "../components/ui/Avatar";
 import NotificationPreferences from "../components/account/NotificationPreferences";
+import ChangeEmailForm from "../components/account/ChangeEmailForm";
 import accountServices from "../services/accountServices";
 import resultServices from "../services/resultServices";
 import orgServices from "../services/orgServices";
@@ -139,6 +140,13 @@ const ProfilePage = () => {
             </dl>
             <div className="mt-qm-4"><Button variant="secondary" to="/change-password">Change password</Button></div>
           </Card>
+        )}
+        {person && (
+          <ChangeEmailForm
+            currentEmail={person.email}
+            pendingEmail={me ? me.pendingEmail : null}
+            onRequested={(pendingEmail) => setMe((m) => (m ? { ...m, pendingEmail } : m))}
+          />
         )}
         {person && <NotificationPreferences />}
         {!isPlatformAdmin(person) && (
