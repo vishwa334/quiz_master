@@ -94,6 +94,8 @@ const UserQuizManualPage = () => {
           <li>The timer starts the moment you click Start quiz.</li>
           <li>When the time runs out, your answers are submitted for you.</li>
           <li>You can move between questions, change answers and mark questions to review before you submit.</li>
+          <li>The exam opens in full screen. Leaving full screen, switching tabs, copying, pasting and printing are blocked or recorded, and your teacher can see this.</li>
+          <li>Your answers save as you go. If you close the browser or lose your connection, open the quiz again to resume; the timer keeps running.</li>
         </ul>
       </Card>
 

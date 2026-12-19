@@ -18,17 +18,38 @@ export const PALETTE = {
 };
 export const PALETTE_ORDER = ["ANSWERED", "OPENED", "SKIPPED", "MARKED", "UNVISITED"];
 
-const hasAnswer = (v) => v !== undefined && v !== null && v !== "";
+/** An answer counts when it is a chosen option, a non-empty selection, or non-blank text. */
+const hasAnswer = (v) => {
+  if (v === undefined || v === null) return false;
+  if (Array.isArray(v)) return v.length > 0;
+  if (typeof v === "string") return v.trim() !== "";
+  return true;
+};
 
-/** quizIds: ordered question ids. The first question starts opened. */
-export const initialExam = (ids) => ({
-  ids: ids || [],
-  current: 0,
-  answers: {},
-  marked: {},
-  opened: ids && ids.length ? { [ids[0]]: true } : {},
-  passed: {},
-});
+/**
+ * ids: ordered question ids. The first question starts opened.
+ * `restore` (resume): {answers, marked, opened, current}; a question that was opened but is unanswered (and is not the one
+ * the student is on) shows as passed (red), exactly as it did before the page was closed.
+ */
+export const initialExam = (ids, restore) => {
+  const list = ids || [];
+  const base = {
+    ids: list,
+    current: 0,
+    answers: {},
+    marked: {},
+    opened: list.length ? { [list[0]]: true } : {},
+    passed: {},
+  };
+  if (!restore) return base;
+  const current = Math.max(0, Math.min(list.length - 1, restore.current || 0));
+  const answers = { ...(restore.answers || {}) };
+  Object.keys(answers).forEach((k) => { if (!hasAnswer(answers[k])) delete answers[k]; });
+  const opened = { ...(restore.opened || {}), ...(list.length ? { [list[current]]: true } : {}) };
+  const passed = {};
+  list.forEach((id, i) => { if (opened[id] && i !== current && !hasAnswer(answers[id])) passed[id] = true; });
+  return { ...base, current, answers, marked: { ...(restore.marked || {}) }, opened, passed };
+};
 
 /** Leaving `from` for another question: an unanswered one becomes "passed" (red). */
 const leave = (state, from, to) => {
@@ -55,6 +76,25 @@ export const examReducer = (state, action) => {
       const passed = { ...state.passed };
       delete passed[id];
       return { ...state, answers: { ...state.answers, [id]: action.value }, passed };
+    }
+    case "ANSWER_TEXT": {
+      // typing: a blank text is "no answer"; the question stays opened (yellow) rather than passed
+      const id = state.ids[state.current];
+      const answers = { ...state.answers };
+      if (typeof action.value === "string") answers[id] = action.value; // raw text kept, so the box never loses a space
+      else delete answers[id];
+      const passed = { ...state.passed };
+      if (hasAnswer(action.value)) delete passed[id];
+      return { ...state, answers, passed };
+    }
+    case "TOGGLE_OPTION": {
+      const id = state.ids[state.current];
+      const now = Array.isArray(state.answers[id]) ? state.answers[id] : [];
+      const next = now.includes(action.value) ? now.filter((v) => v !== action.value) : [...now, action.value];
+      const answers = { ...state.answers };
+      const passed = { ...state.passed };
+      if (next.length) { answers[id] = next; delete passed[id]; } else delete answers[id];
+      return { ...state, answers, passed };
     }
     case "CLEAR": {
       const id = state.ids[state.current];

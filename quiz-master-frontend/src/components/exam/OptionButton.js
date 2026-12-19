@@ -20,7 +20,8 @@ const OptionButton = ({ letter, text, selected = false, onSelect, disabled = fal
     <span
       aria-hidden="true"
       className={cx(
-        "flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-heading text-sm font-bold transition-colors",
+        "flex h-9 w-9 shrink-0 items-center justify-center font-heading text-sm font-bold transition-colors",
+        multi ? "rounded-md" : "rounded-full",
         selected ? "bg-qm-primary text-white" : "bg-slate-100 text-qm-muted-text group-hover:bg-indigo-100"
       )}
     >
