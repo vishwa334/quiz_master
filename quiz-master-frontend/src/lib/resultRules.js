@@ -44,7 +44,7 @@ export const timeTaken = (seconds) => {
   const s = seconds % 60;
   return m ? `${m} min ${s} s` : `${s} s`;
 };
-export const TYPE_LABEL = { MCQ_SINGLE: "Single choice", MCQ_MULTIPLE: "Multiple choice", TRUE_FALSE: "True / False", SHORT_ANSWER: "Short answer", DESCRIPTIVE: "Written answer" };
+export const TYPE_LABEL = { SINGLE_CHOICE: "Single choice", MULTIPLE_CHOICE: "Multiple choice", MCQ_SINGLE: "Single choice", MCQ_MULTIPLE: "Multiple choice", TRUE_FALSE: "True / False", SHORT_ANSWER: "Short answer", DESCRIPTIVE: "Written answer" };
 
 /** Staff may issue a certificate for a published, passed attempt that has none yet; revoke an issued one. */
 export const canIssue = (a) => a.status === "PUBLISHED" && a.passed === true && !a.certificateId;

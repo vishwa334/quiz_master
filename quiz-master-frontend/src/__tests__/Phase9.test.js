@@ -134,7 +134,7 @@ describe("Result card", () => {
     renderAt(<ResultCard card={card({ showGrades: false, branding: { type: "PLATFORM", name: "Quiz Master", logoUrl: null }, score: { ...card().score, grade: null, passed: false } })} />);
     expect(screen.queryByText("Grade")).not.toBeInTheDocument();
     expect(screen.getByText("Fail")).toBeInTheDocument();
-    expect(screen.getByAltText("Quiz Master logo")).toHaveAttribute("src", "/logo192.png");
+    expect(screen.getByRole("img", { name: "Quiz Master logo" })).toHaveTextContent("QM");
   });
 
   test("staff preview: banner, no verification code and no QR", () => {

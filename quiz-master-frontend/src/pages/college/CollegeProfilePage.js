@@ -78,7 +78,7 @@ const CollegeProfilePage = () => {
               label="Logo"
               round={false}
               imageUrl={college.logoUrl}
-              fallback={<img src="/logo192.png" alt="Quiz Master logo (used until you upload your own)" className="h-full w-full object-contain p-2" />}
+              fallback={<span role="img" aria-label="Quiz Master logo (used until you upload your own)" className="flex h-full w-full items-center justify-center bg-qm-primary font-heading text-2xl font-bold text-white">QM</span>}
               onUpload={resultServices.setLogo}
               onRemove={resultServices.removeLogo}
               onChange={(url) => setCollege((c) => ({ ...c, logoUrl: url || null }))}

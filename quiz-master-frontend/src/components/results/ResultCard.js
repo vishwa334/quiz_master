@@ -17,7 +17,6 @@ const Row = ({ label, children }) => (
 const ResultCard = ({ card }) => {
   const { branding, student, exam, score } = card;
   const preview = card.state === "PREVIEW";
-  const logo = branding.logoUrl || "/logo192.png";
   return (
     <article aria-label="Result card" className="qm-result-card mx-auto max-w-3xl rounded-qm border border-qm-border bg-qm-surface p-qm-6 shadow-qm-sm">
       {preview && (
@@ -27,7 +26,11 @@ const ResultCard = ({ card }) => {
       )}
       <header className="flex flex-wrap items-center justify-between gap-qm-3 border-b border-qm-border pb-qm-4">
         <div className="flex min-w-0 items-center gap-qm-3">
-          <img src={logo} alt={branding.logoUrl ? `${branding.name} logo` : "Quiz Master logo"} className="h-14 w-14 object-contain" />
+          {branding.logoUrl ? (
+            <img src={branding.logoUrl} alt={`${branding.name} logo`} className="h-14 w-14 object-contain" />
+          ) : (
+            <span role="img" aria-label="Quiz Master logo" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-qm bg-qm-primary font-heading text-lg font-bold text-white">QM</span>
+          )}
           <div className="min-w-0">
             <p className="font-heading text-lg font-bold text-qm-text">{branding.name || "Quiz Master"}</p>
             <p className="text-sm text-qm-muted-text">Result card</p>
