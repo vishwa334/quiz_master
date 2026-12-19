@@ -134,8 +134,8 @@ const ExamWindow = ({
 
   // Switching between the question and the review screen starts at the top of the content, never behind the sticky bar.
   useEffect(() => {
-    const main = document.getElementById("qm-main");
-    if (main && typeof main.scrollIntoView === "function") main.scrollIntoView({ block: "start" });
+    // Back to the top so the question header is never hidden under the sticky bar (its height varies by screen size).
+    if (typeof window.scrollTo === "function") { try { window.scrollTo({ top: 0 }); } catch (e) { /* jsdom */ } }
   }, [view]);
 
   const counts = paletteCounts(state);

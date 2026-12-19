@@ -30,7 +30,7 @@ const UserQuizResultPage = () => {
     { key: "result", header: "Result", render: (a) => <ResultState attempt={a} /> },
     { key: "started", header: "Started", render: (a) => fmtDateTime(a.startedAt) },
     { key: "submitted", header: "Submitted", render: (a) => fmtDateTime(a.submittedAt) },
-    { key: "actions", header: "Actions", render: (a) => (resumable(a) ? <Button size="sm" to={resumeLink(a.quizId, a.quizTitle, a.id)} aria-label={`Resume ${a.quizTitle}`}>Resume</Button> : <span className="text-qm-muted-text">-</span>) },
+    { key: "actions", header: "Actions", render: (a) => (resumable(a) ? <Button size="sm" to={resumeLink(a.quizId, a.quizTitle, a.id)} aria-label={`Resume ${a.quizTitle}`}>Resume</Button> : null) },
   ];
 
   return (

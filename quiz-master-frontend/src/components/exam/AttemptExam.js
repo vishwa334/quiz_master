@@ -161,7 +161,10 @@ const AttemptExam = ({ quizId, attemptId, quizTitle }) => {
 
   const begin = async () => {
     setError(null);
-    if (canFull) { try { await enterFullscreen(); } catch (e) { /* the overlay asks again once the exam is open */ } }
+    if (canFull) {
+      // Never let a full-screen request that never settles (some embedded browsers) hold the exam back.
+      try { await Promise.race([enterFullscreen(), new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* the overlay asks again once the exam is open */ }
+    }
     setPhase("LOADING");
     try {
       const view = quizId ? await examServices.startAttempt(quizId) : await examServices.getAttempt(attemptId);

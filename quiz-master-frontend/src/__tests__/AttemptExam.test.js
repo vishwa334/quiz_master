@@ -63,6 +63,24 @@ describe("starting", () => {
     expect(screen.getByTestId("exam-watermark")).toHaveTextContent("Asha Rao");
   });
 
+  test("a full-screen request that never answers does not hold the exam back (starts after 1.5 s)", async () => {
+    jest.useFakeTimers();
+    const el = document.documentElement;
+    el.requestFullscreen = jest.fn(() => new Promise(() => {}));
+    try {
+      examServices.startAttempt.mockResolvedValue(attempt());
+      renderExam();
+      await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Enter full screen to begin" })); });
+      expect(el.requestFullscreen).toHaveBeenCalled();
+      expect(examServices.startAttempt).not.toHaveBeenCalled();
+      await act(async () => { jest.advanceTimersByTime(1600); });
+      expect(examServices.startAttempt).toHaveBeenCalledWith("7");
+    } finally {
+      delete el.requestFullscreen;
+      jest.useRealTimers();
+    }
+  });
+
   test("a refusal from the server is shown with a way back", async () => {
     examServices.startAttempt.mockRejectedValue({ api: { code: "ATTEMPTS_EXHAUSTED", message: "x", status: 409 } });
     await begin();
