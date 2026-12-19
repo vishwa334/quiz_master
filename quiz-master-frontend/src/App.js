@@ -100,6 +100,11 @@ import LearnHubPage from "./pages/learning/LearnHubPage";
 import LearnListPage from "./pages/learning/LearnListPage";
 import LearnDetailPage from "./pages/learning/LearnDetailPage";
 import MemberLearningPage from "./pages/learning/MemberLearningPage";
+import DashboardPage from "./pages/analytics/DashboardPage";
+import { ReportCatalogPage, ReportPage } from "./pages/reports/ReportsPage";
+import MyExportsPage from "./pages/reports/MyExportsPage";
+import AdminPlatformSettingsPage from "./pages/admin/AdminPlatformSettingsPage";
+import { AdminDepartmentsPage, AdminTeachersPage, AdminStudentsPage } from "./pages/admin/AdminDirectoryPages";
 import { setApiNavigator } from "./services/apiClient";
 
 
@@ -171,6 +176,12 @@ const App = () => {
           <Route path="/my-certificates" element={<MyCertificatesPage />} />
           <Route path="/learning" element={<MemberLearningPage />} />
           <Route path="/my-purchases" element={<MyPurchasesPage />} />
+          {/* Phase 13: charts, reports and exports. Which ones a person may open is decided by the server from their role. */}
+          <Route path="/analytics" element={<DashboardPage />} />
+          <Route path="/analytics/:type" element={<DashboardPage />} />
+          <Route path="/reports" element={<ReportCatalogPage />} />
+          <Route path="/reports/:key" element={<ReportPage />} />
+          <Route path="/exports" element={<MyExportsPage />} />
           <Route path="/payments/:ref/return" element={<PaymentReturnPage />} />
         </Route>
 
@@ -215,6 +226,10 @@ const App = () => {
           <Route path="/admin/applications" element={<ApplicationsPage />} />
           <Route path="/admin/creators" element={<AdminCreatorsPage />} />
           <Route path="/admin/users" element={<AdminUsersPage />} />
+          <Route path="/admin/departments" element={<AdminDepartmentsPage />} />
+          <Route path="/admin/teachers" element={<AdminTeachersPage />} />
+          <Route path="/admin/students" element={<AdminStudentsPage />} />
+          <Route path="/admin/platform-settings" element={<AdminPlatformSettingsPage />} />
           <Route path="/admin/audit-log" element={<AdminAuditPage />} />
           <Route path="/admin/emails" element={<AdminEmailsPage />} />
           <Route path="/admin/email-settings" element={<AdminEmailSettingsPage />} />

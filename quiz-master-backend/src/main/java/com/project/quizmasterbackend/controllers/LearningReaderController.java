@@ -83,6 +83,22 @@ public class LearningReaderController {
                 .body(d.resource());
     }
 
+    /**
+     * The cover image of an item, with the same visibility check as the item (college and department covers are served only here, never by the
+     * open media address). Public items may be cached by anyone; the others only by the reader's own browser.
+     */
+    @GetMapping("/api/learning/items/{id}/cover")
+    public ResponseEntity<Resource> cover(@PathVariable long id) {
+        LearningReaderService.Cover c = reader.cover(id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(c.contentType()))
+                .contentLength(c.sizeBytes())
+                .cacheControl(c.open() ? CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic() : CacheControl.maxAge(Duration.ofMinutes(5)).cachePrivate())
+                .header("X-Content-Type-Options", "nosniff")
+                .header("Content-Security-Policy", "default-src 'none'; sandbox")
+                .body(c.resource());
+    }
+
     private static LearningSearch.Sort sort(String s) {
         if (s == null || s.isBlank()) return LearningSearch.Sort.LATEST;
         return switch (s.trim().toLowerCase(Locale.ROOT)) {

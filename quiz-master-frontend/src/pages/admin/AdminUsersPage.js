@@ -7,6 +7,7 @@ import FilterBar from "../../components/ui/FilterBar";
 import StatusBadge from "../../components/ui/StatusBadge";
 import ActionMenu from "../../components/ui/ActionMenu";
 import ConfirmModal from "../../components/ui/ConfirmModal";
+import PlatformRoleModal from "../../components/admin/PlatformRoleModal";
 import adminServices from "../../services/adminServices";
 import useCursorList from "../../lib/useCursorList";
 import useDebounced from "../../lib/useDebounced";
@@ -23,6 +24,7 @@ const AdminUsersPage = () => {
   const list = useCursorList(adminServices.listUsers, { q, status });
   const [pending, setPending] = useState(null); // { user, action }
   const [busy, setBusy] = useState(false);
+  const [roleUser, setRoleUser] = useState(null);
 
   const run = async () => {
     setBusy(true);
@@ -53,7 +55,10 @@ const AdminUsersPage = () => {
         return (
           <ActionMenu
             label={`Actions for ${u.username}`}
-            actions={[{ key: action, label: u.active ? "Suspend" : "Reactivate", danger: u.active, ariaLabel: `${u.active ? "Suspend" : "Reactivate"} ${u.username}`, onClick: () => setPending({ user: u, action }) }]}
+            actions={[
+              { key: action, label: u.active ? "Suspend" : "Reactivate", danger: u.active, ariaLabel: `${u.active ? "Suspend" : "Reactivate"} ${u.username}`, onClick: () => setPending({ user: u, action }) },
+              { key: "roles", label: "Change platform role", ariaLabel: `Change platform role of ${u.username}`, onClick: () => setRoleUser(u) },
+            ]}
           />
         );
       },
@@ -73,6 +78,15 @@ const AdminUsersPage = () => {
       </FilterBar>
       {list.error && <p role="alert" className="mb-qm-3 font-semibold text-qm-danger">{list.error}</p>}
       <CollectionView storageKey="admin-users" caption="Users" columns={columns} items={list.items} getKey={(u) => u.userId} loading={list.loading} hasMore={list.hasMore} onLoadMore={list.loadMore} emptyTitle="No users found" emptyText="Try a different search." />
+      <PlatformRoleModal
+        user={roleUser}
+        onClose={() => setRoleUser(null)}
+        onSaved={(updated) => {
+          list.replace(updated, (u) => u.userId);
+          toast.success(`${updated.username} is now ${(updated.roles || []).includes("ADMIN") ? "a platform administrator" : "a regular member"}`, { position: "top-center" });
+          setRoleUser(null);
+        }}
+      />
       <ConfirmModal
         open={!!pending}
         title={pending && pending.action === "suspend" ? `Suspend ${pending.user.username}?` : `Reactivate ${pending ? pending.user.username : ""}?`}

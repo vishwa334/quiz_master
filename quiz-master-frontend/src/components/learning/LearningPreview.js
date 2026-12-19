@@ -1,5 +1,6 @@
 import React from "react";
 import Badge from "../ui/Badge";
+import SecureImage from "../ui/SecureImage";
 import StatusBadge from "../ui/StatusBadge";
 import SafeHtml from "./SafeHtml";
 import { fmtDate } from "../../lib/format";
@@ -19,7 +20,7 @@ const LearningPreview = ({ item, revision }) => {
       </div>
       <h2 className="mt-qm-2 text-2xl font-bold">{v.title}</h2>
       <p className="text-sm text-qm-muted-text">By {item.ownerName || item.authorName}{item.submittedAt ? ` | submitted ${fmtDate(revision ? revision.submittedAt : item.submittedAt)}` : ""}</p>
-      {v.coverUrl && <img src={v.coverUrl} alt="" className="mt-qm-3 max-h-60 w-full rounded-qm object-cover" />}
+      {v.coverUrl && <SecureImage src={v.coverUrl} alt="" className="mt-qm-3 max-h-60 w-full rounded-qm object-cover" />}
       {v.summary && <p className="mt-qm-3 text-qm-muted-text">{v.summary}</p>}
       {v.file && <p className="mt-qm-3 text-sm font-semibold">PDF: {v.file.originalName} ({fmtBytes(v.file.sizeBytes)}{v.file.pageCount ? `, ${v.file.pageCount} pages` : ""})</p>}
       {v.videoUrl && <p className="mt-qm-3 text-sm">Video: {v.videoUrl}</p>}

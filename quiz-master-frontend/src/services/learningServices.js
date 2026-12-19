@@ -69,6 +69,9 @@ const learningServices = {
   discardRevision: (id) => post(`${A}/${id}/revision/discard`),
   uploadFile: (id, file, onProgress) => putWithProgress(`${A}/${id}/file`, file, onProgress),
   uploadCover: (id, file) => putWithProgress(`${A}/${id}/cover`, file),
+  removeCover: (id) => del(`${A}/${id}/cover`),
+  /** College-only and department-only covers: fetched with the login token (an image tag cannot send it). */
+  coverBlob: (url) => getBlob(url),
   // admin
   reviewQueue: (params) => get(`${ADM}/review`, params),
   adminList: (params) => get(`${ADM}/items`, params),

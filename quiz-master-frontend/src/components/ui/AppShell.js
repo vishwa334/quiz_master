@@ -21,13 +21,22 @@ const GRADE_SCALE = { to: "/settings/grade-scale", label: "Grade scale" };
 const MY_PURCHASES = { to: "/my-purchases", label: "My purchases" };
 const LEARNING = { to: "/learning", label: "Learning" };
 const STUDIO = { to: "/studio/learning", label: "Learning studio" };
+const ANALYTICS = { to: "/analytics", label: "Charts" };
+const REPORTS = { to: "/reports", label: "Reports" };
+const MY_EXPORTS = { to: "/exports", label: "My exports" };
+const REPORTING = [ANALYTICS, REPORTS, MY_EXPORTS];
 const NAV = {
   PLATFORM_ADMIN: [
     { to: "/admin/dashboard", label: "Dashboard" },
+    ...REPORTING,
     { to: "/admin/colleges", label: "Colleges" },
     { to: "/admin/applications", label: "Applications" },
     { to: "/admin/creators", label: "Creators" },
     { to: "/admin/users", label: "Users" },
+    { to: "/admin/departments", label: "Departments" },
+    { to: "/admin/teachers", label: "Teachers" },
+    { to: "/admin/students", label: "Students" },
+    { to: "/admin/platform-settings", label: "Platform settings" },
     { to: "/admin/audit-log", label: "Audit log" },
     { to: "/admin/emails", label: "Email log" },
     { to: "/admin/email-settings", label: "Email settings" },
@@ -58,6 +67,7 @@ const NAV = {
   ],
   COLLEGE_ADMIN: [
     { to: "/college/dashboard", label: "Dashboard" },
+    ...REPORTING,
     { to: "/college/profile", label: "College profile" },
     { to: "/college/departments", label: "Departments" },
     { to: "/college/members", label: "Members" },
@@ -75,6 +85,7 @@ const NAV = {
   TEACHER: [
     { to: "/teacher/students", label: "My students" },
     { to: "/teacher/departments", label: "My departments" },
+    ...REPORTING,
     ...STAFF_QUIZ_NAV,
     ...QUIZ_NAV,
     STUDIO,
@@ -84,6 +95,7 @@ const NAV = {
   ],
   STUDENT: [
     { to: "/student/dashboard", label: "My college" },
+    ...REPORTING,
     MY_EXAMS,
     ...QUIZ_NAV,
     MY_CERTIFICATES,
@@ -94,6 +106,7 @@ const NAV = {
   ],
   CREATOR: [
     { to: "/creator/dashboard", label: "Dashboard" },
+    ...REPORTING,
     { to: "/creator/profile", label: "Creator profile" },
     { to: "/creator/link", label: "Public link" },
     { to: "/creator/earnings", label: "Earnings" },
@@ -106,6 +119,7 @@ const NAV = {
   ],
   OTHER: [
     { to: "/profile", label: "My profile" },
+    ...REPORTING,
     MY_EXAMS,
     ...QUIZ_NAV,
     MY_CERTIFICATES,

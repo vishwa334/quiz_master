@@ -1,0 +1,9 @@
+Subject: A new email address was requested for your Quiz Master account
+
+Hello {{recipientName}},
+
+On {{requestedOn}} someone signed in to your Quiz Master account and asked to change its email address to {{newEmailMasked}}.
+
+The change only happens when the link we sent to the new address is used. If this was you, nothing more to do. If it was not, sign in and change your password straight away, and tell your administrator: {{loginLink}}
+
+Quiz Master

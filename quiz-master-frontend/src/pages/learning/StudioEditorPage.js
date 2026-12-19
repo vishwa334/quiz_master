@@ -242,6 +242,7 @@ const StudioEditorPage = () => {
                   disabled={!editable}
                   fallback={<span className="flex h-full w-full items-center justify-center text-xs text-qm-muted-text">No cover</span>}
                   onUpload={async (file) => { const it = await learningServices.uploadCover(item.id, file); setItem(it); return { url: it.coverUrl }; }}
+                  onRemove={async () => { const it = await learningServices.removeCover(item.id); setItem(it); return { url: it.coverUrl }; }}
                 />
               </div>
               {kind === "NOTE" && <PdfUploader itemId={item.id} file={item.file} disabled={!can(item, "UPLOAD_FILE")} onUploaded={(it) => { setItem(it); toast.success("PDF uploaded.", { position: "top-center" }); }} />}

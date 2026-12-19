@@ -42,6 +42,13 @@ public class EmailAdminService {
     private final org.springframework.core.env.Environment env;
     private final EmailAttachmentRepository attachments;
     private final DevMailboxAttachmentRepository devAttachments;
+    private MailIdentity identity;
+
+    /** The sender saved on the platform settings screen (shown instead of the configured one when there is one). */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setIdentity(MailIdentity identity) {
+        this.identity = identity;
+    }
 
     public EmailAdminService(EmailOutboxRepository outbox, EmailAttemptRepository attempts, DevMailboxRepository devMailbox,
                              EmailService emails, ProviderRegistry registry, MailProperties properties,
@@ -132,7 +139,8 @@ public class EmailAdminService {
         }
         boolean scheduler = Boolean.parseBoolean(env.getProperty("app.scheduling.enabled", "true"));
         return new EmailConfigView(registry.primaryType().name(), registry.backupType() == null ? null : registry.backupType().name(),
-                properties.getFrom(), properties.getFromName(), properties.getPollInterval().toString(),
+                identity == null ? properties.getFrom() : identity.fromAddress(), identity == null ? properties.getFromName() : identity.fromName(),
+                properties.getPollInterval().toString(),
                 properties.getBatchSize(), Backoff.MAX_ATTEMPTS, scheduler, usage);
     }
 

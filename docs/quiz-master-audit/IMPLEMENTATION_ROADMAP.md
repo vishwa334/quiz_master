@@ -93,6 +93,7 @@ Common: `payment` state machine (CREATED → PENDING → PAID | FAILED | CANCELL
 Category tree, tutorials, blogs (rich text sanitised server-side), PDF notes with `StorageService` (local/S3), magic-byte check, size limit, download counter, visibility rules.
 
 ### Phase 13: Dashboards, reports, exports
+**Status 2026-12-20: DONE** (V18; backend 569, frontend 396 tests; merged to local devp).
 **Added 2026-12-18 (coverage check):** platform settings screen, change a user's platform roles, read-only platform-wide views of departments/teachers/students.
 Role dashboards (Admin 15 metrics, college, teacher, creator, student); filters; CSV/Excel (Apache POI)/PDF exports; cursor pagination; tenant isolation tests.
 

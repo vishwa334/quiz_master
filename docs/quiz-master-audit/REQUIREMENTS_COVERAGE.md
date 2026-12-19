@@ -6,7 +6,7 @@ Last updated 2026-12-19 (Phase 12 close); 2026-12-19 (Phase 11 close); 2026-12-1
 | # | Feature | Status | Phase | Note |
 |---|---|---|---|---|
 | 1 | Admin login | EXISTING | 1–3 | |
-| 2 | Admin dashboard | PARTIALLY | 3 → 13 | Colleges/applications/users counts only; full metrics list in 13 |
+| 2 | Admin dashboard | EXISTING | 3 → 13 | Full 15-metric platform dashboard with charts (13) |
 | 3 | Manage colleges | EXISTING | 3 | Create, approve, reject, suspend, reactivate |
 | 4 | Manage individual creators | EXISTING | 5 | List, suspend, reactivate |
 | 5 | Manage teachers (platform-wide) | PARTIALLY | 3 → 13 | Via users list + college detail; per-college teacher drill-down view in 13 |
@@ -22,10 +22,10 @@ Last updated 2026-12-19 (Phase 12 close); 2026-12-19 (Phase 11 close); 2026-12-1
 | 15 | Refunds and transactions | EXISTING | 11 | |
 | 16 | Email templates and notifications | PARTIALLY | 4 → 10 | Templates are files; admin-editable templates **NEW** in 10; email log/retry EXISTING |
 | 17 | Platform settings | MISSING | **NEW** → 13 | Settings screen (sender name, commission default, feature flags) |
-| 18 | Reports and analytics | MISSING | 13 | |
+| 18 | Reports and analytics | EXISTING | 13 | 11 reports, role-scoped, cursor-paged |
 | 19 | Activate/deactivate/suspend accounts | EXISTING | 3, 5 | Users, colleges, creators |
 | 20 | Platform activity logs | EXISTING | 3 | Audit log with filters |
-| D | Dashboard metrics (15 listed) | MISSING except colleges/users | 13 | Needs quizzes/attempts/payments data from 6, 8, 11 |
+| D | Dashboard metrics (15 listed) | EXISTING | 13 | Needs quizzes/attempts/payments data from 6, 8, 11 |
 | — | Monitor without touching tenant data | EXISTING | 3 | Platform admin has no college role; read-only views |
 
 ## Module 2: College / institution
@@ -36,7 +36,7 @@ Last updated 2026-12-19 (Phase 12 close); 2026-12-19 (Phase 11 close); 2026-12-1
 | College profile, departments, teachers, students, assignments | EXISTING | 3, 4, 4f | Incl. CSV import, bulk, edit, remove |
 | Create/manage college quizzes; assign to departments/students | EXISTING | 6 | Builder + assignments + emails |
 | Schedule examinations, monitor attempts | EXISTING | 6, 8 | Exam window + limits (6); attempts list, live monitor, integrity log (8) |
-| Department/teacher/student-wise results, download reports | MISSING | 13 | |
+| Department/teacher/student-wise results, download reports | EXISTING | 13 | results-by-department/teacher, student-history; CSV/Excel/PDF |
 | Report cards; send results by email | EXISTING | 9, 10 | Result email carries the PDF + link |
 | Teacher: quizzes, question banks, time limit, pass marks, negative marking | EXISTING | 6, 8 | Negative marking applied by the exam engine (8, browser-verified) |
 | Teacher: view attempts, evaluate descriptive, publish results, result cards, PDF | EXISTING | 8, 9 | View, mark, publish (8); result card + PDF, staff preview, results summary, CSV, certificates (9, browser-verified) |
@@ -44,7 +44,7 @@ Last updated 2026-12-19 (Phase 12 close); 2026-12-19 (Phase 11 close); 2026-12-1
 | Teacher isolation (other college, unassigned students) | EXISTING | 3, 6 | Tested incl. quizzes and assignment scope |
 | Student: login, profile | EXISTING | 3 | |
 | Student: assigned/upcoming/completed exams, attempt | EXISTING | 6, 8 | All 5 question types, autosave, resume, integrity guards (8) |
-| Student: results, performance history | PARTIALLY | 9, 13 | Result card, PDF, answer review, certificates (9); performance analytics in 13 |
+| Student: results, performance history | EXISTING | 9, 13 | Result card, PDF, answer review, certificates (9); performance analytics in 13 |
 | Student: result cards, certificates | MISSING | 9 | Certificates **NEW** in 9 |
 | Student: LMS view/download | EXISTING | 12 | Learning feed + downloads (browser/API verified on dev) |
 | Student: exam notification emails | EXISTING | 10 | |
@@ -57,7 +57,7 @@ Last updated 2026-12-19 (Phase 12 close); 2026-12-19 (Phase 11 close); 2026-12-1
 | Quizzes, questions, banks, difficulty, duration, attempts, pass marks | EXISTING | 6 |
 | Paid or free quizzes | EXISTING | 6, 11 |
 | Publish publicly, share link, landing page `/quiz/{quiz}` (owner choice) with all listed fields, SEO | EXISTING | 7 (browser-verified; production proxy routing for meta pages in 15) |
-| Participants, attempts, results, reports, report cards | PARTIALLY | Attempts + results (8); report cards, summary, CSV, student history (9); reports 13 |
+| Participants, attempts, results, reports, report cards | EXISTING | Attempts + results (8); report cards, summary, CSV, student history (9); reports 13 |
 | Earnings reports, payment details | EXISTING | 11 |
 | Public creator profile page | EXISTING | 5 (extra, not in brief) |
 | Paid: pay before attempt; free: registration/attempt rules | PARTIALLY | Free: sign-up + attempt rules done (7); paid: 11 |
@@ -69,7 +69,7 @@ Last updated 2026-12-19 (Phase 12 close); 2026-12-19 (Phase 11 close); 2026-12-1
 | Gateway for India | DECIDED | 11 | Owner chose **Stripe + demo fallback**. ⚠ Stripe India: UPI/netbanking support and onboarding are restricted — brief asked for UPI, cards, netbanking. Re-confirm before Phase 11 (Razorpay/Cashfree support all three natively). |
 | Status, history, failed, refunds, transaction ids, receipts | EXISTING | 11 | |
 | Webhook verification, idempotency, duplicate prevention, backend verification | EXISTING | 11 | Designed in roadmap |
-| Configurable commission, earnings, settlements, refund deductions, dashboards | PARTIALLY | 11, 13 | |
+| Configurable commission, earnings, settlements, refund deductions, dashboards | EXISTING | 11, 13 | |
 | Marketplace/split payouts, KYC, tax analysis | PARTIALLY | 11 | Stripe Connect; owner legal/tax input |
 | Subscription model evaluation | EXISTING (decision) | 11 | Recommend start with per-quiz payments only |
 
@@ -78,8 +78,8 @@ Last updated 2026-12-19 (Phase 12 close); 2026-12-19 (Phase 11 close); 2026-12-1
 |---|---|---|---|
 | Accurate calculation and storage | EXISTING | 8 (9 shows it) | Per-question marks, negative marking, correct/wrong/unattempted/pending counts, time taken, frozen question snapshot (8) |
 | Result card with all 20 fields, preview, PDF, print, verification id | MISSING | 9 | Logo + grading scheme from owner |
-| Reports per role (admin, college, teacher, creator) | MISSING | 13 | |
-| PDF / Excel / CSV export with 9 filters | MISSING | 13 | CSV export pattern EXISTING (imports) |
+| Reports per role (admin, college, teacher, creator) | EXISTING | 13 | Tenant-isolation matrix tests |
+| PDF / Excel / CSV export with 9 filters | EXISTING | 13 | CSV export pattern EXISTING (imports) |
 
 ## Module 6: Email and notifications
 | Feature | Status | Phase | Note |
@@ -147,10 +147,10 @@ EXISTING (Phase 12, 2026-12-19) — was all MISSING: categories/subcategories (a
 | Forgot password / password reset | Done in Phase 10 |
 | Email verification | Done in Phase 10 |
 | Certificates | Done in Phase 9 (manual issue, revoke, verify code) |
-| Platform settings screen | Phase 13 |
+| Platform settings screen | Phase 13 — DONE |
 | Admin-editable email templates | Done in Phase 10 |
-| Change platform roles of a user | Phase 13 |
-| Platform-wide read-only department/teacher/student views | Phase 13 |
+| Change platform roles of a user | Phase 13 — DONE (own-admin and last-admin safeguards) |
+| Platform-wide read-only department/teacher/student views | Phase 13 — DONE |
 | Subscription model evaluation | Done in Phase 11: per-quiz payments only for now |
 | Email attachments (PDF) | Done in Phase 10 |
 | Contact form enable | Done in Phase 10 |
@@ -179,6 +179,8 @@ EXISTING (Phase 12, 2026-12-19) — was all MISSING: categories/subcategories (a
 | 2026-12-19 | Production: route /quiz/*, /creator/*, /explore, /sitemap.xml, /robots.txt to the backend meta pages; set public base URL and default share image | 15 |
 
 | Gap (Phase 9) | Real Quiz Master logo file for PDFs/cards (indigo QM mark used); PDF fonts for non-Latin names; public base URL + proxy-aware rate limit for /verify | OPEN | Logo: owner; fonts + URL/proxy: Phase 15 |
-| Gap (Phase 10) | Self-service change of own email address (re-verification exists only via college-admin member edit); queue-after-commit for emails (currently in-transaction outbox) | OPEN | Phase 13/14 |
+| Gap (Phase 10) | Self-service change of own email address (re-verification exists only via college-admin member edit); queue-after-commit for emails (currently in-transaction outbox) | PARTLY CLOSED: change email done in 13; queue-after-commit open | Phase 13/14 | → 14
 | Gap (Phase 11) | Real Stripe test-mode run (checkout, webhook, refund, Connect) not yet executed — needs owner test keys; tax/GST invoicing + legal review; dashboards in 13 | OPEN | Owner keys; 13; 15 |
-| Gap (Phase 12) | Cover image removal endpoint; admin site-content switch for home learning rows (schema has no `learning` section; rows shown by default); cover URLs of college-only items reachable by exact key | OPEN | Phase 13/14 |
+| Gap (Phase 12) | Cover image removal endpoint; admin site-content switch for home learning rows (schema has no `learning` section; rows shown by default); cover URLs of college-only items reachable by exact key | CLOSED in 13 (remove cover, home rows switch, visibility-checked cover endpoint) | Phase 13/14 |
+
+| Gap (Phase 13) | PDF exports print non-Latin characters as "?" (needs embedded Unicode font); report filters not bookmarkable; ID number boxes instead of pickers for college/teacher/quiz/student filters; export-ready email cannot be switched off; new time indexes not checked with EXPLAIN on large data | OPEN | Owner decision; 14 (indexes) |

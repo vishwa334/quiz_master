@@ -79,7 +79,16 @@ public class LearningRevisions {
     /** Puts a new cover into a revision, removing the pending one it replaces. */
     public void setCover(LearningRevision r, MediaAsset cover) {
         if (r.getCoverMediaId() != null) assets.findById(r.getCoverMediaId()).ifPresent(media::deleteAsset);
-        r.setCoverMediaId(cover.getId());
+        r.setCoverMediaId(cover == null ? null : cover.getId());
+        r.setRemoveCover(false);
+        r.setUpdatedAt(Instant.now());
+    }
+
+    /** Asks for the live cover to go: drops a pending replacement cover and marks the revision as a removal. */
+    public void markCoverRemoval(LearningRevision r) {
+        if (r.getCoverMediaId() != null) assets.findById(r.getCoverMediaId()).ifPresent(media::deleteAsset);
+        r.setCoverMediaId(null);
+        r.setRemoveCover(true);
         r.setUpdatedAt(Instant.now());
     }
 
@@ -87,7 +96,7 @@ public class LearningRevisions {
     public static boolean sameAsLive(LearningRevision r, LearningItem item) {
         return java.util.Objects.equals(r.getTitle(), item.getTitle()) && java.util.Objects.equals(r.getSummary(), item.getSummary())
                 && java.util.Objects.equals(r.getBodyHtml(), item.getBodyHtml()) && java.util.Objects.equals(r.getVideoUrl(), item.getVideoUrl())
-                && !r.hasFile() && r.getCoverMediaId() == null;
+                && !r.hasFile() && r.getCoverMediaId() == null && !r.isRemoveCover();
     }
 
     /** Moves the revision's content (and files) into the live item and closes the revision with the given final status. */
@@ -110,6 +119,11 @@ public class LearningRevisions {
             item.setCoverMediaId(r.getCoverMediaId());
             r.setCoverMediaId(null);
             if (old != null) assets.findById(old).ifPresent(media::deleteAsset);
+        } else if (r.isRemoveCover()) {
+            Long old = item.getCoverMediaId();
+            item.setCoverMediaId(null);
+            r.setRemoveCover(false);
+            if (old != null) assets.findById(old).ifPresent(media::deleteAsset);
         }
         item.setUpdatedAt(Instant.now());
         close(r, finalStatus, decidedBy, note);
@@ -127,6 +141,7 @@ public class LearningRevisions {
             assets.findById(r.getCoverMediaId()).ifPresent(media::deleteAsset);
             r.setCoverMediaId(null);
         }
+        r.setRemoveCover(false);
         close(r, finalStatus, decidedBy, note);
     }
 

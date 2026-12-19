@@ -1,5 +1,6 @@
 package com.project.quizmasterbackend.controllers;
 
+import com.project.quizmasterbackend.dto.ChangeEmailRequest;
 import com.project.quizmasterbackend.dto.ChangePasswordRequest;
 import com.project.quizmasterbackend.dto.CollegeApplicationRequest;
 import com.project.quizmasterbackend.dto.CollegeApplicationResponse;
@@ -9,8 +10,12 @@ import com.project.quizmasterbackend.dto.MembershipView;
 import com.project.quizmasterbackend.dto.SwitchOrganisationRequest;
 import com.project.quizmasterbackend.dto.SwitchOrganisationResponse;
 import com.project.quizmasterbackend.services.AccountService;
+import com.project.quizmasterbackend.services.EmailChangeService;
 import com.project.quizmasterbackend.services.OrganisationService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,6 +24,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
 /** Public application of a college, and the signed-in person's own account. */
 @RestController
 @RequestMapping("/api")
@@ -26,10 +33,12 @@ public class AccountController {
 
     private final AccountService accountService;
     private final OrganisationService organisationService;
+    private final EmailChangeService emailChange;
 
-    public AccountController(AccountService accountService, OrganisationService organisationService) {
+    public AccountController(AccountService accountService, OrganisationService organisationService, EmailChangeService emailChange) {
         this.accountService = accountService;
         this.organisationService = organisationService;
+        this.emailChange = emailChange;
     }
 
     /** Public: a college applies; the platform admin approves or rejects. */
@@ -49,6 +58,14 @@ public class AccountController {
     public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
         accountService.changePassword(request);
         return ResponseEntity.noContent().build();
+    }
+
+    /** Phase 13: change my own email address. The new address switches only after its link is used; the old address gets a notice. */
+    @PostMapping("/me/email")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Map<String, String>> changeEmail(@Valid @RequestBody ChangeEmailRequest request, HttpServletRequest http) {
+        String pending = emailChange.request(request.newEmail(), request.currentPassword(), http.getRemoteAddr());
+        return ResponseEntity.status(HttpStatus.ACCEPTED).cacheControl(CacheControl.noStore()).body(Map.of("status", "PENDING", "pendingEmail", pending));
     }
 
     @PostMapping("/me/memberships")

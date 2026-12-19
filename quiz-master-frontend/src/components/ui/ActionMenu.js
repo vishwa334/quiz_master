@@ -6,7 +6,7 @@ import Button from "./Button";
  * Each action: {key, label, onClick, danger?, disabled?, ariaLabel?}. Renders "-" when there are none.
  * Keyboard: Enter/Space opens, arrows move, Esc closes and returns focus.
  */
-const ActionMenu = ({ actions, label }) => {
+const ActionMenu = ({ actions, label, buttonText = "Actions", variant = "secondary" }) => {
   const [open, setOpen] = useState(false);
   const wrap = useRef(null);
   const trigger = useRef(null);
@@ -35,8 +35,8 @@ const ActionMenu = ({ actions, label }) => {
 
   return (
     <div className="relative inline-block" ref={wrap} onKeyDown={onKey}>
-      <Button ref={trigger} size="sm" variant="secondary" aria-haspopup="menu" aria-expanded={open} aria-label={label} onClick={() => setOpen((o) => !o)}>
-        Actions ▾
+      <Button ref={trigger} size="sm" variant={variant} aria-haspopup="menu" aria-expanded={open} aria-label={label} onClick={() => setOpen((o) => !o)}>
+        {buttonText} ▾
       </Button>
       {open && (
         <div role="menu" aria-label={label} className="absolute right-0 z-20 mt-1 min-w-[11rem] rounded-qm bg-qm-surface py-1 shadow-qm-md border border-slate-200">

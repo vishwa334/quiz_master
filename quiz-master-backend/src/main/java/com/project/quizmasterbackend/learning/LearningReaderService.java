@@ -205,6 +205,36 @@ public class LearningReaderService {
         return new Download(r, LearningRules.downloadName(item.getTitle(), f.getOriginalName()), f.getSizeBytes(), counted);
     }
 
+    // ---------------------------------------------------------------- cover
+
+    /** A cover image ready to stream. {@code open}: the item is PUBLIC, so the response may be cached by anyone. */
+    public record Cover(Resource resource, String contentType, long sizeBytes, boolean open) {
+    }
+
+    /**
+     * The cover of an item (a note without a cover shows the thumbnail of its first page). Readers follow the same visibility rules as the
+     * item itself; the author, the college admin of the owning college and the platform admin may see it in any status. Anything else is
+     * the same 404 as a missing item. This is the only way a college-only or department-only cover is served.
+     */
+    @Transactional(readOnly = true)
+    public Cover cover(long id) {
+        LearningViewer viewer = access.viewer();
+        LearningItem item = items.findById(id).orElseThrow(LearningReaderService::notFound);
+        boolean own = viewer.signedIn() && viewer.userId() == item.getAuthorUserId().longValue();
+        boolean manager = viewer.platformAdmin() || (viewer.collegeAdmin() && viewer.memberOf(item.getOrganisationId()));
+        if (!own && !manager && !readable(item, viewer)) throw notFound();
+        Long mediaId = item.getCoverMediaId();
+        if (mediaId == null && item.getKind() == LearningKind.NOTE) {
+            mediaId = noteFiles.findById(id).map(LearningNoteFile::getThumbnailMediaId).orElse(null);
+        }
+        if (mediaId == null) throw notFound();
+        List<Map<String, Object>> rows = jdbc.queryForList("select storage_key, content_type, size_bytes from media_asset where id = :id", Map.of("id", mediaId));
+        if (rows.isEmpty()) throw notFound();
+        Map<String, Object> a = rows.get(0);
+        Resource r = storage.load((String) a.get("storage_key")).orElseThrow(LearningReaderService::notFound);
+        return new Cover(r, (String) a.get("content_type"), ((Number) a.get("size_bytes")).longValue(), item.getVisibility() == LearningVisibility.PUBLIC);
+    }
+
     // ---------------------------------------------------------------- home
 
     /** Categories with how many public items each holds, the latest tutorials and blogs, and the most popular notes (cached for a minute). */
@@ -213,7 +243,9 @@ public class LearningReaderService {
         long now = System.currentTimeMillis();
         Home cached = cachedHome;
         if (homeCacheMillis > 0 && cached != null && now < cachedHomeUntil) return cached;
-        Home fresh = new Home(categoryCounts(), latest(LearningKind.TUTORIAL), latest(LearningKind.BLOG), popularNotes());
+        Home fresh = settings.homeRowsVisible()
+                ? new Home(categoryCounts(), latest(LearningKind.TUTORIAL), latest(LearningKind.BLOG), popularNotes(), true)
+                : new Home(List.of(), List.of(), List.of(), List.of(), false);
         cachedHome = fresh;
         cachedHomeUntil = now + homeCacheMillis;
         return fresh;

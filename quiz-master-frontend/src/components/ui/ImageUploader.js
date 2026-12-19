@@ -3,6 +3,7 @@ import { toast } from "react-toastify";
 import Button from "./Button";
 import ConfirmModal from "./ConfirmModal";
 import cx from "./cx";
+import SecureImage from "./SecureImage";
 import { checkImageFile, IMAGE_RULES } from "../../content/siteContentSchema";
 
 /**
@@ -71,7 +72,7 @@ const ImageUploader = ({ label, imageUrl, fallback, round = true, onUpload, onRe
   return (
     <div className="flex flex-wrap items-center gap-qm-4">
       <div className={frame}>
-        {shown ? <img src={shown} alt={preview ? `New ${label.toLowerCase()} preview` : `Current ${label.toLowerCase()}`} className="h-full w-full object-cover object-center" /> : fallback}
+        {shown ? <SecureImage src={shown} alt={preview ? `New ${label.toLowerCase()} preview` : `Current ${label.toLowerCase()}`} className="h-full w-full object-cover object-center" fallback={fallback} /> : fallback}
       </div>
       <div className="min-w-0">
         <input ref={input} id={inputId} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label={`Choose ${label.toLowerCase()} file`} onChange={pick} disabled={disabled || busy} />

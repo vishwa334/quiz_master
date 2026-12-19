@@ -50,9 +50,11 @@ public class MediaService {
     private final AuditService audit;
     private final TenantLookup lookup;
     private final LearningSettings learningSettings;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     public MediaService(MediaAssetRepository assets, StorageService storage, AuditService audit, TenantLookup lookup,
-                        LearningSettings learningSettings) {
+                        LearningSettings learningSettings, org.springframework.jdbc.core.JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
         this.assets = assets;
         this.storage = storage;
         this.audit = audit;
@@ -229,8 +231,21 @@ public class MediaService {
     @Transactional(readOnly = true)
     public Stored load(String key) {
         MediaAsset a = assets.findByStorageKey(key).orElseThrow(() -> new NotFoundException("Media", key));
+        // Covers and thumbnails of college-only or department-only learning content are not public: they come from /api/learning/items/{id}/cover.
+        if ((a.getPurpose() == MediaPurpose.LEARNING_COVER || a.getPurpose() == MediaPurpose.LEARNING_THUMB) && !usedByPublicLearning(a.getId())) {
+            throw new NotFoundException("Media", key);
+        }
         Resource r = storage.load(key).orElseThrow(() -> new NotFoundException("Media", key));
         return new Stored(r, a.getContentType(), a.getSizeBytes());
+    }
+
+    /** True when a PUBLIC learning item (or the pending edit of one) shows the image as its cover or its note's thumbnail. */
+    private boolean usedByPublicLearning(long mediaId) {
+        Boolean used = jdbc.queryForObject("select exists (select 1 from learning_item i where i.visibility = 'PUBLIC' and i.cover_media_id = ?) "
+                + "or exists (select 1 from learning_note_file f join learning_item i on i.id = f.item_id where i.visibility = 'PUBLIC' and f.thumbnail_media_id = ?) "
+                + "or exists (select 1 from learning_item_revision r join learning_item i on i.id = r.item_id where i.visibility = 'PUBLIC' "
+                + "and (r.cover_media_id = ? or r.file_thumbnail_media_id = ?))", Boolean.class, mediaId, mediaId, mediaId, mediaId);
+        return Boolean.TRUE.equals(used);
     }
 
     /** Reads width and height from the header only (the pixels are never decoded). Null when it cannot be read. */

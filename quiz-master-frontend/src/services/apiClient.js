@@ -110,5 +110,56 @@ export const getBlob = async (url) => {
   }
 };
 
-const api = { get, post, put, patch, del, upload, putFile, getBlob, readApi };
+/** Reads a failed blob request's JSON error body back into `error.api`. */
+const readBlobError = async (error) => {
+  const data = error && error.response && error.response.data;
+  if (data && typeof data === "object" && typeof data.size === "number") {
+    try {
+      const body = JSON.parse(await blobText(data));
+      error.api = readApi({ response: { status: error.api ? error.api.status : error.response.status, data: body } });
+    } catch (e) {
+      /* keep the generic message */
+    }
+  }
+};
+
+const fileNameOf = (headers) => {
+  const h = (headers && (headers["content-disposition"] || headers["Content-Disposition"])) || "";
+  const star = /filename\*=UTF-8''([^;]+)/i.exec(h);
+  if (star) {
+    try {
+      return decodeURIComponent(star[1]);
+    } catch (e) {
+      /* fall through */
+    }
+  }
+  const plain = /filename="?([^";]+)"?/i.exec(h);
+  return plain ? plain[1] : null;
+};
+
+/**
+ * A request that answers with a file (200) or with a JSON body (for example 202 = prepared in the background).
+ * Resolves to {status, blob, fileName} for a file, or {status, json} for a JSON answer.
+ */
+export const getFile = async (url, params) => {
+  try {
+    const res = await client().get(url, { ...withParams(params), responseType: "blob" });
+    const type = (res.headers && (res.headers["content-type"] || res.headers["Content-Type"])) || "";
+    if (res.status === 202 || /json/i.test(type)) {
+      let json = null;
+      try {
+        json = JSON.parse(await blobText(res.data));
+      } catch (e) {
+        json = null;
+      }
+      return { status: res.status, json };
+    }
+    return { status: res.status, blob: res.data, fileName: fileNameOf(res.headers) };
+  } catch (error) {
+    await readBlobError(error);
+    throw error;
+  }
+};
+
+const api = { get, post, put, patch, del, upload, putFile, getBlob, getFile, readApi };
 export default api;

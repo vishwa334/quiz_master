@@ -8,6 +8,7 @@ import CopyButton from "../../components/ui/CopyButton";
 import EmptyState from "../../components/ui/EmptyState";
 import SafeHtml from "../../components/learning/SafeHtml";
 import learningServices from "../../services/learningServices";
+import SecureImage from "../../components/ui/SecureImage";
 import useSession from "../../lib/useSession";
 import { saveBlob } from "../../lib/download";
 import { fmtDate } from "../../lib/format";
@@ -78,7 +79,7 @@ const LearnDetailPage = () => {
                 {card.ownerName || card.authorName ? `By ${card.ownerName || card.authorName}` : ""}{card.publishedAt ? ` | ${fmtDate(card.publishedAt)}` : ""}
                 {card.readingMinutes ? ` | ${card.readingMinutes} min read` : ""} | {plural(card.viewCount, "view")}
               </p>
-              {card.coverUrl && <img src={card.coverUrl} alt="" className="mt-qm-4 max-h-80 w-full rounded-qm object-cover" />}
+              {card.coverUrl && <SecureImage src={card.coverUrl} alt="" className="mt-qm-4 max-h-80 w-full rounded-qm object-cover" />}
               {card.summary && <p className="mt-qm-4 text-lg text-qm-muted-text">{card.summary}</p>}
 
               {card.kind === "NOTE" && (

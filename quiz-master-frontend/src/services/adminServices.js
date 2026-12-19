@@ -31,5 +31,11 @@ const adminServices = {
   listContactMessages: (params) => get("/api/admin/contact-messages", params),
   setContactMessageStatus: (id, status) => patch(`/api/admin/contact-messages/${id}`, { status }),
   listAudit: (params) => get("/api/admin/audit-log", params),
+  getPlatformSettings: () => get("/api/admin/platform-settings"),
+  savePlatformSettings: (body) => put("/api/admin/platform-settings", body),
+  changePlatformRoles: (id, roles, reason) => put(`/api/admin/users/${id}/platform-roles`, { roles, reason }),
+  listDepartments: (params) => get("/api/admin/departments", params),
+  listTeachers: (params) => get("/api/admin/teachers", params),
+  listStudents: (params) => get("/api/admin/students", params),
 };
 export default adminServices;

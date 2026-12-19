@@ -27,7 +27,7 @@ public final class LearningDtos {
 
     /** The edit of a published public item that is waiting for the admin (the live version is the item itself). */
     public record RevisionView(Long id, String title, String summary, String bodyHtml, String videoUrl, Integer readingMinutes,
-                               FileView file, String coverUrl, Instant submittedAt) {
+                               FileView file, String coverUrl, Instant submittedAt, boolean removeCover) {
     }
 
     public record DepartmentRef(Long id, String name) {
@@ -76,6 +76,7 @@ public final class LearningDtos {
     public record CategoryCount(Long id, String title, Long parentId, long count) {
     }
 
-    public record Home(List<CategoryCount> categories, List<Card> latestTutorials, List<Card> latestBlogs, List<Card> popularNotes) {
+    /** rowsVisible false: the platform admin hid the learning rows on the home page (the lists are then empty). */
+    public record Home(List<CategoryCount> categories, List<Card> latestTutorials, List<Card> latestBlogs, List<Card> popularNotes, boolean rowsVisible) {
     }
 }

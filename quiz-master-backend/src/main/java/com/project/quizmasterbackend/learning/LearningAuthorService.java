@@ -281,6 +281,49 @@ public class LearningAuthorService {
         return views.item(i, LearningViews.Perspective.AUTHOR, actor);
     }
 
+    /**
+     * Removes the cover image (a note then shows its first page again). For a published public item of a creator the removal waits for
+     * review like any edit (the live cover stays until the admin approves); anywhere else it takes effect at once. 409 NO_COVER when
+     * there is nothing to remove.
+     */
+    @Transactional
+    public ItemView removeCover(long id) {
+        QuizActor actor = actors.current();
+        LearningItem i = manage(id, actor);
+        requireEditable(i);
+        boolean reviewed = i.getStatus() == LearningStatus.PUBLISHED && needsReview(i);
+        LearningRevision rev = reviewed ? revisions.pending(i.getId()).orElse(null) : null;
+        boolean pendingCover = rev != null && rev.getCoverMediaId() != null;
+        boolean pendingRemoval = rev != null && rev.isRemoveCover();
+        if (i.getCoverMediaId() == null && !pendingCover) {
+            throw new ApiException(HttpStatus.CONFLICT, "NO_COVER", "This item has no cover image to remove.");
+        }
+        if (reviewed) {
+            if (i.getCoverMediaId() == null) {
+                // only a replacement cover is waiting: dropping it leaves the live item as it is
+                revisions.setCover(rev, null);
+                if (LearningRevisions.sameAsLive(rev, i)) revisions.discard(rev, RevisionStatus.DISCARDED, actor.userId(), "Cover dropped");
+            } else if (!pendingRemoval) {
+                boolean fresh = rev == null;
+                if (fresh) rev = revisions.pendingFor(i, actor.userId());
+                revisions.markCoverRemoval(rev);
+                if (fresh) {
+                    audit.record(actor.userId(), actor.organisationId(), AuditAction.LEARNING_REVISION_SUBMITTED, "LEARNING_ITEM", i.getId(), "cover removal");
+                    emails.submitted(i, authorName(i), rev.getId());
+                }
+            }
+        } else {
+            Long old = i.getCoverMediaId();
+            i.setCoverMediaId(null);
+            if (old != null) assets.findById(old).ifPresent(media::deleteAsset);
+            if (i.getStatus() == LearningStatus.REJECTED) i.moveTo(LearningStatus.DRAFT);
+            i.setUpdatedAt(Instant.now());
+        }
+        i = items.saveAndFlush(i);
+        audit.record(actor.userId(), actor.organisationId(), AuditAction.LEARNING_COVER_REMOVED, "LEARNING_ITEM", i.getId(), reviewed ? "waiting for review" : "removed");
+        return views.item(i, LearningViews.Perspective.AUTHOR, actor);
+    }
+
     // ---------------------------------------------------------------- status moves
 
     /** Public creator content goes to the admin's review queue; anything that needs no review is published at once. */

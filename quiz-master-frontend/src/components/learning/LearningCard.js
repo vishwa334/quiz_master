@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import Badge from "../ui/Badge";
 import Button from "../ui/Button";
+import SecureImage from "../ui/SecureImage";
 import { fmtDate } from "../../lib/format";
 import { plural } from "../../lib/plural";
 import { cardPath, fmtBytes, kindLabel, VISIBILITY_LABEL } from "../../lib/learningRules";
@@ -22,11 +23,7 @@ const LearningCard = ({ item, showVisibility = false }) => {
   }
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-qm border border-qm-border bg-qm-surface shadow-qm-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-qm-md focus-within:shadow-qm-md">
-      {item.coverUrl ? (
-        <img src={item.coverUrl} alt="" loading="lazy" className="h-36 w-full object-cover" />
-      ) : (
-        <div aria-hidden="true" className="h-1.5 bg-gradient-to-r from-qm-primary via-qm-primary-600 to-qm-accent" />
-      )}
+      <SecureImage src={item.coverUrl} alt="" loading="lazy" className="h-36 w-full object-cover" fallback={<div aria-hidden="true" className="h-1.5 bg-gradient-to-r from-qm-primary via-qm-primary-600 to-qm-accent" />} />
       <div className="flex flex-1 flex-col p-qm-4">
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge tone={KIND_TONE[item.kind] || "neutral"}>{kindLabel(item.kind)}</Badge>

@@ -6,6 +6,7 @@ import com.project.quizmasterbackend.dto.CreateOrganisationRequest;
 import com.project.quizmasterbackend.dto.CreateOrganisationResponse;
 import com.project.quizmasterbackend.dto.CursorPage;
 import com.project.quizmasterbackend.dto.OrganisationView;
+import com.project.quizmasterbackend.dto.PlatformRolesRequest;
 import com.project.quizmasterbackend.dto.ReasonRequest;
 import com.project.quizmasterbackend.models.OrganisationStatus;
 import com.project.quizmasterbackend.services.AdminUserService;
@@ -86,6 +87,12 @@ public class AdminController {
     @PostMapping("/users/{id}/reactivate")
     public AdminUserView reactivateUser(@PathVariable long id) {
         return users.reactivate(id);
+    }
+
+    /** Platform roles (USER, ADMIN) of an account. Needs a reason; an admin cannot remove their own ADMIN role nor the last active one. */
+    @PutMapping("/users/{id}/platform-roles")
+    public AdminUserView changePlatformRoles(@PathVariable long id, @Valid @RequestBody PlatformRolesRequest request) {
+        return users.changePlatformRoles(id, request.roles(), request.reason());
     }
 
     @GetMapping("/audit-log")

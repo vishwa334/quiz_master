@@ -10,10 +10,10 @@ const ROWS = [
   { key: "popularNotes", title: "Popular PDF notes", subtitle: "Most downloaded study notes.", more: "/learn/notes" },
 ];
 
-/** Home page learning rows. A row with nothing in it is not shown; the whole block is hidden when site content sets learning.visible = false. */
+/** Home page learning rows. A row with nothing in it is not shown; the whole block is hidden when site content sets learning.visible = false or the platform admin turned the home rows off (rowsVisible false). */
 const HomeLearningRows = ({ hidden = false }) => {
   const data = useLearningHome();
-  if (hidden || !data) return null;
+  if (hidden || !data || data.rowsVisible === false) return null;
   const rows = ROWS.filter((r) => Array.isArray(data[r.key]) && data[r.key].length > 0);
   if (rows.length === 0) return null;
   return (

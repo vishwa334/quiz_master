@@ -26,8 +26,8 @@ public interface StorageService {
     /** Best effort removal (used to undo a save when the database insert fails). */
     void delete(String key);
 
-    /** Keys are a lower-case UUID plus a known extension (images and PDF notes); nothing else can ever reach the file system. */
+    /** Keys are a lower-case UUID plus a known extension (images, PDF notes and report exports); nothing else can ever reach the file system. */
     static boolean isValidKey(String key) {
-        return key != null && key.matches("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(png|jpg|webp|pdf)$");
+        return key != null && key.matches("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(png|jpg|webp|pdf|csv|xlsx)$");
     }
 }

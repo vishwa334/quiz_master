@@ -6,6 +6,7 @@ import FormField from "../ui/FormField";
 import ActionMenu from "../ui/ActionMenu";
 import StatusBadge from "../ui/StatusBadge";
 import Badge from "../ui/Badge";
+import SecureImage from "../ui/SecureImage";
 import useCursorList from "../../lib/useCursorList";
 import useDebounced from "../../lib/useDebounced";
 import { fmtDate } from "../../lib/format";
@@ -64,7 +65,7 @@ const LearningItemList = ({ fetcher, storageKey, actionsFor, titleTo = authorPat
 
   const card = (i) => (
     <article className="flex h-full flex-col overflow-hidden rounded-qm border border-qm-border bg-qm-surface shadow-qm-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-qm-md">
-      {i.coverUrl ? <img src={i.coverUrl} alt="" loading="lazy" className="h-28 w-full object-cover" /> : <div aria-hidden="true" className="h-1.5 bg-gradient-to-r from-qm-primary via-qm-primary-600 to-qm-accent" />}
+      <SecureImage src={i.coverUrl} alt="" loading="lazy" className="h-28 w-full object-cover" fallback={<div aria-hidden="true" className="h-1.5 bg-gradient-to-r from-qm-primary via-qm-primary-600 to-qm-accent" />} />
       <div className="flex flex-1 flex-col p-qm-4">
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge tone={KIND_TONE[i.kind] || "neutral"}>{kindLabel(i.kind)}</Badge>
