@@ -35,9 +35,11 @@ public class AccountService {
     private final JwtUtil jwtUtil;
     private final AuditService audit;
     private final TenantLookup lookup;
+    private final MediaUrls mediaUrls;
 
     public AccountService(UserRepository users, MembershipRepository memberships, MembershipService membershipService,
-                          PasswordEncoder encoder, JwtUtil jwtUtil, AuditService audit, TenantLookup lookup) {
+                          PasswordEncoder encoder, JwtUtil jwtUtil, AuditService audit, TenantLookup lookup, MediaUrls mediaUrls) {
+        this.mediaUrls = mediaUrls;
         this.users = users;
         this.memberships = memberships;
         this.membershipService = membershipService;
@@ -51,7 +53,7 @@ public class AccountService {
     public MeResponse me() {
         TenantContext ctx = lookup.context();
         User user = current(ctx);
-        return new MeResponse(UserResponse.from(user), membershipViews(user.getUserId()), ctx.organisationId(), user.isMustChangePassword());
+        return new MeResponse(UserResponse.from(user, mediaUrls.urlOf(user.getPhotoMediaId())), membershipViews(user.getUserId()), ctx.organisationId(), user.isMustChangePassword());
     }
 
     @Transactional

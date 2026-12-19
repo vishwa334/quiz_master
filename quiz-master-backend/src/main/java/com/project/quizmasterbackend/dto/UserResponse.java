@@ -17,8 +17,11 @@ public class UserResponse {
     private final String email;
     private final boolean active;
     private final List<RoleView> roles;
+    /** The profile photo's public address, or null (filled in by the endpoints that show the signed-in person: login and /api/me). */
+    private final String photoUrl;
 
-    private UserResponse(User user) {
+    private UserResponse(User user, String photoUrl) {
+        this.photoUrl = photoUrl;
         this.userId = user.getUserId();
         this.firstName = user.getFirstName();
         this.lastName = user.getLastName();
@@ -31,7 +34,11 @@ public class UserResponse {
     }
 
     public static UserResponse from(User user) {
-        return user == null ? null : new UserResponse(user);
+        return user == null ? null : new UserResponse(user, null);
+    }
+
+    public static UserResponse from(User user, String photoUrl) {
+        return user == null ? null : new UserResponse(user, photoUrl);
     }
 
     @Getter

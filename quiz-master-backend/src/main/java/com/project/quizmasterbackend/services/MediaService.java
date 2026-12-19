@@ -6,6 +6,7 @@ import com.project.quizmasterbackend.exceptions.FieldValidationException;
 import com.project.quizmasterbackend.exceptions.NotFoundException;
 import com.project.quizmasterbackend.models.AuditAction;
 import com.project.quizmasterbackend.models.MediaAsset;
+import com.project.quizmasterbackend.models.MediaPurpose;
 import com.project.quizmasterbackend.repository.MediaAssetRepository;
 import com.project.quizmasterbackend.storage.StorageService;
 import com.project.quizmasterbackend.support.CursorPaging;
@@ -35,6 +36,8 @@ import java.util.UUID;
 public class MediaService {
 
     public static final long MAX_BYTES = 2L * 1024 * 1024;
+    /** Images larger than this (width x height) are not decoded into PDFs. */
+    static final long MAX_PDF_PIXELS = 25_000_000L;
 
     private static final Logger log = LoggerFactory.getLogger(MediaService.class);
 
@@ -53,16 +56,55 @@ public class MediaService {
     /** Platform admin upload: belongs to the shared library (no owner organisation). */
     @Transactional
     public MediaView upload(MultipartFile file) {
-        return store(file, null);
+        return MediaView.from(store(file, null, MediaPurpose.LIBRARY));
     }
 
     /** Creator upload: same image rules, owned by the caller's creator workspace. */
     @Transactional
     public MediaView uploadForOrganisation(MultipartFile file) {
-        return store(file, lookup.organisationId());
+        return MediaView.from(store(file, lookup.organisationId(), MediaPurpose.LIBRARY));
     }
 
-    private MediaView store(MultipartFile file, Long organisationId) {
+    /**
+     * A profile photo or a college logo: the same image rules as the library (PNG, JPEG or WebP, 2 MB, type from the bytes, no SVG),
+     * but kept out of the libraries. The caller links the new asset to its owner and deletes the one it replaces.
+     */
+    @Transactional
+    public MediaAsset storeProfileImage(MultipartFile file, Long organisationId, MediaPurpose purpose) {
+        return store(file, organisationId, purpose);
+    }
+
+    /** Removes an image and its file (after the owner stopped using it). */
+    @Transactional
+    public void deleteAsset(MediaAsset asset) {
+        if (asset == null) return;
+        assets.delete(asset);
+        storage.delete(asset.getStorageKey());
+    }
+
+    /** The image's bytes with its type and size, for embedding in a PDF; null when it is missing or too large to decode safely. */
+    @Transactional(readOnly = true)
+    public Image image(Long mediaId) {
+        if (mediaId == null) return null;
+        MediaAsset a = assets.findById(mediaId).orElse(null);
+        if (a == null) return null;
+        long pixels = (long) (a.getWidth() == null ? 0 : a.getWidth()) * (a.getHeight() == null ? 0 : a.getHeight());
+        if (pixels <= 0 || pixels > MAX_PDF_PIXELS) return null;
+        Resource r = storage.load(a.getStorageKey()).orElse(null);
+        if (r == null) return null;
+        try (java.io.InputStream in = r.getInputStream()) {
+            return new Image(in.readAllBytes(), a.getContentType(), a.getWidth(), a.getHeight());
+        } catch (IOException e) {
+            log.warn("Could not read media {}", a.getId(), e);
+            return null;
+        }
+    }
+
+    /** An image ready to embed. */
+    public record Image(byte[] bytes, String contentType, int width, int height) {
+    }
+
+    private MediaAsset store(MultipartFile file, Long organisationId, MediaPurpose purpose) {
         if (file == null || file.isEmpty()) throw new FieldValidationException("file", "Choose an image to upload");
         if (file.getSize() > MAX_BYTES) throw new FieldValidationException("file", "Image must be 2 MB or smaller");
         byte[] bytes;
@@ -96,9 +138,10 @@ public class MediaService {
             a.setHeight(size == null ? null : size[1]);
             a.setOrganisationId(organisationId);
             a.setUploadedBy(actor);
+            a.setPurpose(purpose);
             a = assets.save(a);
             audit.record(actor, organisationId, AuditAction.MEDIA_UPLOADED, "MEDIA", a.getId(), key);
-            return MediaView.from(a);
+            return a;
         } catch (RuntimeException e) {
             storage.delete(key);
             throw e;
@@ -108,14 +151,14 @@ public class MediaService {
     /** The platform admin's library (images without an owner organisation). Newest first, cursor = media id. */
     @Transactional(readOnly = true)
     public CursorPage<MediaView> list(Long cursor, int limit) {
-        return page((root, query, cb) -> cb.isNull(root.get("organisationId")), cursor, limit);
+        return page((root, query, cb) -> cb.and(cb.isNull(root.get("organisationId")), cb.equal(root.get("purpose"), MediaPurpose.LIBRARY)), cursor, limit);
     }
 
     /** Only the caller's own creator media. Newest first, cursor = media id. */
     @Transactional(readOnly = true)
     public CursorPage<MediaView> listForOrganisation(Long cursor, int limit) {
         long orgId = lookup.organisationId();
-        return page((root, query, cb) -> cb.equal(root.get("organisationId"), orgId), cursor, limit);
+        return page((root, query, cb) -> cb.and(cb.equal(root.get("organisationId"), orgId), cb.equal(root.get("purpose"), MediaPurpose.LIBRARY)), cursor, limit);
     }
 
     private CursorPage<MediaView> page(Specification<MediaAsset> spec, Long cursor, int limit) {
