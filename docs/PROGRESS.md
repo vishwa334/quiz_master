@@ -1,8 +1,8 @@
 # Quiz Master: Progress
 
-Last updated: 2026-12-19 23:00 IST
+Last updated: 2026-12-20 01:05 IST
 
-**Overall status:** Phases 0–12 done, verified (real PostgreSQL 18, real build, browser) and merged to local `devp` (nothing pushed). Schema at Flyway V17. Backend 513 tests, frontend 355 tests green. Master checklist: quiz-master-audit/REQUIREMENTS_COVERAGE.md. Next: Phase 13 (dashboards, reports, exports) plan.
+**Overall status:** Phases 0–13 done, verified (real PostgreSQL 18, real build, browser) and merged to local `devp` (nothing pushed). Schema at Flyway V18. Backend 569 tests, frontend 396 tests green. Master checklist: quiz-master-audit/REQUIREMENTS_COVERAGE.md. Next: Phase 14 (security, integration, performance testing) plan.
 
 ## Phase status
 | Phase | Name | Status | Notes |
@@ -20,7 +20,7 @@ Last updated: 2026-12-19 23:00 IST
 | 10 | Email & notifications | Done | V15; forgot/reset, verification, templates, exam emails + reminders, PDF attachments, preferences, contact form |
 | 11 | Payments (Stripe, demo fallback) + Cloudflare email | Done | V16; DEMO verified in browser; real Stripe needs owner test keys |
 | 12 | LMS | Done | V17; tutorials, blogs, PDF notes, review, visibility, /learn pages |
-| 13 | Dashboards, reports, exports | Not started | |
+| 13 | Dashboards, reports, exports | Done | V18; role dashboards + charts (5-min cache, refresh), 11 reports with filters, CSV/Excel/PDF exports (background over 5,000 rows), platform settings, platform roles with safeguards, admin directories, change email, cover removal |
 | 14 | Security, integration, performance testing | Not started | |
 | 15 | Deployment & monitoring | Not started | |
 
@@ -29,12 +29,14 @@ Last updated: 2026-12-19 23:00 IST
 |---|---|
 | 2026-12-18 | [daily-progress/2026-12-18.md](daily-progress/2026-12-18.md) |
 | 2026-12-19 | [daily-progress/2026-12-19.md](daily-progress/2026-12-19.md) |
+| 2026-12-20 | [daily-progress/2026-12-20.md](daily-progress/2026-12-20.md) |
 
 ## Next steps
 | # | Step | Owner | Status |
 |---|---|---|---|
 | 1 | Rotate the MySQL password committed in git history | Product owner | Open (urgent) |
-| 2 | Phase 13 plan (dashboards, reports, exports) | Opus / low | Next, needs approval |
+| 2 | Phase 14 plan (security, integration, performance testing) | Opus / low | Next, needs approval |
+| 9 | Decide: PDF exports in non-Latin scripts (needs a Unicode font); bookmarkable report filters; ID boxes vs pickers in report filters | Product owner | Open |
 | 7 | Stripe test keys (+ Connect, webhook with 8 events) to run real test-mode payments | Product owner | Open |
 | 6 | Real Quiz Master logo file for PDFs and cards | Product owner | Open |
 | 3 | Payment gateway re-check before Phase 11 (Stripe vs UPI/netbanking need) | Product owner | Open |
