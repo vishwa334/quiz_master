@@ -16,7 +16,50 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 
 /** Helpers for the Phase 12 learning tests: colleges with members, uploads, small PDFs and images. */
+@org.junit.jupiter.api.Tag("integration")
+@org.springframework.boot.test.context.SpringBootTest(properties = {
+        "spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/quizmaster}?currentSchema=it_test",
+        "spring.flyway.schemas=it_test",
+        "spring.flyway.clean-disabled=false",
+        "spring.flyway.clean-on-validation-error=false",
+        "spring.datasource.hikari.maximum-pool-size=4",
+        "app.bootstrap.admin-username=",
+        "app.public-base-url=https://quiz.example",
+        "app.frontend.index-path=target/learning-seo-index.html",
+        "app.learning.home-cache-seconds=0"
+})
+@org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
 abstract class LearningTestBase extends PaymentsTestBase {
+
+    // One context for every learning integration test class (same properties, same media folder), so the database keeps its connections.
+    static final java.nio.file.Path INDEX = java.nio.file.Path.of("target/learning-seo-index.html");
+    static java.nio.file.Path mediaDir;
+
+    static {
+        try {
+            java.nio.file.Files.createDirectories(INDEX.getParent());
+            java.nio.file.Files.writeString(INDEX, "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\" /><title>Quiz Master</title></head><body><div id=\"root\"></div></body></html>",
+                    StandardCharsets.UTF_8);
+            mediaDir = java.nio.file.Files.createTempDirectory("qm-learning-test");
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @org.springframework.test.context.DynamicPropertySource
+    static void learningProps(org.springframework.test.context.DynamicPropertyRegistry registry) {
+        registry.add("app.media.dir", () -> mediaDir.toString());
+    }
+
+    /**
+     * The learning mails go to every active admin of the shared test schema (it grows with every run), and nothing here sends them.
+     * They are removed before and after the class so they never queue up in front of the mails other test classes wait for.
+     */
+    @org.junit.jupiter.api.BeforeAll
+    @org.junit.jupiter.api.AfterAll
+    void clearLearningMails() {
+        jdbc.update("delete from email_outbox where template like 'learning-%' and status = 'QUEUED'");
+    }
 
     record College(long id, Person admin) {}
 

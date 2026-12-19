@@ -450,7 +450,7 @@ class EmailNotificationsIntegrationTest {
         get(null, "/api/admin/email-templates", 401);
 
         JsonNode list = get(adminToken, "/api/admin/email-templates", 200);
-        assertThat(list).hasSize(20); // Phase 11 added five payment templates
+        assertThat(list).hasSize(24); // Phase 11 added five payment templates, Phase 12 four learning templates
         assertThat(list.toString()).contains("password-reset").contains("result-published").contains("contact-received");
         JsonNode view = get(adminToken, "/api/admin/email-templates/exam-reminder", 200);
         assertThat(view.get("customised").asBoolean()).isFalse();

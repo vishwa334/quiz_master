@@ -20,31 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * (submit, approve, reject), is then readable logged out and in the sitemap and the search-engine page; an edit of a published item waits
  * in a revision while the live version stays; take-down and restore; the emails are queued once; the admin settings.
  */
-@Tag("integration")
-@SpringBootTest(properties = {
-        "spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/quizmaster}?currentSchema=it_test",
-        "spring.flyway.schemas=it_test",
-        "spring.flyway.clean-disabled=false",
-        "spring.flyway.clean-on-validation-error=false",
-        "app.bootstrap.admin-username=",
-        "app.public-base-url=https://quiz.example",
-        "app.frontend.index-path=target/learning-seo-index.html",
-        "app.learning.home-cache-seconds=0"
-})
-@AutoConfigureMockMvc
 class LearningReviewIntegrationTest extends LearningTestBase {
-
-    static final Path INDEX = Path.of("target/learning-seo-index.html");
-
-    static {
-        try {
-            Files.createDirectories(INDEX.getParent());
-            Files.writeString(INDEX, "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\" /><title>Quiz Master</title></head><body><div id=\"root\"></div></body></html>",
-                    StandardCharsets.UTF_8);
-        } catch (java.io.IOException e) {
-            throw new IllegalStateException(e);
-        }
-    }
 
     String page(String path, int status) throws Exception {
         MockHttpServletResponse res = raw(null, path);

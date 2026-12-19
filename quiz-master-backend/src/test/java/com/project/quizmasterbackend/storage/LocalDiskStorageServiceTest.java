@@ -40,4 +40,26 @@ class LocalDiskStorageServiceTest {
         }
         assertThat(StorageService.isValidKey(null)).isFalse();
     }
+
+    @Test
+    void streamsAnUploadToDiskWithoutOverwritingAndCleansUpAfterAFailure() throws IOException {
+        LocalDiskStorageService s = new LocalDiskStorageService(dir.resolve("stream").toString());
+        String key = UUID.randomUUID() + ".pdf";
+        s.save(key, new java.io.ByteArrayInputStream(new byte[]{1, 2, 3, 4}));
+        assertThat(Files.readAllBytes(dir.resolve("stream").resolve(key))).containsExactly(1, 2, 3, 4);
+        assertThatThrownBy(() -> s.save(key, new java.io.ByteArrayInputStream(new byte[]{9}))).isInstanceOf(IOException.class);
+        assertThat(Files.readAllBytes(dir.resolve("stream").resolve(key))).containsExactly(1, 2, 3, 4); // the first file is untouched
+        String broken = UUID.randomUUID() + ".pdf";
+        java.io.InputStream failing = new java.io.InputStream() {
+            int n;
+            @Override public int read() throws IOException {
+                if (n++ > 3) throw new IOException("disk gone");
+                return 7;
+            }
+        };
+        assertThatThrownBy(() -> s.save(broken, failing)).isInstanceOf(IOException.class);
+        assertThat(s.load(broken)).isEmpty(); // no half-written file is left
+        assertThatThrownBy(() -> s.save("../escape.pdf", new java.io.ByteArrayInputStream(new byte[]{1}))).isInstanceOf(Exception.class);
+        assertThatThrownBy(() -> s.save(UUID.randomUUID() + ".exe", new java.io.ByteArrayInputStream(new byte[]{1}))).isInstanceOf(Exception.class);
+    }
 }
