@@ -1,6 +1,6 @@
 # Quiz Master: Progress
 
-Last updated: 2026-12-20 16:50 IST
+Last updated: 2026-12-20 18:22 IST
 
 **Overall status:** Phases 0–14 done, verified (real PostgreSQL 18, real build, browser) and merged to local `devp` (nothing pushed). Schema at Flyway V19. Backend 660 tests, frontend 434 tests, Playwright 21 pass (1 opt-in skip), k6 500 students pass. Master checklist: quiz-master-audit/REQUIREMENTS_COVERAGE.md. Phase 15 deployment skipped by owner for now (environment example files only). Next: Phase 16 (API security layer), starting with the 16.0 audit.
 
@@ -35,7 +35,8 @@ Last updated: 2026-12-20 16:50 IST
 | # | Step | Owner | Status |
 |---|---|---|---|
 | 1 | Rotate the MySQL password committed in git history | Product owner | Open (urgent) |
-| 2 | Phase 16.2–16.3 backend key management + encryption/signing services | Sonnet / high | Plan next, needs approval |
+| 2 | Phase 16.4–16.5 device keys + browser module (inert while SECURITY_API_ENABLED off) | Sonnet / high | In progress |
+| 12 | Manual deployment: follow docs/DEPLOYMENT_GUIDE.md | Product owner | Ready |
 | 11 | Deployment (Docker, CI, hosting, monitoring, backups) when ready | Product owner | Deferred |
 | 10 | Decide: optional fast-save setting for exam answers (EXAM_AUTOSAVE_ASYNC_COMMIT, off by default); move sign-in token to httpOnly cookie; move off Create React App (15 build-tool advisories); Spring Boot 4 for 3 remaining advisories | Product owner | Open (Phase 15) |
 | 9 | PDF non-Latin, bookmarkable filters, pickers | Done in Phase 14 | Closed |
