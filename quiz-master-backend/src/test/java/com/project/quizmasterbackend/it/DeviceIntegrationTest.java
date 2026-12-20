@@ -58,6 +58,8 @@ class DeviceIntegrationTest extends LearningTestBase {
         registry.add("security.api.key-dir", () -> keyDir.toString());
         registry.add("security.api.allow-test-keys", () -> "true");
         registry.add("security.api.report-only-until", UNTIL::toString);
+        // Phase 16.6: these tests call group 1 routes (password change, platform settings) without a seal; report-only lets them through (the sealing tests are ApiSealing*IntegrationTest)
+        registry.add("security.api.mode.group1", () -> "report-only");
     }
 
     @Autowired DeviceService devices;
