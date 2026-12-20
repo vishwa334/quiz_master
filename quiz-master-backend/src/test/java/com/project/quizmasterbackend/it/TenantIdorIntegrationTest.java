@@ -216,4 +216,33 @@ class TenantIdorIntegrationTest extends ReportsTestBase {
         get(c1.token(), "/api/quizResult/all", 403);
         get(adminToken, "/api/quizResult/all", 200);
     }
+
+    // ------------------------------------------------------------------ SEC-14: text typed into a search or filter is only data
+
+    @Test
+    void sqlInjectionPayloadsInSearchesAndFiltersAreOnlyData() throws Exception {
+        List<String> payloads = List.of("'", "' OR '1'='1", "1; DROP TABLE quizzes; --", "%27%20OR%201%3D1--", "\\", "\u0000", "a' UNION SELECT username FROM users --");
+        long quizzesBefore = count("select count(*) from quizzes");
+        long usersBefore = count("select count(*) from users");
+        for (String raw : payloads) {
+            String q = java.net.URLEncoder.encode(raw, java.nio.charset.StandardCharsets.UTF_8);
+            // never a 5xx (an error page would show the statement), never more rows than an honest search
+            for (String url : List.of("/api/public/quizzes?q=" + q, "/api/public/learning?q=" + q, "/api/org/quizzes?q=" + q + "&limit=50",
+                    "/api/org/questions?q=" + q + "&limit=50", "/api/learning/items?q=" + q + "&limit=50")) {
+                String token = url.startsWith("/api/public") ? null : a.admin().token();
+                int status = raw(token, url).getStatus();
+                assertThat(status).as("%s", url).isLessThan(500);
+            }
+            for (String qs : List.of("quizId=" + q, "username=" + q, "status=" + q, "q=" + q)) {
+                int status = raw(a.admin().token(), "/api/reports/results?limit=3&" + qs).getStatus();
+                assertThat(status).as("report filter %s", qs).isBetween(200, 499);
+            }
+        }
+        assertThat(count("select count(*) from quizzes")).isEqualTo((int) quizzesBefore);
+        assertThat(count("select count(*) from users")).isEqualTo((int) usersBefore);
+        // the classic always-true text does not widen the college admin's report
+        JsonNode honest = get(a.admin().token(), "/api/reports/results?limit=100", 200);
+        JsonNode attack = get(a.admin().token(), "/api/reports/results?limit=100&q=" + java.net.URLEncoder.encode("' OR '1'='1", java.nio.charset.StandardCharsets.UTF_8), 200);
+        assertThat(attack.get("rows").size()).isLessThanOrEqualTo(honest.get("rows").size());
+    }
 }
