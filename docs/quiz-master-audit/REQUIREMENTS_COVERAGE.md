@@ -9,10 +9,10 @@ Last updated 2026-12-19 (Phase 12 close); 2026-12-19 (Phase 11 close); 2026-12-1
 | 2 | Admin dashboard | EXISTING | 3 → 13 | Full 15-metric platform dashboard with charts (13) |
 | 3 | Manage colleges | EXISTING | 3 | Create, approve, reject, suspend, reactivate |
 | 4 | Manage individual creators | EXISTING | 5 | List, suspend, reactivate |
-| 5 | Manage teachers (platform-wide) | PARTIALLY | 3 → 13 | Via users list + college detail; per-college teacher drill-down view in 13 |
-| 6 | Manage students (platform-wide) | PARTIALLY | 3 → 13 | Same as 5 |
-| 7 | Manage users and roles | PARTIALLY | 3 | Users list, suspend/reactivate; changing platform roles not built → 13 **NEW** |
-| 8 | Manage departments (platform view) | PARTIALLY | 3 → 13 | College admins manage; read-only platform view in 13 **NEW** |
+| 5 | Manage teachers (platform-wide) | EXISTING | 3 → 13 | Users list + college detail; read-only platform list /admin/teachers (13, AdminDirectoryController) |
+| 6 | Manage students (platform-wide) | EXISTING | 3 → 13 | Read-only platform list /admin/students (13) |
+| 7 | Manage users and roles | EXISTING | 3 → 13 | Users list, suspend/reactivate; platform role change with own/last-admin safeguards (13) |
+| 8 | Manage departments (platform view) | EXISTING | 3 → 13 | College admins manage; read-only platform view /admin/departments (13) |
 | 9 | Categories and subjects | EXISTING | 6, 12 | Subject → subcategory tree, admin-managed (Phase 6); LMS reuse in 12 |
 | 10 | Manage all quizzes | EXISTING | 6 | Owner org, draft/published/archived, admin read-only view of every quiz |
 | 11 | Public/private quizzes | EXISTING | 6, 7 | Visibility enforced (6); public landing pages, Explore, featured admin (7) |
@@ -20,8 +20,8 @@ Last updated 2026-12-19 (Phase 12 close); 2026-12-19 (Phase 11 close); 2026-12-1
 | 13 | Subscriptions and payments | EXISTING | 11 | Subscription model evaluation **NEW** in 11 |
 | 14 | Creator earnings and commissions | EXISTING | 11 | |
 | 15 | Refunds and transactions | EXISTING | 11 | |
-| 16 | Email templates and notifications | PARTIALLY | 4 → 10 | Templates are files; admin-editable templates **NEW** in 10; email log/retry EXISTING |
-| 17 | Platform settings | MISSING | **NEW** → 13 | Settings screen (sender name, commission default, feature flags) |
+| 16 | Email templates and notifications | EXISTING | 4 → 10 | Admin-editable templates with preview, notification preferences, email log/retry (10) |
+| 17 | Platform settings | EXISTING | 13 | /admin/platform-settings: sender, commission default, feature switches |
 | 18 | Reports and analytics | EXISTING | 13 | 11 reports, role-scoped, cursor-paged |
 | 19 | Activate/deactivate/suspend accounts | EXISTING | 3, 5 | Users, colleges, creators |
 | 20 | Platform activity logs | EXISTING | 3 | Audit log with filters |
@@ -45,7 +45,7 @@ Last updated 2026-12-19 (Phase 12 close); 2026-12-19 (Phase 11 close); 2026-12-1
 | Student: login, profile | EXISTING | 3 | |
 | Student: assigned/upcoming/completed exams, attempt | EXISTING | 6, 8 | All 5 question types, autosave, resume, integrity guards (8) |
 | Student: results, performance history | EXISTING | 9, 13 | Result card, PDF, answer review, certificates (9); performance analytics in 13 |
-| Student: result cards, certificates | MISSING | 9 | Certificates **NEW** in 9 |
+| Student: result cards, certificates | EXISTING | 9 | Result card + PDF, certificates, /verify |
 | Student: LMS view/download | EXISTING | 12 | Learning feed + downloads (browser/API verified on dev) |
 | Student: exam notification emails | EXISTING | 10 | |
 | Students see only own results | EXISTING | 1 | Tested |
@@ -60,24 +60,24 @@ Last updated 2026-12-19 (Phase 12 close); 2026-12-19 (Phase 11 close); 2026-12-1
 | Participants, attempts, results, reports, report cards | EXISTING | Attempts + results (8); report cards, summary, CSV, student history (9); reports 13 |
 | Earnings reports, payment details | EXISTING | 11 |
 | Public creator profile page | EXISTING | 5 (extra, not in brief) |
-| Paid: pay before attempt; free: registration/attempt rules | PARTIALLY | Free: sign-up + attempt rules done (7); paid: 11 |
+| Paid: pay before attempt; free: registration/attempt rules | EXISTING | 7, 11 | Paid start refused with 409 PAYMENT_REQUIRED until paid (11); real Stripe test run needs owner keys |
 
 ## Module 4: Payments and monetisation
 | Feature | Status | Phase | Note |
 |---|---|---|---|
-| Paid quiz workflow (11 steps) | PARTIALLY | 6, 7, 8 done; payment steps 11 | Quiz, landing page, attempt and result steps exist; payment in 11 |
+| Paid quiz workflow (11 steps) | EXISTING | 6, 7, 8, 11 | Quiz, landing page, attempt and result steps exist; payment in 11 |
 | Gateway for India | DECIDED | 11 | Owner chose **Stripe + demo fallback**. ⚠ Stripe India: UPI/netbanking support and onboarding are restricted — brief asked for UPI, cards, netbanking. Re-confirm before Phase 11 (Razorpay/Cashfree support all three natively). |
 | Status, history, failed, refunds, transaction ids, receipts | EXISTING | 11 | |
 | Webhook verification, idempotency, duplicate prevention, backend verification | EXISTING | 11 | Designed in roadmap |
 | Configurable commission, earnings, settlements, refund deductions, dashboards | EXISTING | 11, 13 | |
-| Marketplace/split payouts, KYC, tax analysis | PARTIALLY | 11 | Stripe Connect; owner legal/tax input |
+| Marketplace/split payouts, KYC, tax analysis | PARTIALLY | 11 | Stripe Connect payouts + hosted KYC built (11); tax/GST invoicing waits for owner legal/tax input; real Stripe run needs keys |
 | Subscription model evaluation | EXISTING (decision) | 11 | Recommend start with per-quiz payments only |
 
 ## Module 5: Results, report cards, analytics
 | Feature | Status | Phase | Note |
 |---|---|---|---|
 | Accurate calculation and storage | EXISTING | 8 (9 shows it) | Per-question marks, negative marking, correct/wrong/unattempted/pending counts, time taken, frozen question snapshot (8) |
-| Result card with all 20 fields, preview, PDF, print, verification id | MISSING | 9 | Logo + grading scheme from owner |
+| Result card with all 20 fields, preview, PDF, print, verification id | EXISTING | 9, 14 | Grade scale, photo/logo, PDF (Hindi-shaped 14), verification code; real logo file from owner |
 | Reports per role (admin, college, teacher, creator) | EXISTING | 13 | Tenant-isolation matrix tests |
 | PDF / Excel / CSV export with 9 filters | EXISTING | 13 | CSV export pattern EXISTING (imports) |
 
@@ -114,7 +114,7 @@ EXISTING (Phase 12, 2026-12-19) — was all MISSING: categories/subcategories (a
 | Tutorial, Blog, LearningNote | EXISTING | 12 |
 | Payment, Transaction, Refund, CreatorEarning, Commission, Settlement | EXISTING | 11 |
 | EmailNotification | EXISTING (email_outbox) | 4 |
-| Certificate | MISSING | **NEW** → 9 |
+| Certificate | EXISTING | 9 |
 
 ## Module 9: Public website
 | Page / block | Status | Phase |
@@ -125,8 +125,8 @@ EXISTING (Phase 12, 2026-12-19) — was all MISSING: categories/subcategories (a
 | Home: featured/popular/latest quizzes | EXISTING | 7 |
 | Home: learning categories, latest tutorials/blogs, popular notes | EXISTING | 12 |
 | CTAs for college and creator registration | EXISTING | 3 |
-| Responsive, SEO | PARTIALLY | 3 → 7 | Titles/meta per page; pre-rendering in 7 |
-| Contact form | PARTIALLY | 3 → 10 | Disabled until email (queue now exists) **NEW** in 10 |
+| Responsive, SEO | EXISTING | 3 → 7, 12 | Server-rendered meta pages, sitemap, robots (7, 12); 375 px checked each phase |
+| Contact form | EXISTING | 10 | Public form to admin inbox, rate limited, admin switch |
 
 ## Module 10: Audit and checklist
 | Item | Status | Note |
@@ -138,7 +138,7 @@ EXISTING (Phase 12, 2026-12-19) — was all MISSING: categories/subcategories (a
 | Item | Status | Note |
 |---|---|---|
 | Phases 0–15 in suggested order | EXISTING | Roadmap follows it (email core and public site pulled forward) |
-| Per phase: objective, business req., DB, backend, frontend, APIs, security, tests, acceptance, risks, dependencies, DoD | PARTIALLY | Full detail exists in the frozen spec written before each phase (Phases 3, 4, 5). Phases 6–15 in the roadmap are short; each gets its full spec before it starts |
+| Per phase: objective, business req., DB, backend, frontend, APIs, security, tests, acceptance, risks, dependencies, DoD | EXISTING | Frozen spec per phase: specs/PHASE3–14_SPEC.md; Phase 15 skipped by owner; Phase 16 brief + 16.0 proposal |
 | Wait for approval, one phase at a time, test before done | EXISTING | Followed |
 
 ## Gaps that had no phase (now assigned)
@@ -167,7 +167,7 @@ EXISTING (Phase 12, 2026-12-19) — was all MISSING: categories/subcategories (a
 | 5 | Result integrity (cards from verified, finalised records) | EXISTING (Phase 9) | Phase 8 attempt state machine (SUBMITTED → EVALUATED → PUBLISHED); Phase 9 cards only from PUBLISHED results + verification id. Today's legacy scoring is server-side and owner-bound (Phase 1) but has no finalise step |
 | 6 | Content ownership (teacher notes) | EXISTING (Phase 12) | Ownership model exists for media (owner organisation, creators isolated, Phase 5); notes ownership + visibility rules in Phase 12 |
 | 7 | Email reliability | FULFILLED | Background scheduler, retries with backoff, backup provider, dedupe, never blocks the action (Phase 4) |
-| 8 | Public access rules for quizzes and learning materials | PARTIALLY | Quizzes FULFILLED (6–7: only PUBLIC+PUBLISHED of active owners, identical 404 otherwise, no answers exposed); learning materials in 12 |
+| 8 | Public access rules for quizzes and learning materials | EXISTING | Quizzes (6–7) and learning (12: visibility Public/College/Department, admin review for public, private covers behind a checked endpoint, 13) |
 | B | Payments go to the platform's gateway first; commissions/payouts from verified transactions; settlement per gateway model and law | AGREED, PLANNED | Phase 11 design: platform-owned gateway account, webhook-verified payments only, earnings computed from verified records, payouts via the gateway's supported marketplace product (Stripe Connect, or Razorpay Route if the gateway changes) after KYC/tax sign-off |
 
 ## Owner additions
