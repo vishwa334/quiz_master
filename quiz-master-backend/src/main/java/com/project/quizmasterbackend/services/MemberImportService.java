@@ -8,6 +8,7 @@ import com.project.quizmasterbackend.dto.ImportRowView;
 import com.project.quizmasterbackend.dto.ImportView;
 import com.project.quizmasterbackend.email.EmailRequest;
 import com.project.quizmasterbackend.email.EmailService;
+import com.project.quizmasterbackend.email.MailAfterCommit;
 import com.project.quizmasterbackend.exceptions.ConflictException;
 import com.project.quizmasterbackend.exceptions.GoneException;
 import com.project.quizmasterbackend.exceptions.NotFoundException;
@@ -88,6 +89,7 @@ public class MemberImportService {
     private final AuditService audit;
     private final TenantLookup lookup;
     private final EmailService emails;
+    private final MailAfterCommit mail;
     private final CredentialCipher cipher;
     private final ObjectMapper json;
     private final String publicBaseUrl;
@@ -97,7 +99,7 @@ public class MemberImportService {
                                DepartmentRepository departments, MembershipRepository memberships,
                                OrganisationRepository organisations, UserProvisioningService provisioning,
                                MembershipService membershipService, AuditService audit, TenantLookup lookup,
-                               EmailService emails, CredentialCipher cipher, ObjectMapper json,
+                               EmailService emails, MailAfterCommit mail, CredentialCipher cipher, ObjectMapper json,
                                @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
         this.imports = imports;
         this.rows = rows;
@@ -111,6 +113,7 @@ public class MemberImportService {
         this.audit = audit;
         this.lookup = lookup;
         this.emails = emails;
+        this.mail = mail;
         this.cipher = cipher;
         this.json = json;
         this.publicBaseUrl = publicBaseUrl.replaceAll("/+$", "");
@@ -320,30 +323,32 @@ public class MemberImportService {
     private void queueEmails(TenantContext ctx, MemberImport imp, String collegeName, List<Invite> invites,
                              int created, int added, int skipped) {
         String loginLink = publicBaseUrl + "/login";
+        List<Runnable> jobs = new java.util.ArrayList<>(invites.size() + 1);
         for (Invite inv : invites) {
             Validated d = inv.data();
             String name = d.lastName() == null ? d.firstName() : d.firstName() + " " + d.lastName();
-            emails.queue(new EmailRequest("member-invite", Map.of(
+            jobs.add(() -> emails.queue(new EmailRequest("member-invite", Map.of(
                     "recipientName", name,
                     "collegeName", collegeName,
                     "roleLabel", d.role() == MembershipRole.TEACHER ? "a teacher" : "a student",
                     "loginLink", loginLink,
                     "username", inv.username()),
-                    d.email(), name, ctx.organisationId(), ctx.userId(), "invite:" + imp.getId() + ":" + inv.rowNo()));
+                    d.email(), name, ctx.organisationId(), ctx.userId(), "invite:" + imp.getId() + ":" + inv.rowNo())));
         }
         User actor = users.findById(ctx.userId()).orElse(null);
         if (actor != null && EmailService.isValidAddress(actor.getEmail())) {
             String actorName = actor.getLastName() == null || actor.getLastName().isBlank()
                     ? String.valueOf(actor.getFirstName()) : actor.getFirstName() + " " + actor.getLastName();
-            emails.queue(new EmailRequest("import-finished", Map.of(
+            jobs.add(() -> emails.queue(new EmailRequest("import-finished", Map.of(
                     "recipientName", actorName,
                     "collegeName", collegeName,
                     "createdCount", Integer.toString(created),
                     "addedCount", Integer.toString(added),
                     "skippedCount", Integer.toString(skipped),
                     "reviewLink", publicBaseUrl + "/college/imports/" + imp.getId()),
-                    actor.getEmail(), actorName, ctx.organisationId(), ctx.userId(), "import-finished:" + imp.getId()));
+                    actor.getEmail(), actorName, ctx.organisationId(), ctx.userId(), "import-finished:" + imp.getId())));
         }
+        mail.queue("member-import", jobs);
     }
 
     private MemberImportCredential credential(long importId, int rowNo, User user, String temporaryPassword) {

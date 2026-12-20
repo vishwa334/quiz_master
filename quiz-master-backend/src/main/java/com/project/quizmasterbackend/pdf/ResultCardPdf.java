@@ -35,8 +35,10 @@ public final class ResultCardPdf {
     public static byte[] render(ResultCardView card, PdfImages images) {
         ByteArrayOutputStream out = new ByteArrayOutputStream(32 * 1024);
         Document doc = new Document(PageSize.A4, 40, 40, 138, 165);
+        PdfFonts.Scope fonts = null;
         try {
             PdfWriter writer = PdfWriter.getInstance(doc, out);
+            fonts = PdfFonts.open(writer);
             doc.addTitle("Result card - " + safe(card.exam().title()));
             doc.addAuthor("Quiz Master");
             doc.addCreator("Quiz Master");
@@ -51,6 +53,7 @@ public final class ResultCardPdf {
             throw new IllegalStateException("Could not build the result card PDF", e);
         } finally {
             if (doc.isOpen()) doc.close();
+            if (fonts != null) fonts.close();
         }
         return out.toByteArray();
     }
@@ -61,21 +64,9 @@ public final class ResultCardPdf {
         if (logo != null) drawFitted(cb, logo, 40, top - 64, 64, 64);
         else drawQuizMasterMark(cb, 40, top - 64, 64);
 
-        cb.beginText();
-        cb.setFontAndSize(font(10, false, MUTED).getBaseFont(), 10);
-        cb.setColorFill(MUTED);
-        cb.showTextAligned(Element.ALIGN_LEFT, safe(card.branding().name()).toUpperCase(), 118, top - 18, 0);
-        cb.setFontAndSize(font(22, true, INDIGO).getBaseFont(), 24);
-        cb.setColorFill(INDIGO);
-        cb.showTextAligned(Element.ALIGN_LEFT, "Result Card", 118, top - 46, 0);
-        cb.endText();
-        if (ResultCardView.PREVIEW.equals(card.state())) {
-            cb.beginText();
-            cb.setFontAndSize(font(9, true, BAD).getBaseFont(), 9);
-            cb.setColorFill(BAD);
-            cb.showTextAligned(Element.ALIGN_LEFT, "PREVIEW - NOT PUBLISHED YET", 118, top - 62, 0);
-            cb.endText();
-        }
+        text(cb, Element.ALIGN_LEFT, safe(card.branding().name()).toUpperCase(java.util.Locale.ROOT), 10, false, MUTED, 118, top - 18, 0);
+        text(cb, Element.ALIGN_LEFT, "Result Card", 24, true, INDIGO, 118, top - 46, 0);
+        if (ResultCardView.PREVIEW.equals(card.state())) text(cb, Element.ALIGN_LEFT, "PREVIEW - NOT PUBLISHED YET", 9, true, BAD, 118, top - 62, 0);
 
         float pw = 64, ph = 80, px = PageSize.A4.getWidth() - 40 - pw, py = top - ph;
         Image photo = image(images.photo());
@@ -170,30 +161,18 @@ public final class ResultCardPdf {
         cb.restoreState();
         if (card.verificationCode() != null && card.verifyUrl() != null) {
             drawQr(cb, card.verifyUrl(), 40, 52, 92);
-            cb.beginText();
-            cb.setFontAndSize(font(9, false, MUTED).getBaseFont(), 9);
-            cb.setColorFill(MUTED);
-            cb.showTextAligned(Element.ALIGN_LEFT, "Verification code", 150, 126, 0);
-            cb.setFontAndSize(font(18, true, INK).getBaseFont(), 18);
-            cb.setColorFill(INK);
-            cb.showTextAligned(Element.ALIGN_LEFT, card.verificationCode(), 150, 104, 0);
-            cb.setFontAndSize(font(9, false, MUTED).getBaseFont(), 9);
-            cb.setColorFill(MUTED);
-            cb.showTextAligned(Element.ALIGN_LEFT, "Scan the code or open the address below to check that this result is genuine.", 150, 86, 0);
-            cb.showTextAligned(Element.ALIGN_LEFT, safe(card.verifyUrl()), 150, 72, 0);
-            cb.endText();
+            text(cb, Element.ALIGN_LEFT, "Verification code", 9, false, MUTED, 150, 126, 0);
+            text(cb, Element.ALIGN_LEFT, card.verificationCode(), 18, true, INK, 150, 104, 0);
+            text(cb, Element.ALIGN_LEFT, "Scan the code or open the address below to check that this result is genuine.", 9, false, MUTED, 150, 86, 0);
+            text(cb, Element.ALIGN_LEFT, card.verifyUrl(), 9, false, MUTED, 150, 72, 0);
         }
-        cb.beginText();
-        cb.setFontAndSize(font(8, false, MUTED).getBaseFont(), 8);
-        cb.setColorFill(MUTED);
-        cb.showTextAligned(Element.ALIGN_CENTER, "Powered by Quiz Master", w / 2, 28, 0);
-        cb.endText();
+        text(cb, Element.ALIGN_CENTER, "Powered by Quiz Master", 8, false, MUTED, w / 2, 28, 0);
     }
 
     // ---------------------------------------------------------------- pieces
 
     private static Paragraph heading(String text) {
-        Paragraph p = new Paragraph(text.toUpperCase(), font(9, true, INDIGO));
+        Paragraph p = new Paragraph(phrase(text.toUpperCase(java.util.Locale.ROOT), font(9, true, INDIGO)));
         p.setSpacingBefore(10);
         p.setSpacingAfter(3);
         return p;
@@ -218,8 +197,8 @@ public final class ResultCardPdf {
         c.setBorderColor(LINE);
         c.setBackgroundColor(PANEL);
         c.setPadding(8);
-        Paragraph l = new Paragraph(label.toUpperCase(), font(8, true, MUTED));
-        Paragraph v = new Paragraph(safe(value), font(17, true, color));
+        Paragraph l = new Paragraph(phrase(label.toUpperCase(java.util.Locale.ROOT), font(8, true, MUTED)));
+        Paragraph v = new Paragraph(phrase(value, font(17, true, color)));
         c.addElement(l);
         c.addElement(v);
         return c;

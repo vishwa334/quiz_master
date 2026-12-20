@@ -90,8 +90,10 @@ public class AdminDirectoryService {
             args.add(MembershipStatus.valueOf(status.trim().toUpperCase(java.util.Locale.ROOT)).name());
         }
         if (SpecSupport.hasText(q)) {
-            sql.append(" and (lower(u.username) like ? escape '\\' or lower(u.email) like ? escape '\\' or lower(coalesce(u.first_name, '') || ' ' || coalesce(u.last_name, '')) like ? escape '\\' "
-                    + "or lower(coalesce(m.registration_no, '')) like ? escape '\\')");
+            // two sets joined by union instead of one OR over two tables: each set can use its own trigram indexes (V19)
+            sql.append(" and m.id in (select m3.id from membership m3 join users u3 on u3.user_id = m3.user_id where lower(u3.username) like ? escape '\\' "
+                    + "or lower(u3.email) like ? escape '\\' or lower(coalesce(u3.first_name, '') || ' ' || coalesce(u3.last_name, '')) like ? escape '\\' "
+                    + "union select m4.id from membership m4 where lower(m4.registration_no) like ? escape '\\')");
             String like = SpecSupport.containsPattern(q);
             for (int i = 0; i < 4; i++) args.add(like);
         }

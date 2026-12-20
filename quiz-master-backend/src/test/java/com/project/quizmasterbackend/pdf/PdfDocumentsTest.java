@@ -77,9 +77,10 @@ class PdfDocumentsTest {
     }
 
     @Test
-    void namesOutsideTheStandardFontBecomeQuestionMarksInsteadOfVanishing() throws Exception {
+    void namesInDevanagariArePrintedAndOnlyCharactersNoFontHasBecomeQuestionMarks() throws Exception {
         assertThat(PdfSupport.safe("Zoë Müller")).isEqualTo("Zoë Müller");
-        assertThat(PdfSupport.safe("आशा Verma")).contains("Verma").doesNotContain("आ");
+        assertThat(PdfSupport.safe("आशा Verma")).isEqualTo("आशा Verma");
+        assertThat(PdfSupport.safe("李 Verma")).isEqualTo("? Verma");
         byte[] pdf = ResultCardPdf.render(card("PUBLISHED", "QM-AAAA-BBBB", "आशा Verma"), PdfImages.NONE);
         assertThat(text(pdf)).contains("Verma");
     }

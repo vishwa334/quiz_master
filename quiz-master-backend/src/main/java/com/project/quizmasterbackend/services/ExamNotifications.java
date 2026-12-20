@@ -1,6 +1,7 @@
 package com.project.quizmasterbackend.services;
 
 import com.project.quizmasterbackend.email.EmailRequest;
+import com.project.quizmasterbackend.email.MailAfterCommit;
 import com.project.quizmasterbackend.email.NotificationCategory;
 import com.project.quizmasterbackend.email.NotificationService;
 import com.project.quizmasterbackend.models.AttemptStatus;
@@ -33,7 +34,7 @@ import java.util.stream.Collectors;
 
 /**
  * The exam emails other than "assigned" and result/certificate: window set or changed, exam cancelled, submission receipt. Each is
- * queued inside the transaction of the change that caused it (so a rollback leaves no email), once per person (dedupe keys), and only to
+ * queued after the change that caused it has committed (so a rollback leaves no email and a mail problem never fails the change), once per person (dedupe keys), and only to
  * active people with an address. All four are non-critical: a person who switched the category off gets a SKIPPED_PREFERENCE row in
  * the log instead. Exam reminders are in {@link ExamReminderService}.
  */
@@ -43,6 +44,7 @@ public class ExamNotifications {
     private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.of("Asia/Kolkata"));
 
     private final NotificationService notifications;
+    private final MailAfterCommit mail;
     private final AssignedStudents students;
     private final QuizAssignmentRepository assignments;
     private final QuizAttemptRepository attempts;
@@ -51,10 +53,11 @@ public class ExamNotifications {
     private final UserRepository users;
     private final String publicBaseUrl;
 
-    public ExamNotifications(NotificationService notifications, AssignedStudents students, QuizAssignmentRepository assignments,
+    public ExamNotifications(NotificationService notifications, MailAfterCommit mail, AssignedStudents students, QuizAssignmentRepository assignments,
                              QuizAttemptRepository attempts, MembershipRepository memberships, OrganisationRepository organisations,
                              UserRepository users, @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
         this.notifications = notifications;
+        this.mail = mail;
         this.students = students;
         this.assignments = assignments;
         this.attempts = attempts;
@@ -107,13 +110,15 @@ public class ExamNotifications {
         students.forEachPage(list, (a, page) -> {
             List<User> fresh = page.stream().filter(u -> seen.add(u.getUserId()) && AccountEmails.reachable(u)).toList();
             Set<Long> off = notifications.disabledAmong(NotificationCategory.QUIZ_SCHEDULED, ids(fresh));
+            List<Runnable> jobs = new java.util.ArrayList<>(fresh.size());
             for (User u : fresh) {
                 String name = AccountEmails.nameOf(u);
-                notifications.send(NotificationCategory.QUIZ_SCHEDULED, u.getUserId(), off, new EmailRequest("quiz-scheduled",
+                jobs.add(() -> notifications.send(NotificationCategory.QUIZ_SCHEDULED, u.getUserId(), off, new EmailRequest("quiz-scheduled",
                         Map.of("recipientName", name, "collegeName", college, "quizTitle", quiz.getTitle(), "windowText", now,
                                 "previousWindowText", before, "quizLink", link),
-                        u.getEmail(), name, quiz.getOwnerOrganisationId(), actorUserId, "sched:" + quiz.getQuizId() + ":" + u.getUserId() + ":v" + versionBefore));
+                        u.getEmail(), name, quiz.getOwnerOrganisationId(), actorUserId, "sched:" + quiz.getQuizId() + ":" + u.getUserId() + ":v" + versionBefore)));
             }
+            mail.queue("quiz-scheduled", jobs);
         });
     }
 
@@ -158,13 +163,15 @@ public class ExamNotifications {
                 }
             }
             Set<Long> off = notifications.disabledAmong(NotificationCategory.EXAM_CANCELLED, ids(fresh));
+            List<Runnable> jobs = new java.util.ArrayList<>(fresh.size());
             for (User u : fresh) {
                 if (skip.contains(u.getUserId())) continue;
                 String name = AccountEmails.nameOf(u);
-                notifications.send(NotificationCategory.EXAM_CANCELLED, u.getUserId(), off, new EmailRequest("exam-cancelled",
+                jobs.add(() -> notifications.send(NotificationCategory.EXAM_CANCELLED, u.getUserId(), off, new EmailRequest("exam-cancelled",
                         Map.of("recipientName", name, "collegeName", college, "quizTitle", quiz.getTitle(), "reasonText", reason, "quizLink", link),
-                        u.getEmail(), name, quiz.getOwnerOrganisationId(), actor, "cancel:" + quiz.getQuizId() + ":" + u.getUserId() + ":" + eventKey));
+                        u.getEmail(), name, quiz.getOwnerOrganisationId(), actor, "cancel:" + quiz.getQuizId() + ":" + u.getUserId() + ":" + eventKey)));
             }
+            mail.queue("exam-cancelled", jobs);
         });
     }
 
@@ -184,10 +191,10 @@ public class ExamNotifications {
                 : "Some answers are marked by your examiner. You will get another email when your result is published.";
         String name = AccountEmails.nameOf(u);
         Instant at = attempt.getSubmittedAt() == null ? Instant.now() : attempt.getSubmittedAt();
-        notifications.send(NotificationCategory.ATTEMPT_RECEIPT, u.getUserId(), new EmailRequest("attempt-submitted",
+        mail.queue("attempt-submitted", () -> notifications.send(NotificationCategory.ATTEMPT_RECEIPT, u.getUserId(), new EmailRequest("attempt-submitted",
                 Map.of("recipientName", name, "quizTitle", quiz.getTitle(), "submittedAtText", whenText(at), "resultsNote", note,
                         "resultsLink", publicBaseUrl + "/my-exams"),
-                u.getEmail(), name, attempt.getOrganisationId(), null, "receipt:" + attempt.getId()));
+                u.getEmail(), name, attempt.getOrganisationId(), null, "receipt:" + attempt.getId())));
     }
 
     // ---------------------------------------------------------------- helpers

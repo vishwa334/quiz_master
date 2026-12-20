@@ -1,6 +1,7 @@
 package com.project.quizmasterbackend.services;
 
 import com.project.quizmasterbackend.email.EmailRequest;
+import com.project.quizmasterbackend.email.MailAfterCommit;
 import com.project.quizmasterbackend.email.NotificationCategory;
 import com.project.quizmasterbackend.email.NotificationService;
 import com.project.quizmasterbackend.models.Organisation;
@@ -53,13 +54,14 @@ public class ExamReminderService {
     private final OrganisationRepository organisations;
     private final AssignedStudents students;
     private final NotificationService notifications;
+    private final MailAfterCommit mail;
     private final PlatformSettings settings;
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
     private final String publicBaseUrl;
 
     public ExamReminderService(QuizRepository quizzes, QuizAssignmentRepository assignments, QuizAttemptRepository attempts,
-                               OrganisationRepository organisations, AssignedStudents students, NotificationService notifications,
+                               OrganisationRepository organisations, AssignedStudents students, NotificationService notifications, MailAfterCommit mail,
                                PlatformSettings settings, JdbcTemplate jdbc, PlatformTransactionManager txManager,
                                @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
         this.quizzes = quizzes;
@@ -68,6 +70,7 @@ public class ExamReminderService {
         this.organisations = organisations;
         this.students = students;
         this.notifications = notifications;
+        this.mail = mail;
         this.settings = settings;
         this.jdbc = jdbc;
         this.tx = new TransactionTemplate(txManager);
@@ -124,6 +127,10 @@ public class ExamReminderService {
         String link = publicBaseUrl + "/my-exams";
         String key = "reminder:" + quizId + ":%d:" + due + ":" + quiz.getStartsAt().getEpochSecond();
         AtomicInteger count = new AtomicInteger();
+        // The marker above says "done" before the mails exist (they are queued after this transaction commits). When a mail cannot be queued the
+        // marker is taken back, so the next tick does the quiz again; mails that did get through are skipped by their dedupe keys.
+        Runnable undo = () -> jdbc.update("delete from exam_reminder_run where quiz_id = ? and reminder = ? and starts_at = ?",
+                quizId, due.toString(), java.sql.Timestamp.from(quiz.getStartsAt()));
         Set<Long> seen = new HashSet<>();
         students.forEachPage(list, (a, page) -> {
             List<User> fresher = page.stream().filter(u -> seen.add(u.getUserId()) && AccountEmails.reachable(u)).toList();
@@ -131,15 +138,17 @@ public class ExamReminderService {
             List<Long> ids = fresher.stream().map(User::getUserId).toList();
             Set<Long> started = new HashSet<>(attempts.userIdsWithAttempt(quizId, ids));
             Set<Long> off = notifications.disabledAmong(NotificationCategory.EXAM_REMINDER, ids);
+            List<Runnable> jobs = new java.util.ArrayList<>(fresher.size());
             for (User u : fresher) {
                 if (started.contains(u.getUserId())) continue;
                 String name = AccountEmails.nameOf(u);
-                notifications.send(NotificationCategory.EXAM_REMINDER, u.getUserId(), off, new EmailRequest("exam-reminder",
+                jobs.add(() -> notifications.send(NotificationCategory.EXAM_REMINDER, u.getUserId(), off, new EmailRequest("exam-reminder",
                         Map.of("recipientName", name, "collegeName", college, "quizTitle", quiz.getTitle(), "startsAtText", startsAt,
                                 "startsInText", startsIn, "windowText", window, "quizLink", link),
-                        u.getEmail(), name, quiz.getOwnerOrganisationId(), null, key.formatted(u.getUserId())));
+                        u.getEmail(), name, quiz.getOwnerOrganisationId(), null, key.formatted(u.getUserId()))));
                 if (!off.contains(u.getUserId())) count.incrementAndGet();
             }
+            mail.queue("exam-reminder", jobs, undo);
         });
         jdbc.update("update exam_reminder_run set queued = ? where quiz_id = ? and reminder = ? and starts_at = ?",
                 count.get(), quizId, due.toString(), java.sql.Timestamp.from(quiz.getStartsAt()));

@@ -5,6 +5,7 @@ import com.project.quizmasterbackend.dto.ContactRequest;
 import com.project.quizmasterbackend.dto.CursorPage;
 import com.project.quizmasterbackend.email.EmailRequest;
 import com.project.quizmasterbackend.email.EmailService;
+import com.project.quizmasterbackend.email.MailAfterCommit;
 import com.project.quizmasterbackend.exceptions.ApiException;
 import com.project.quizmasterbackend.exceptions.NotFoundException;
 import com.project.quizmasterbackend.models.AuditAction;
@@ -37,18 +38,20 @@ public class ContactService {
     private final ContactMessageRepository messages;
     private final UserRepository users;
     private final EmailService emails;
+    private final MailAfterCommit mail;
     private final PlatformSettings settings;
     private final PublicRateLimiter limiter;
     private final AuditService audit;
     private final TenantLookup lookup;
     private final String publicBaseUrl;
 
-    public ContactService(ContactMessageRepository messages, UserRepository users, EmailService emails, PlatformSettings settings,
+    public ContactService(ContactMessageRepository messages, UserRepository users, EmailService emails, MailAfterCommit mail, PlatformSettings settings,
                           PublicRateLimiter limiter, AuditService audit, TenantLookup lookup,
                           @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
         this.messages = messages;
         this.users = users;
         this.emails = emails;
+        this.mail = mail;
         this.settings = settings;
         this.limiter = limiter;
         this.audit = audit;
@@ -76,12 +79,14 @@ public class ContactService {
         m.setMessage(req.message().trim());
         m.setIp(ip == null ? null : ip.length() > 45 ? ip.substring(0, 45) : ip);
         messages.save(m);
+        List<Runnable> jobs = new java.util.ArrayList<>();
         for (User admin : users.findActiveAdmins()) {
             if (!EmailService.isValidAddress(admin.getEmail())) continue;
-            emails.queue(new EmailRequest("contact-received", Map.of("senderName", m.getName(), "senderEmail", m.getEmail(),
+            jobs.add(() -> emails.queue(new EmailRequest("contact-received", Map.of("senderName", m.getName(), "senderEmail", m.getEmail(),
                     "contactSubject", m.getSubject(), "contactMessage", m.getMessage(), "adminLink", publicBaseUrl + "/admin/contact-messages"),
-                    admin.getEmail(), AccountEmails.nameOf(admin), null, null, "contact:" + m.getId() + ":" + admin.getUserId()));
+                    admin.getEmail(), AccountEmails.nameOf(admin), null, null, "contact:" + m.getId() + ":" + admin.getUserId())));
         }
+        mail.queue("contact-received", jobs);
     }
 
     @Transactional(readOnly = true)

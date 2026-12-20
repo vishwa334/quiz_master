@@ -49,6 +49,13 @@ public class SecurityConfig {
         http.cors(c -> {})
             .csrf(c -> c.disable()) // stateless bearer tokens, no cookies
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            // Phase 14b (SEC-13): the API never serves a page, so nothing may load or frame its responses; the few HTML pages the server renders for crawlers
+            // set their own, looser policy (see PublicSeoController). Nosniff, frame denial and no-cache come from Spring Security's defaults.
+            .headers(h -> h
+                .contentSecurityPolicy(c -> c.policyDirectives("default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"))
+                .referrerPolicy(r -> r.policy(org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                .httpStrictTransportSecurity(t -> t.includeSubDomains(true).maxAgeInSeconds(31536000))
+                .permissionsPolicy(p -> { p.policy("camera=(), microphone=(), geolocation=(), payment=(), usb=()"); }))
             .exceptionHandling(e -> e
                 .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
                 .accessDeniedHandler((req, res, ex) -> errors.write(res, HttpStatus.FORBIDDEN, "FORBIDDEN", "Access denied")))
@@ -99,6 +106,12 @@ public class SecurityConfig {
                 .requestMatchers("/api/org/certificates/**", "/api/org/students/**").hasAnyAuthority("ADMIN", "ORG_COLLEGE_ADMIN", "ORG_TEACHER", "ORG_CREATOR")
                 .requestMatchers("/api/org/grade-scale").hasAnyAuthority("ADMIN", "ORG_COLLEGE_ADMIN", "ORG_CREATOR")
                 .requestMatchers("/api/categories/tree").authenticated()
+                // Phase 14b: the college admin's own writes are refused here, before the request body is read, so a teacher or student gets the same 403
+                // whatever they send (without these lines a malformed body would answer 400 with the field names). The controllers keep their @PreAuthorize.
+                .requestMatchers(HttpMethod.PUT, "/api/org/profile").hasAuthority("ORG_COLLEGE_ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/org/departments", "/api/org/departments/**", "/api/org/members", "/api/org/members/**").hasAuthority("ORG_COLLEGE_ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/org/departments/**", "/api/org/members/**").hasAuthority("ORG_COLLEGE_ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/org/departments/**", "/api/org/members/**").hasAuthority("ORG_COLLEGE_ADMIN")
                 .requestMatchers("/api/org/**").hasAnyAuthority("ORG_COLLEGE_ADMIN", "ORG_TEACHER", "ORG_STUDENT")
                 .requestMatchers(HttpMethod.GET, "/api/category/**", "/api/quiz/**", "/api/question/**").hasAnyAuthority("USER", "ADMIN")
                 .requestMatchers("/api/category/**", "/api/quiz/**", "/api/question/**").hasAuthority("ADMIN")
@@ -117,6 +130,7 @@ public class SecurityConfig {
         config.setAllowedOrigins(Arrays.stream(allowedOrigins.split(",")).map(String::trim).filter(o -> !o.isEmpty()).collect(Collectors.toList()));
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type"));
+        config.setExposedHeaders(Arrays.asList("X-Auth-Token"));
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", config);
         return source;

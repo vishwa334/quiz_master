@@ -3,6 +3,7 @@ package com.project.quizmasterbackend.reports;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.project.quizmasterbackend.email.EmailRequest;
 import com.project.quizmasterbackend.email.EmailService;
+import com.project.quizmasterbackend.email.MailAfterCommit;
 import com.project.quizmasterbackend.email.HourlyTask;
 import com.project.quizmasterbackend.reports.ReportDef.Built;
 import com.project.quizmasterbackend.services.AccountEmails;
@@ -50,13 +51,14 @@ public class ExportJobService implements HourlyTask {
     private final ReportService reports;
     private final StorageService storage;
     private final EmailService emails;
+    private final MailAfterCommit mail;
     private final ObjectMapper json;
     private final int concurrency;
     private final long retentionDays;
     private final String publicBaseUrl;
     private ExecutorService pool;
 
-    public ExportJobService(JdbcTemplate jdbc, ReportCatalog catalog, ReportService reports, StorageService storage, EmailService emails, ObjectMapper json,
+    public ExportJobService(JdbcTemplate jdbc, ReportCatalog catalog, ReportService reports, StorageService storage, EmailService emails, MailAfterCommit mail, ObjectMapper json,
                             @Value("${app.exports.concurrency:2}") int concurrency, @Value("${app.exports.retention-days:7}") long retentionDays,
                             @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
         this.jdbc = jdbc;
@@ -64,6 +66,7 @@ public class ExportJobService implements HourlyTask {
         this.reports = reports;
         this.storage = storage;
         this.emails = emails;
+        this.mail = mail;
         this.json = json;
         this.concurrency = Math.max(1, Math.min(4, concurrency));
         this.retentionDays = retentionDays;
@@ -168,10 +171,10 @@ public class ExportJobService implements HourlyTask {
             if (email == null || !EmailService.isValidAddress(email) || !Boolean.TRUE.equals(u.get(0).get("is_active"))) return;
             String first = (String) u.get(0).get("first_name");
             String name = first == null || first.isBlank() ? (String) u.get(0).get("username") : first.trim();
-            emails.queue(new EmailRequest("export-ready", Map.of("recipientName", name, "reportTitle", def.title(), "formatText", job.format().label(),
+            mail.queue("export-ready", () -> emails.queue(new EmailRequest("export-ready", Map.of("recipientName", name, "reportTitle", def.title(), "formatText", job.format().label(),
                     "rowCountText", String.format("%,d", rows) + (rows == 1 ? " row" : " rows"),
                     "expiresOn", LocalDate.ofInstant(expires, ReportFilters.IST).toString(), "exportsLink", publicBaseUrl + "/exports"),
-                    email, name, null, job.userId(), "export-ready:" + job.id()));
+                    email, name, null, job.userId(), "export-ready:" + job.id())));
         } catch (RuntimeException e) {
             log.warn("The export-ready email of job {} could not be queued: {}", job.id(), e.getClass().getSimpleName());
         }

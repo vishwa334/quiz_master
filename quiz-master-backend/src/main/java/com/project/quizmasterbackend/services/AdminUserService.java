@@ -4,6 +4,7 @@ import com.project.quizmasterbackend.dto.AdminUserView;
 import com.project.quizmasterbackend.dto.CursorPage;
 import com.project.quizmasterbackend.email.EmailRequest;
 import com.project.quizmasterbackend.email.EmailService;
+import com.project.quizmasterbackend.email.MailAfterCommit;
 import com.project.quizmasterbackend.exceptions.ApiException;
 import com.project.quizmasterbackend.exceptions.ConflictException;
 import com.project.quizmasterbackend.exceptions.FieldValidationException;
@@ -50,16 +51,18 @@ public class AdminUserService {
     private final RoleRepository roles;
     private final JdbcTemplate jdbc;
     private final EmailService emails;
+    private final MailAfterCommit mail;
     private final String publicBaseUrl;
 
     public AdminUserService(UserRepository users, AuditService audit, TenantLookup lookup, RoleRepository roles, JdbcTemplate jdbc,
-                            EmailService emails, @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
+                            EmailService emails, MailAfterCommit mail, @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
         this.users = users;
         this.audit = audit;
         this.lookup = lookup;
         this.roles = roles;
         this.jdbc = jdbc;
         this.emails = emails;
+        this.mail = mail;
         this.publicBaseUrl = publicBaseUrl.replaceAll("/+$", "");
     }
 
@@ -111,9 +114,9 @@ public class AdminUserService {
         audit.record(actor, null, AuditAction.PLATFORM_ROLES_CHANGED, "USER", id,
                 "added=" + added + ", removed=" + removed + ", reason=" + why);
         if (AccountEmails.reachable(target)) {
-            emails.queue(new EmailRequest("platform-role-changed", Map.of("recipientName", AccountEmails.nameOf(target),
+            mail.queue("platform-role-changed", () -> emails.queue(new EmailRequest("platform-role-changed", Map.of("recipientName", AccountEmails.nameOf(target),
                     "changedOn", LocalDate.now(IST).toString(), "rolesText", rolesText(wanted), "reasonText", why,
-                    "loginLink", publicBaseUrl + "/login"), target.getEmail(), AccountEmails.nameOf(target), null, actor, null));
+                    "loginLink", publicBaseUrl + "/login"), target.getEmail(), AccountEmails.nameOf(target), null, actor, null)));
         }
         return AdminUserView.from(target);
     }

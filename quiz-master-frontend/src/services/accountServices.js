@@ -12,8 +12,10 @@ export const readApiError = (error, fallback = "Something went wrong. Please try
 // fetchMe goes through the shared client: a 401 logs out, a forced password change redirects.
 const fetchMe = () => get("/api/me");
 
+/** The old token stops working with the old password; the server sends a new one in X-Auth-Token. Resolves to it (or null). */
 const changePassword = async (currentPassword, newPassword) => {
-  await axios.post("/api/me/password", { currentPassword, newPassword }, authHeader());
+  const res = await axios.post("/api/me/password", { currentPassword, newPassword }, authHeader());
+  return (res && res.headers && res.headers["x-auth-token"]) || null;
 };
 
 const switchOrganisation = async (organisationId) =>

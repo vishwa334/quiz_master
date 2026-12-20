@@ -10,6 +10,7 @@ import com.project.quizmasterbackend.dto.StaffAttemptItem;
 import com.project.quizmasterbackend.email.EmailAttachmentRef;
 import com.project.quizmasterbackend.email.EmailRequest;
 import com.project.quizmasterbackend.email.EmailService;
+import com.project.quizmasterbackend.email.MailAfterCommit;
 import com.project.quizmasterbackend.exceptions.ApiException;
 import com.project.quizmasterbackend.exceptions.FieldValidationException;
 import com.project.quizmasterbackend.exceptions.NotFoundException;
@@ -76,6 +77,7 @@ public class AttemptStaffService {
     private final AttemptJdbc jdbc;
     private final AuditService audit;
     private final EmailService emails;
+    private final MailAfterCommit mail;
     private final String publicBaseUrl;
     private final CertificateRepository certificateRepository;
 
@@ -83,7 +85,8 @@ public class AttemptStaffService {
                                AttemptAnswerRepository answers, AttemptEventRepository events, UserRepository users,
                                MembershipRepository memberships, AttemptFinalizer finalizer, AttemptJdbc jdbc, AuditService audit,
                                EmailService emails, @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl,
-                               CertificateRepository certificateRepository) {
+                               CertificateRepository certificateRepository, MailAfterCommit mail) {
+        this.mail = mail;
         this.certificateRepository = certificateRepository;
         this.scopes = scopes;
         this.quizzes = quizzes;
@@ -282,18 +285,21 @@ public class AttemptStaffService {
         Map<Long, User> byId = users.findAllById(page.stream().map(QuizAttempt::getUserId).collect(Collectors.toSet())).stream()
                 .collect(Collectors.toMap(User::getUserId, Function.identity()));
         AttemptFinalizer.Stamper stamper = finalizer.stamper(quiz, page.size());
+        List<Runnable> mails = new ArrayList<>();
         for (QuizAttempt a : page) {
             finalizer.publish(a, quiz, scope.actor().author(), now, stamper);
             attempts.save(a);
             User u = byId.get(a.getUserId());
             if (u != null && u.isActive() && EmailService.isValidAddress(u.getEmail())) {
                 String name = SpecSupport.hasText(u.getFirstName()) ? u.getFirstName().trim() : u.getUsername();
-                emails.queue(new EmailRequest("result-published", Map.of("recipientName", name, "quizTitle", quiz.getTitle(), "resultsLink", link),
+                mails.add(() -> emails.queue(new EmailRequest("result-published", Map.of("recipientName", name, "quizTitle", quiz.getTitle(), "resultsLink", link),
                         u.getEmail(), name, quiz.getOwnerOrganisationId(), scope.actor().author(), "result:" + a.getId())
                         // the result card PDF is built when the email is sent (and the link above stays in the email)
-                        .withAttachments(List.of(EmailAttachmentRef.resultCard(a.getId(), "result-card-" + a.getVerificationCode() + ".pdf"))));
+                        .withAttachments(List.of(EmailAttachmentRef.resultCard(a.getId(), "result-card-" + a.getVerificationCode() + ".pdf")))));
             }
         }
+        // after the publishing has committed, and never able to undo it
+        mail.queue("result-published", mails);
         return page.size();
     }
 

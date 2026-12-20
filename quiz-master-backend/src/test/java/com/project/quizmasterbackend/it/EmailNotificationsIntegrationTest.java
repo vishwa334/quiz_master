@@ -174,8 +174,17 @@ class EmailNotificationsIntegrationTest {
         return m.group(1);
     }
 
+    java.sql.Timestamp testStart;
+
+    @org.junit.jupiter.api.BeforeEach
+    void markTestStart() {
+        testStart = jdbc.queryForObject("select now()", java.sql.Timestamp.class);
+    }
+
     /** Sends everything that is due until the mail is SENT (the dispatcher takes a limited batch per run). */
     void dispatchUntilSent(long outboxId) {
+        // Mails left waiting by earlier tests and classes in the shared schema would use up the dispatcher's batches first: park them (only this mail matters here).
+        jdbc.update("update email_outbox set status = 'CANCELLED' where status = 'QUEUED' and created_at < ?", testStart);
         for (int i = 0; i < 30; i++) {
             dispatcher.runOnce();
             if ("SENT".equals(str("select status from email_outbox where id = ?", outboxId))) return;

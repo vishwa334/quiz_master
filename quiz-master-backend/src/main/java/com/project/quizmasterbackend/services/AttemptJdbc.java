@@ -44,10 +44,24 @@ public class AttemptJdbc {
 
     private final JdbcTemplate jdbc;
     private final NamedParameterJdbcTemplate named;
+    private final boolean autosaveAsyncCommit;
 
-    public AttemptJdbc(JdbcTemplate jdbc, NamedParameterJdbcTemplate named) {
+    public AttemptJdbc(JdbcTemplate jdbc, NamedParameterJdbcTemplate named,
+                       @org.springframework.beans.factory.annotation.Value("${app.exam.autosave-async-commit:false}") boolean autosaveAsyncCommit) {
         this.jdbc = jdbc;
         this.named = named;
+        this.autosaveAsyncCommit = autosaveAsyncCommit;
+    }
+
+    /**
+     * Optional (setting app.exam.autosave-async-commit, off by default): lets the transaction of an answer save return before the
+     * database has flushed its log to disk (the database still commits it in order; after a crash of the database server itself the
+     * last fraction of a second of saves could be missing, never a half-written one). A save is repeated by the browser on every
+     * change and everything is re-sent after a gap, and submitting and every other write stay fully durable. It takes the log flush
+     * (the slowest step on a busy or slow disk) out of the answer the student is waiting for. Call it first thing in the transaction.
+     */
+    public void relaxDurabilityForAutosave() {
+        if (autosaveAsyncCommit) jdbc.execute("set local synchronous_commit = off");
     }
 
     /**

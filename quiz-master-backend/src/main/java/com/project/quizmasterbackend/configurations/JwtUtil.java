@@ -17,6 +17,11 @@ public class JwtUtil {
 
     static final int MIN_SECRET_BYTES = 32;
     static final String ORG_CLAIM = "org";
+    /** Phase 14b (SEC-02): who issued the token and who it is for; a token signed with the same secret for another purpose is refused. */
+    static final String ISSUER = "quiz-master";
+    static final String AUDIENCE = "quiz-master-web";
+    /** Fingerprint of the password the token was issued under: changing or resetting the password ends every older token. */
+    static final String PASSWORD_CLAIM = "pwv";
 
     private final SecretKey key;
     private final long expirationMs;
@@ -40,7 +45,7 @@ public class JwtUtil {
 
     /** Throws io.jsonwebtoken.JwtException (expired, bad signature, malformed) or IllegalArgumentException. */
     private Claims extractAllClaims(String token) {
-        return Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(token).getBody();
+        return Jwts.parserBuilder().setSigningKey(key).requireIssuer(ISSUER).requireAudience(AUDIENCE).build().parseClaimsJws(token).getBody();
     }
 
     public String generateToken(UserDetails userDetails) {
@@ -52,9 +57,12 @@ public class JwtUtil {
         long now = System.currentTimeMillis();
         var builder = Jwts.builder()
                 .setSubject(userDetails.getUsername())
+                .setIssuer(ISSUER)
+                .setAudience(AUDIENCE)
                 .setIssuedAt(new Date(now))
                 .setExpiration(new Date(now + expirationMs));
         if (organisationId != null) builder.claim(ORG_CLAIM, organisationId);
+        if (userDetails.getPassword() != null) builder.claim(PASSWORD_CLAIM, passwordFingerprint(userDetails.getPassword()));
         return builder.signWith(key).compact();
     }
 
@@ -68,6 +76,17 @@ public class JwtUtil {
         Claims claims = extractAllClaims(token);
         return userDetails.getUsername().equals(claims.getSubject())
                 && claims.getExpiration().after(new Date())
-                && userDetails.isEnabled();
+                && userDetails.isEnabled()
+                && (userDetails.getPassword() == null || passwordFingerprint(userDetails.getPassword()).equals(claims.get(PASSWORD_CLAIM, String.class)));
+    }
+
+    /** A short one-way fingerprint of the stored password hash (the hash itself never goes into a token). */
+    static String passwordFingerprint(String passwordHash) {
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(passwordHash.getBytes(StandardCharsets.UTF_8));
+            return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(java.util.Arrays.copyOf(digest, 12));
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

@@ -203,12 +203,11 @@ describe("reports", () => {
     expect(screen.getByText("2026-12-18")).toBeInTheDocument();
     expect(screen.getByLabelText("From date")).toBeInTheDocument();
     expect(screen.queryByLabelText("Payment gateway")).not.toBeInTheDocument();
-    expect(screen.queryByLabelText("College ID")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("College")).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("From date"), { target: { value: "2026-12-01" } });
     fireEvent.change(screen.getByLabelText("To date"), { target: { value: "2026-12-19" } });
     fireEvent.change(screen.getByLabelText("Status"), { target: { value: "EVALUATED" } });
-    fireEvent.change(screen.getByLabelText("Quiz ID"), { target: { value: "7" } });
-    await waitFor(() => expect(analyticsServices.getReport).toHaveBeenLastCalledWith("results", expect.objectContaining({ from: "2026-12-01", to: "2026-12-19", status: "EVALUATED", quizId: "7", limit: 50 })));
+    await waitFor(() => expect(analyticsServices.getReport).toHaveBeenLastCalledWith("results", expect.objectContaining({ from: "2026-12-01", to: "2026-12-19", status: "EVALUATED", limit: 50 })));
     expect(analyticsServices.getReport.mock.calls[0][1].cursor).toBeNull();
   });
 
@@ -296,7 +295,7 @@ describe("reports", () => {
     analyticsServices.listReports.mockResolvedValue([entry({ key: "payments", title: "Payments", filters: ["from", "to", "organisationId", "gateway"], statuses: [] })]);
     analyticsServices.getReport.mockResolvedValue(page({ key: "payments" }));
     renderReport("/reports/payments");
-    expect(await screen.findByLabelText("College ID")).toBeInTheDocument();
+    expect(await screen.findByLabelText("College")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Payment gateway"), { target: { value: "STRIPE" } });
     await waitFor(() => expect(analyticsServices.getReport).toHaveBeenLastCalledWith("payments", expect.objectContaining({ gateway: "STRIPE" })));
   });

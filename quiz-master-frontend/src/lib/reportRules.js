@@ -3,9 +3,35 @@ import { fmtDate, fmtDateTime } from "./format";
 /** Filters in the order they are shown; the catalog says which of them a report uses for the signed-in role. */
 export const FILTER_ORDER = ["from", "to", "organisationId", "departmentId", "teacherId", "quizId", "categoryId", "studentId", "status", "gateway"];
 export const FILTER_LABELS = {
-  from: "From date", to: "To date", organisationId: "College ID", departmentId: "Department", teacherId: "Teacher ID", quizId: "Quiz ID",
-  categoryId: "Subject", studentId: "Student ID", status: "Status", gateway: "Payment gateway",
+  from: "From date", to: "To date", organisationId: "College", departmentId: "Department", teacherId: "Teacher", quizId: "Quiz",
+  categoryId: "Subject", studentId: "Student", status: "Status", gateway: "Payment gateway",
 };
+/** Filters picked from a searchable list: the lookup kind, the letters needed before searching, and whether a college narrows it. */
+export const PICKERS = {
+  organisationId: { kind: "organisations", minChars: 0, narrow: false, placeholder: "Search colleges" },
+  departmentId: { kind: "departments", minChars: 0, narrow: true, placeholder: "Search departments" },
+  teacherId: { kind: "teachers", minChars: 2, narrow: true, placeholder: "Type a teacher's name" },
+  quizId: { kind: "quizzes", minChars: 0, narrow: true, placeholder: "Search quizzes" },
+  studentId: { kind: "students", minChars: 2, narrow: true, placeholder: "Type a student's name" },
+};
+/** Picking another college clears the filters that were narrowed by the old one. */
+export const DEPENDENT_FILTERS = ["departmentId", "teacherId", "quizId", "studentId"];
+/** Roles without a college cannot list departments or teachers (the server answers 403), so those pickers are hidden. */
+export const NO_STAFF_LOOKUP_ROLES = ["STUDENT", "CREATOR", "PARTICIPANT"];
+
+/** Filters from a URL query string: only the known filter names, plus the saved pick labels ("l.<name>"). */
+export const filtersFromQuery = (params, allowed = FILTER_ORDER) => {
+  const values = {};
+  const labels = {};
+  allowed.forEach((name) => {
+    const v = params.get(name);
+    if (v) values[name] = v;
+    const l = params.get(`l.${name}`);
+    if (v && l) labels[name] = l;
+  });
+  return { values, labels };
+};
+
 export const GATEWAYS = [{ value: "STRIPE", label: "Stripe" }, { value: "DEMO", label: "Demo" }];
 export const FORMATS = [
   { id: "csv", label: "CSV", ext: "csv" },
