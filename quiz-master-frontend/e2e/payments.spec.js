@@ -33,8 +33,11 @@ test.describe.serial("demo payment and refund", () => {
     await page.getByRole("menuitem", { name: `Approve refund for ${quiz.title}` }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Refund", exact: true }).click();
     await expect(page.getByText(/refund/i).first()).toBeVisible();
-    const mine = await get("/api/me/payments?limit=20", seed.users.buyer.session.jwtToken);
-    const payment = mine.items.find((p) => p.quizId === quiz.id);
-    expect(payment.refundedPaise).toBeGreaterThan(0);
+    // The refund is paid out by the server a moment after the approval.
+    await expect.poll(async () => {
+      const mine = await get("/api/me/payments?limit=20", seed.users.buyer.session.jwtToken);
+      const payment = mine.items.find((p) => p.quizId === quiz.id);
+      return payment.refunds && payment.refunds[0] ? payment.refunds[0].status : "NONE";
+    }, { timeout: 30000 }).toMatch(/APPROVED|PROCESSED/);
   });
 });

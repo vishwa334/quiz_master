@@ -34,7 +34,7 @@ async function signedIn(page, user) {
 async function uiLogin(page, username, password) {
   await page.goto("/login");
   await page.getByLabel("Username or email").fill(username);
-  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel(/^Password/).fill(password);
   await page.getByRole("button", { name: "Log in" }).click();
 }
 
@@ -47,7 +47,7 @@ const option = (page, text) => page.getByRole(/** radio or checkbox */ "radio", 
 async function startExam(page, quiz) {
   await page.goto(`/questions/?quizId=${quiz.id}&quizTitle=${encodeURIComponent(quiz.title)}`);
   await page.getByRole("button", { name: /Enter full screen to begin|Start exam|Resume exam/ }).click();
-  await expect(page.getByRole("region").or(page.locator("section[aria-labelledby='exam-question']")).first()).toBeVisible();
+  await expect(page.locator("section[aria-labelledby='exam-question']")).toBeVisible();
 }
 
 /** Answers every question of the all-types quiz in order and submits. Questions are not shuffled. */

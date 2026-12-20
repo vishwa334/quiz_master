@@ -33,14 +33,16 @@ async function collegeAdminAddsMember(page, seed) {
 async function visitorSignsUp(page) {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await page.getByRole("link", { name: /Sign up|Register|Create (an )?account|Get started/i }).first().click();
+  const menu = page.getByRole("button", { name: "Open menu" });
+  if (await menu.isVisible()) await menu.click(); // phone width: the links are in the menu
+  await page.locator('a[href^="/register"]:visible').first().click();
   await expect(page).toHaveURL(/\/register/);
   const id = unique();
   await page.getByLabel("First name").fill("Vera");
   await page.getByLabel("Last name").fill(`Visitor${id}`);
   await page.getByLabel("Email").fill(`e2e.visitor.${id}@example.com`);
   await page.getByLabel("Username").fill(`e2evisitor${id}`);
-  await page.getByLabel("Password", { exact: true }).fill(`Vv1!${id}abcd`);
+  await page.getByLabel(/^Password/).fill(`Vv1!${id}abcd`);
   await page.getByLabel("Confirm password").fill(`Vv1!${id}abcd`);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).not.toHaveURL(/\/register/);
