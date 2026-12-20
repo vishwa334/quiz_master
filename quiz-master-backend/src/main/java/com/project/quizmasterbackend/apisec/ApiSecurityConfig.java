@@ -2,7 +2,9 @@ package com.project.quizmasterbackend.apisec;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -37,5 +39,18 @@ public class ApiSecurityConfig {
     @Bean
     public ResponseSealer responseSealer(ServerKeyProvider keys, Clock apiSecurityClock) {
         return new ResponseSealer(keys, apiSecurityClock::millis);
+    }
+
+    /**
+     * The filter is added to the security chain by SecurityConfig; this stops Spring Boot from also registering it as a plain servlet filter.
+     * Exists only while {@code security.api.enabled=true}, like the filter itself.
+     */
+    @Bean
+    @ConditionalOnProperty(prefix = "security.api", name = "enabled", havingValue = "true")
+    public FilterRegistrationBean<ApiSecurityFilter> apiSecurityFilterRegistration(org.springframework.beans.factory.ObjectProvider<ApiSecurityFilter> filter) {
+        ApiSecurityFilter instance = filter.getIfAvailable();
+        FilterRegistrationBean<ApiSecurityFilter> registration = instance == null ? new FilterRegistrationBean<>() : new FilterRegistrationBean<>(instance);
+        registration.setEnabled(false);
+        return registration;
     }
 }

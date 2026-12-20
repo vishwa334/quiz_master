@@ -1,6 +1,6 @@
 import axios from "axios";
 import { clearSession, getToken, updateSession } from "../lib/session";
-import { keepsSession, onRequest as securityOnRequest } from "../security/hooks";
+import { keepsSession, onRequest as securityOnRequest, openFailure, openSuccess, sealRequest } from "../security/hooks";
 
 /**
  * The one HTTP helper for the Phase 3 screens.
@@ -34,24 +34,29 @@ const client = () => {
     const token = getToken();
     if (token) config.headers = { ...(config.headers || {}), Authorization: `Bearer ${token}` };
     securityOnRequest(config); // Phase 16.5: returns at once unless server key pins are configured; never changes the request
-    return config;
+    return sealRequest(config); // Phase 16.6: the same config, at once, unless server key pins are configured and the route is on the signed policy
   });
-  instance.interceptors.response.use(
-    (res) => res,
-    (error) => {
-      const api = readApi(error);
-      error.api = api;
-      if (api.status === 401) {
-        // D8 (Phase 16.5): a security answer (code SEC_*) is not "signed out" - only while the security layer is on; otherwise exactly as before.
-        if (!keepsSession(api)) {
-          clearSession();
-          navigator("/login");
-        }
-      } else if (api.status === 403 && api.code === "PASSWORD_CHANGE_REQUIRED") {
-        updateSession({ mustChangePassword: true });
-        navigator("/change-password");
+  const failure = (error) => {
+    const api = readApi(error);
+    error.api = api;
+    if (api.status === 401) {
+      // D8 (Phase 16.5): a security answer (code SEC_*) is not "signed out" - only while the security layer is on; otherwise exactly as before.
+      if (!keepsSession(api)) {
+        clearSession();
+        navigator("/login");
       }
-      return Promise.reject(error);
+    } else if (api.status === 403 && api.code === "PASSWORD_CHANGE_REQUIRED") {
+      updateSession({ mustChangePassword: true });
+      navigator("/change-password");
+    }
+    return Promise.reject(error);
+  };
+  instance.interceptors.response.use(
+    (res) => openSuccess(res), // Phase 16.7: the same response, at once, unless the request was sealed
+    (error) => {
+      const opened = openFailure(error, (cfg) => instance.request(cfg));
+      if (!opened) return failure(error); // not sealed: exactly as before
+      return opened.then((r) => (r.retry ? r.retry : failure(r.error)));
     }
   );
   return instance;

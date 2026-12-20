@@ -74,6 +74,26 @@ public class SecuritySettings {
         return effectiveOf(view(), config);
     }
 
+    /** How long the filter may reuse the effective modes (a change by an admin on this instance is seen at once; on another within this time). */
+    static final long EFFECTIVE_CACHE_NANOS = 5_000_000_000L;
+    private volatile Effective cachedEffective;
+    private volatile long cachedAtNanos;
+
+    /** {@link #effective()} for the per-request filter: at most one database read every 5 seconds. */
+    public Effective effectiveCached() {
+        Effective e = cachedEffective;
+        long now = System.nanoTime();
+        if (e != null && now - cachedAtNanos < EFFECTIVE_CACHE_NANOS) return e;
+        e = effective();
+        cachedEffective = e;
+        cachedAtNanos = now;
+        return e;
+    }
+
+    public void forgetCachedEffective() {
+        cachedEffective = null;
+    }
+
     /** The stricter of the server configuration and the stored admin values. */
     static Effective effectiveOf(View v, QmSecProperties config) {
         return new Effective(stricter(config.mode().group1(), v.modeGroup1()), stricter(config.mode().group2(), v.modeGroup2()),
@@ -102,6 +122,7 @@ public class SecuritySettings {
                 r.clientKeyLifetimeDays() == null ? null : r.clientKeyLifetimeDays().toString(), actorUserId);
         write(RETIRING_GRACE_HOURS, Integer.toString(before.retiringGraceHours()),
                 r.retiringGraceHours() == null ? null : r.retiringGraceHours().toString(), actorUserId);
+        forgetCachedEffective();
         return view();
     }
 
