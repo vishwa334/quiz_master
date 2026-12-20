@@ -22,7 +22,9 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import com.project.quizmasterbackend.apisec.ApiSecurityFilter;
 import com.project.quizmasterbackend.apisec.QmSecHeaders;
+import org.springframework.beans.factory.ObjectProvider;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -49,7 +51,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtRequestFilter jwtRequestFilter,
-                                                   ApiErrorWriter errors) throws Exception {
+                                                   ApiErrorWriter errors, ObjectProvider<ApiSecurityFilter> apiSecurityFilter) throws Exception {
         http.cors(c -> {})
             .csrf(c -> c.disable()) // stateless bearer tokens, no cookies
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -129,6 +131,9 @@ public class SecurityConfig {
                 .anyRequest().denyAll())
             .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class)
             .addFilterAfter(new PasswordChangeRequiredFilter(errors), JwtRequestFilter.class);
+        // Phase 16.6: the seal-and-lock filter runs after sign-in and the password-change check, before authorisation. The bean exists only while
+        // security.api.enabled=true, so with the switch off (the default) the chain is exactly what it was.
+        apiSecurityFilter.ifAvailable(f -> http.addFilterAfter(f, PasswordChangeRequiredFilter.class));
         return http.build();
     }
 
