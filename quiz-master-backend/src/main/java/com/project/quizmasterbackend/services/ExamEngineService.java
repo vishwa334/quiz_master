@@ -208,6 +208,7 @@ public class ExamEngineService {
     @Transactional
     public SavedAnswerView save(long attemptId, long questionId, ExamRequests.AnswerRequest req) {
         if (req == null) throw new FieldValidationException("body", "Send the answer");
+        jdbc.relaxDurabilityForAutosave();
         QuizAttempt a = ownRunning(attemptId);
         ExamSnapshot.Q q = question(a, questionId);
         AnswerRules.Clean c = AnswerRules.clean(q, req.selectedOptionIds(), req.textAnswer(), "");
@@ -221,6 +222,7 @@ public class ExamEngineService {
     public SavedAnswerView saveBatch(long attemptId, ExamRequests.BatchRequest req) {
         if (req == null || req.answers() == null || req.answers().isEmpty()) throw new FieldValidationException("answers", "Send at least one answer");
         if (req.answers().size() > MAX_ANSWERS_PER_CALL) throw new FieldValidationException("answers", "Send at most " + MAX_ANSWERS_PER_CALL + " answers at a time");
+        jdbc.relaxDurabilityForAutosave();
         QuizAttempt a = ownRunning(attemptId);
         Map<Long, AttemptJdbc.AnswerRow> rows = new LinkedHashMap<>(); // the last entry for a question wins
         int i = 0;
