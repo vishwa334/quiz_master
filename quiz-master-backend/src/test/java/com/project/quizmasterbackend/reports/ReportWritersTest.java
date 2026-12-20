@@ -142,6 +142,23 @@ class ReportWritersTest {
     }
 
     @Test
+    void pdfPrintsHindiAndLatinNamesAndTitlesAndReadsBackWithPdfbox() throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ReportWriter w = ReportFormat.PDF.open(out);
+        w.begin("परिणाम Results", "College: सनराइज कॉलेज", COLUMNS);
+        w.row(row("प्रिया शर्मा", 1));
+        w.row(row("Priya Sharma", 2));
+        w.row(row("Priya प्रिया Sharma", 3));
+        w.row(Arrays.asList(null, "李 Lee", null, null, null));
+        w.finish();
+        try (org.apache.pdfbox.pdmodel.PDDocument doc = org.apache.pdfbox.Loader.loadPDF(out.toByteArray())) {
+            String text = java.text.Normalizer.normalize(new org.apache.pdfbox.text.PDFTextStripper().getText(doc), java.text.Normalizer.Form.NFC).replaceAll("\\s+", " ");
+            assertThat(text).contains("परिणाम Results", "सनराइज कॉलेज", "प्रिया शर्मा", "Priya Sharma", "Priya प्रिया Sharma", "? Lee");
+            assertThat(text).doesNotContain("???");
+        }
+    }
+
+    @Test
     void formatNamesParseAndAnythingElseIsRefused() {
         assertThat(ReportFormat.parse("CSV")).isEqualTo(ReportFormat.CSV);
         assertThat(ReportFormat.parse("xlsx")).isEqualTo(ReportFormat.XLSX);

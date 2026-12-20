@@ -12,6 +12,7 @@ import com.project.quizmasterbackend.models.OrganisationType;
 import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Locale;
 
 import static com.project.quizmasterbackend.pdf.PdfSupport.*;
 
@@ -63,69 +64,32 @@ public final class CertificatePdf {
         if (logo != null) drawFitted(cb, logo, w / 2 - logoSize / 2, h - 60 - logoSize, logoSize, logoSize);
         else drawQuizMasterMark(cb, w / 2 - logoSize / 2, h - 60 - logoSize, logoSize);
 
-        cb.beginText();
-        cb.setColorFill(MUTED);
-        cb.setFontAndSize(font(11, false, MUTED).getBaseFont(), 11);
-        cb.showTextAligned(Element.ALIGN_CENTER, safe(d.issuerName()).toUpperCase(), w / 2, h - 60 - logoSize - 20, 0);
-        cb.setColorFill(INDIGO);
-        cb.setFontAndSize(font(34, true, INDIGO).getBaseFont(), 34);
-        cb.showTextAligned(Element.ALIGN_CENTER, "Certificate of Achievement", w / 2, h - 60 - logoSize - 70, 0);
-        cb.setColorFill(MUTED);
-        cb.setFontAndSize(font(13, false, MUTED).getBaseFont(), 13);
-        cb.showTextAligned(Element.ALIGN_CENTER, "This is to certify that", w / 2, h - 60 - logoSize - 105, 0);
-        cb.setColorFill(INK);
-        cb.setFontAndSize(font(30, true, INK).getBaseFont(), fit(safe(d.studentName()), 30, w - 160));
-        cb.showTextAligned(Element.ALIGN_CENTER, safe(d.studentName()), w / 2, h - 60 - logoSize - 150, 0);
-        cb.setColorFill(MUTED);
-        cb.setFontAndSize(font(13, false, MUTED).getBaseFont(), 13);
-        cb.showTextAligned(Element.ALIGN_CENTER, "has passed the quiz", w / 2, h - 60 - logoSize - 180, 0);
-        cb.setColorFill(INK);
-        cb.setFontAndSize(font(20, true, INK).getBaseFont(), fit(safe(d.quizTitle()), 20, w - 160));
-        cb.showTextAligned(Element.ALIGN_CENTER, safe(d.quizTitle()), w / 2, h - 60 - logoSize - 208, 0);
+        float cx = w / 2, base = h - 60 - logoSize;
+        text(cb, Element.ALIGN_CENTER, safe(d.issuerName()).toUpperCase(Locale.ROOT), 11, false, MUTED, cx, base - 20, 0);
+        text(cb, Element.ALIGN_CENTER, "Certificate of Achievement", 34, true, INDIGO, cx, base - 70, 0);
+        text(cb, Element.ALIGN_CENTER, "This is to certify that", 13, false, MUTED, cx, base - 105, 0);
+        text(cb, Element.ALIGN_CENTER, d.studentName(), fit(d.studentName(), 30, w - 160), true, INK, cx, base - 150, 0);
+        text(cb, Element.ALIGN_CENTER, "has passed the quiz", 13, false, MUTED, cx, base - 180, 0);
+        text(cb, Element.ALIGN_CENTER, d.quizTitle(), fit(d.quizTitle(), 20, w - 160), true, INK, cx, base - 208, 0);
         String score = (d.percentage() == null ? "" : "with " + d.percentage().stripTrailingZeros().toPlainString() + "%")
                 + (d.grade() == null ? "" : (d.percentage() == null ? "" : ", ") + "grade " + safe(d.grade()));
-        if (!score.isEmpty()) {
-            cb.setColorFill(MUTED);
-            cb.setFontAndSize(font(13, false, MUTED).getBaseFont(), 13);
-            cb.showTextAligned(Element.ALIGN_CENTER, score, w / 2, h - 60 - logoSize - 232, 0);
-        }
-        cb.endText();
+        if (!score.isEmpty()) text(cb, Element.ALIGN_CENTER, score, 13, false, MUTED, cx, base - 232, 0);
 
         // bottom row: date on the left, QR and code on the right
-        cb.beginText();
-        cb.setColorFill(MUTED);
-        cb.setFontAndSize(font(10, false, MUTED).getBaseFont(), 10);
-        cb.showTextAligned(Element.ALIGN_LEFT, "Date of issue", 60, 92, 0);
-        cb.setColorFill(INK);
-        cb.setFontAndSize(font(14, true, INK).getBaseFont(), 14);
-        cb.showTextAligned(Element.ALIGN_LEFT, date(d.issuedAt()), 60, 72, 0);
-        cb.setColorFill(MUTED);
-        cb.setFontAndSize(font(10, false, MUTED).getBaseFont(), 10);
-        cb.showTextAligned(Element.ALIGN_RIGHT, "Verification code", w - 60 - 90, 100, 0);
-        cb.setColorFill(INK);
-        cb.setFontAndSize(font(15, true, INK).getBaseFont(), 15);
-        cb.showTextAligned(Element.ALIGN_RIGHT, d.verificationCode(), w - 60 - 90, 80, 0);
-        cb.setColorFill(MUTED);
-        cb.setFontAndSize(font(8, false, MUTED).getBaseFont(), 8);
-        cb.showTextAligned(Element.ALIGN_RIGHT, safe(d.verifyUrl()), w - 60 - 90, 64, 0);
-        cb.showTextAligned(Element.ALIGN_CENTER, "Powered by Quiz Master", w / 2, 44, 0);
-        cb.endText();
+        text(cb, Element.ALIGN_LEFT, "Date of issue", 10, false, MUTED, 60, 92, 0);
+        text(cb, Element.ALIGN_LEFT, date(d.issuedAt()), 14, true, INK, 60, 72, 0);
+        text(cb, Element.ALIGN_RIGHT, "Verification code", 10, false, MUTED, w - 60 - 90, 100, 0);
+        text(cb, Element.ALIGN_RIGHT, d.verificationCode(), 15, true, INK, w - 60 - 90, 80, 0);
+        text(cb, Element.ALIGN_RIGHT, d.verifyUrl(), 8, false, MUTED, w - 60 - 90, 64, 0);
+        text(cb, Element.ALIGN_CENTER, "Powered by Quiz Master", 8, false, MUTED, w / 2, 44, 0);
         drawQr(cb, d.verifyUrl(), w - 60 - 78, 48, 78);
 
-        if (d.revoked()) {
-            cb.saveState();
-            cb.beginText();
-            cb.setColorFill(BAD);
-            cb.setFontAndSize(font(60, true, BAD).getBaseFont(), 60);
-            cb.showTextAligned(Element.ALIGN_CENTER, "REVOKED", w / 2, h / 2 - 20, 20);
-            cb.endText();
-            cb.restoreState();
-        }
+        if (d.revoked()) text(cb, Element.ALIGN_CENTER, "REVOKED", 60, true, BAD, w / 2, h / 2 - 20, 20);
     }
 
     /** A font size that keeps the text inside the width (never larger than the wanted size). */
     private static float fit(String text, float wanted, float width) {
-        float textWidth = font(wanted, true, INK).getBaseFont().getWidthPoint(text, wanted);
+        float textWidth = width(text, wanted, true);
         return textWidth <= width ? wanted : Math.max(10, wanted * width / textWidth);
     }
 }

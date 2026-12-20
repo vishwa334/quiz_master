@@ -46,11 +46,7 @@ public final class ReceiptPdf {
             header(writer.getDirectContent(), r);
             body(doc, r);
             PdfContentByte cb = writer.getDirectContent();
-            cb.beginText();
-            cb.setFontAndSize(font(8, false, MUTED).getBaseFont(), 8);
-            cb.setColorFill(MUTED);
-            cb.showTextAligned(Element.ALIGN_CENTER, "Powered by Quiz Master", PageSize.A4.getWidth() / 2, 28, 0);
-            cb.endText();
+            text(cb, Element.ALIGN_CENTER, "Powered by Quiz Master", 8, false, MUTED, PageSize.A4.getWidth() / 2, 28, 0);
         } catch (DocumentException e) {
             throw new IllegalStateException("Could not build the receipt PDF", e);
         } finally {
@@ -62,19 +58,9 @@ public final class ReceiptPdf {
     private static void header(PdfContentByte cb, Receipt r) {
         float top = PageSize.A4.getHeight() - 40;
         drawQuizMasterMark(cb, 40, top - 64, 64);
-        cb.beginText();
-        cb.setFontAndSize(font(10, false, MUTED).getBaseFont(), 10);
-        cb.setColorFill(MUTED);
-        cb.showTextAligned(Element.ALIGN_LEFT, "QUIZ MASTER", 118, top - 18, 0);
-        cb.setFontAndSize(font(22, true, INDIGO).getBaseFont(), 24);
-        cb.setColorFill(INDIGO);
-        cb.showTextAligned(Element.ALIGN_LEFT, "Payment Receipt", 118, top - 46, 0);
-        if (r.demo()) {
-            cb.setFontAndSize(font(9, true, BAD).getBaseFont(), 9);
-            cb.setColorFill(BAD);
-            cb.showTextAligned(Element.ALIGN_LEFT, "DEMO PAYMENT - NO MONEY WAS CHARGED", 118, top - 62, 0);
-        }
-        cb.endText();
+        text(cb, Element.ALIGN_LEFT, "QUIZ MASTER", 10, false, MUTED, 118, top - 18, 0);
+        text(cb, Element.ALIGN_LEFT, "Payment Receipt", 24, true, INDIGO, 118, top - 46, 0);
+        if (r.demo()) text(cb, Element.ALIGN_LEFT, "DEMO PAYMENT - NO MONEY WAS CHARGED", 9, true, BAD, 118, top - 62, 0);
         cb.saveState();
         cb.setColorStroke(INDIGO);
         cb.setLineWidth(1.5f);
@@ -110,9 +96,9 @@ public final class ReceiptPdf {
         }
         doc.add(amounts);
 
-        Paragraph note = new Paragraph(r.demo()
+        Paragraph note = new Paragraph(phrase(r.demo()
                 ? "This receipt is for a demo purchase made while Quiz Master runs in demo payment mode. It is not a tax invoice and no money moved."
-                : "Keep this receipt for your records. Quote the receipt number if you need help with this payment.", font(9, false, MUTED));
+                : "Keep this receipt for your records. Quote the receipt number if you need help with this payment.", font(9, false, MUTED)));
         note.setSpacingBefore(16);
         doc.add(note);
     }

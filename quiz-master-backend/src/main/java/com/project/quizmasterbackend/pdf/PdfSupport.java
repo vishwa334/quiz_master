@@ -6,18 +6,16 @@ import com.google.zxing.WriterException;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
-import com.lowagie.text.Chunk;
 import com.lowagie.text.Element;
 import com.lowagie.text.Font;
-import com.lowagie.text.FontFactory;
 import com.lowagie.text.Image;
 import com.lowagie.text.Phrase;
 import com.lowagie.text.Rectangle;
+import com.lowagie.text.pdf.ColumnText;
 import com.lowagie.text.pdf.PdfContentByte;
 import com.lowagie.text.pdf.PdfPCell;
 
 import java.awt.Color;
-import java.nio.charset.Charset;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -25,7 +23,7 @@ import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
 
-/** Small drawing and formatting helpers shared by the result card and the certificate (OpenPDF, standard Helvetica font). */
+/** Small drawing and formatting helpers shared by the result card, the certificate and the receipt (OpenPDF; Noto Sans with a Devanagari fallback, see {@link PdfFonts}). */
 final class PdfSupport {
 
     static final Color INDIGO = new Color(0x43, 0x38, 0xCA);
@@ -39,28 +37,33 @@ final class PdfSupport {
     private static final ZoneId IST = ZoneId.of("Asia/Kolkata");
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.ROOT);
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.ROOT);
-    private static final Charset WIN_ANSI = Charset.forName("windows-1252");
 
     private PdfSupport() {
     }
 
+    /** The Noto Sans font of this size and weight (Latin; text with other scripts goes through {@link #phrase} and {@link #text}). */
     static Font font(float size, boolean bold, Color color) {
-        Font f = FontFactory.getFont(bold ? FontFactory.HELVETICA_BOLD : FontFactory.HELVETICA, size);
-        f.setColor(color);
-        return f;
+        return PdfFonts.font(size, bold, color);
     }
 
-    /** Text the standard font can draw: characters outside Western European text become "?" (they would silently vanish otherwise). */
+    /** Text fit to print: control characters and runs of white space become one space; a character no font has becomes "?". */
     static String safe(String s) {
-        if (s == null) return "";
-        StringBuilder b = new StringBuilder(s.length());
-        var encoder = WIN_ANSI.newEncoder();
-        s.codePoints().forEach(cp -> {
-            if (cp < 32 || cp == 127) b.append(' ');
-            else if (cp <= 0xFFFF && encoder.canEncode((char) cp)) b.append((char) cp);
-            else b.append('?');
-        });
-        return b.toString().replaceAll("\\s+", " ").trim();
+        return PdfFonts.clean(s);
+    }
+
+    /** The text as runs, each in the font that has its characters (Latin or Devanagari). */
+    static Phrase phrase(String text, Font like) {
+        return PdfFonts.phrase(safe(text), like);
+    }
+
+    /** The width of the text at the size and weight, all runs together. */
+    static float width(String text, float size, boolean bold) {
+        return PdfFonts.width(safe(text), size, bold);
+    }
+
+    /** One line of text at (x, y) on the baseline, aligned to x. Call it outside beginText/endText: it opens and closes the text object itself. */
+    static void text(PdfContentByte cb, int align, String text, float size, boolean bold, Color color, float x, float y, float rotation) {
+        ColumnText.showTextAligned(cb, align, PdfFonts.phrase(safe(text), size, bold, color), x, y, rotation);
     }
 
     static String dateTime(Instant at) {
@@ -103,13 +106,7 @@ final class PdfSupport {
         cb.roundRectangle(x, y, size, size, size * 0.2f);
         cb.fill();
         cb.restoreState();
-        cb.saveState();
-        cb.beginText();
-        cb.setFontAndSize(FontFactory.getFont(FontFactory.HELVETICA_BOLD).getBaseFont(), size * 0.42f);
-        cb.setColorFill(Color.WHITE);
-        cb.showTextAligned(Element.ALIGN_CENTER, "QM", x + size / 2, y + size * 0.32f, 0);
-        cb.endText();
-        cb.restoreState();
+        text(cb, Element.ALIGN_CENTER, "QM", size * 0.42f, true, Color.WHITE, x + size / 2, y + size * 0.32f, 0);
     }
 
     /** A box with the person's initials where a photo would be. */
@@ -120,13 +117,7 @@ final class PdfSupport {
         cb.roundRectangle(x, y, w, h, 6);
         cb.fillStroke();
         cb.restoreState();
-        cb.saveState();
-        cb.beginText();
-        cb.setFontAndSize(FontFactory.getFont(FontFactory.HELVETICA_BOLD).getBaseFont(), Math.min(w, h) * 0.38f);
-        cb.setColorFill(MUTED);
-        cb.showTextAligned(Element.ALIGN_CENTER, initials(name), x + w / 2, y + h / 2 - Math.min(w, h) * 0.13f, 0);
-        cb.endText();
-        cb.restoreState();
+        text(cb, Element.ALIGN_CENTER, initials(name), Math.min(w, h) * 0.38f, true, MUTED, x + w / 2, y + h / 2 - Math.min(w, h) * 0.13f, 0);
     }
 
     /** Draws an image scaled to fit the box (centred), with a thin frame. */
@@ -167,7 +158,7 @@ final class PdfSupport {
     }
 
     static PdfPCell cell(String text, Font font, int align, Color background) {
-        PdfPCell c = new PdfPCell(new Phrase(new Chunk(safe(text), font)));
+        PdfPCell c = new PdfPCell(phrase(text, font));
         c.setBorder(Rectangle.NO_BORDER);
         c.setHorizontalAlignment(align);
         c.setPadding(3);
