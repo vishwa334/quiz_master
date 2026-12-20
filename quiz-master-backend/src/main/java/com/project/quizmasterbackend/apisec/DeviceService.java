@@ -85,9 +85,10 @@ public class DeviceService {
     private final AccountEmails accountEmails;
     private final ReplayStore replay;
     private final Clock clock;
+    private final ClientKeyCache keyCache;
 
     public DeviceService(JdbcTemplate jdbc, PlatformTransactionManager txManager, QmSecProperties config, SecuritySettings settings,
-                         SecurityAuditLog audit, UserRepository users, AccountEmails accountEmails, ReplayStore replay, Clock apiSecurityClock) {
+                         SecurityAuditLog audit, UserRepository users, AccountEmails accountEmails, ReplayStore replay, Clock apiSecurityClock, ClientKeyCache keyCache) {
         this.jdbc = jdbc;
         this.tx = new TransactionTemplate(txManager);
         this.config = config;
@@ -97,6 +98,7 @@ public class DeviceService {
         this.accountEmails = accountEmails;
         this.replay = replay;
         this.clock = apiSecurityClock;
+        this.keyCache = keyCache;
     }
 
     public boolean enabled() {
@@ -228,6 +230,7 @@ public class DeviceService {
         if (old != null) {
             int oldNo = ((Number) old.get("key_set_no")).intValue();
             jdbc.update("update client_public_keys set status = 'RETIRING', expires_at = ? where device_id = ? and key_set_no = ? and status = 'ACTIVE'", Timestamp.from(graceEnds), deviceId, oldNo);
+            keyCache.evictDevice(deviceId);
             audit.record(setEntry(EVENT_RETIRING, deviceId, userId, oldNo).transition("ACTIVE", "RETIRING", "ROTATED"));
         }
         jdbc.update("update client_public_keys set status = 'ACTIVE', activated_at = ?, expires_at = ? where device_id = ? and key_set_no = ? and status = 'PENDING'",
@@ -312,12 +315,14 @@ public class DeviceService {
         jdbc.update("update client_public_keys set status = 'REVOKED', revoked_at = ?, revoked_by = ? where device_id = ? and key_set_no = ? and status = ?",
                 Timestamp.from(now), by, deviceId, setNo, from);
         jdbc.update("delete from security_activation where device_id = ? and key_set_no = ?", deviceId, setNo);
+        keyCache.evictDevice(deviceId);                    // spec 9.7: this instance stops accepting the key at once
         audit.record(setEntry(EVENT_REVOKED, deviceId, ownerId, setNo).actor(actorId).transition(from, "REVOKED", by));
     }
 
     private void expireSet(UUID deviceId, long ownerId, int setNo, String from, String why, Instant now) {
         jdbc.update("update client_public_keys set status = 'EXPIRED' where device_id = ? and key_set_no = ? and status = ?", deviceId, setNo, from);
         jdbc.update("delete from security_activation where device_id = ? and key_set_no = ?", deviceId, setNo);
+        keyCache.evictDevice(deviceId);
         audit.record(setEntry(EVENT_EXPIRED, deviceId, ownerId, setNo).transition(from, "EXPIRED", why));
     }
 
