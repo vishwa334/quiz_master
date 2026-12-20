@@ -56,8 +56,9 @@ public class AccountController {
     @PostMapping("/me/password")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
-        accountService.changePassword(request);
-        return ResponseEntity.noContent().build();
+        // The old token stops working with the old password; the new one comes back in a header so the answer stays 204.
+        String token = accountService.changePassword(request);
+        return ResponseEntity.noContent().header("X-Auth-Token", token).build();
     }
 
     /** Phase 13: change my own email address. The new address switches only after its link is used; the old address gets a notice. */

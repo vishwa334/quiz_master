@@ -204,6 +204,8 @@ class OrganisationIntegrationTest {
         post(t, "/api/me/password", Map.of("currentPassword", "wrong-wrong", "newPassword", PW), 400);
         post(t, "/api/me/password", Map.of("currentPassword", temp, "newPassword", "short"), 400);
         post(t, "/api/me/password", Map.of("currentPassword", temp, "newPassword", PW), 204);
+        get(t, "/api/org/profile", 401); // the token from before the change ends with the change (SEC-02); the new password gives a fresh one
+        t = login(userA, PW).get("jwtToken").asText();
         get(t, "/api/org/profile", 200);
         assertThat(get(t, "/api/me", 200).get("mustChangePassword").asBoolean()).isFalse();
         post(null, "/api/login", Map.of("username", userA, "password", temp), 401);

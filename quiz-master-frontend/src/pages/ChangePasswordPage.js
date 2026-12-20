@@ -29,8 +29,8 @@ const ChangePasswordPage = () => {
     if (Object.keys(next).length) return;
     setBusy(true);
     try {
-      await accountServices.changePassword(form.current, form.next);
-      updateSession({ mustChangePassword: false });
+      const newToken = await accountServices.changePassword(form.current, form.next);
+      updateSession(newToken ? { mustChangePassword: false, jwtToken: newToken } : { mustChangePassword: false });
       toast.success("Password changed", { position: "top-center" });
       navigate(dashboardPath(user, roleKey), { replace: true });
     } catch (err) {

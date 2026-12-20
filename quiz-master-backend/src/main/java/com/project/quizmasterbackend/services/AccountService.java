@@ -37,10 +37,12 @@ public class AccountService {
     private final TenantLookup lookup;
     private final MediaUrls mediaUrls;
     private final AccountEmails accountEmails;
+    private final PublicRateLimiter limiter;
 
     public AccountService(UserRepository users, MembershipRepository memberships, MembershipService membershipService,
                           PasswordEncoder encoder, JwtUtil jwtUtil, AuditService audit, TenantLookup lookup, MediaUrls mediaUrls,
-                          AccountEmails accountEmails) {
+                          AccountEmails accountEmails, PublicRateLimiter limiter) {
+        this.limiter = limiter;
         this.accountEmails = accountEmails;
         this.mediaUrls = mediaUrls;
         this.users = users;
@@ -59,9 +61,12 @@ public class AccountService {
         return new MeResponse(UserResponse.from(user, mediaUrls.urlOf(user.getPhotoMediaId())), membershipViews(user.getUserId()), ctx.organisationId(), user.isMustChangePassword(), user.isEmailVerified(), user.getPendingEmail());
     }
 
+    /** @return a new token (the old ones stop working with the old password), for the same organisation as the caller's */
     @Transactional
-    public void changePassword(ChangePasswordRequest req) {
-        User user = current(lookup.context());
+    public String changePassword(ChangePasswordRequest req) {
+        TenantContext ctx = lookup.context();
+        User user = current(ctx);
+        limiter.check("change-password:user:" + user.getUserId(), 10, java.time.Duration.ofMinutes(15));
         if (!encoder.matches(req.currentPassword(), user.getPassword())) {
             throw new FieldValidationException("currentPassword", "is incorrect");
         }
@@ -72,6 +77,7 @@ public class AccountService {
         if (wasTemporary && user.getEmailVerifiedAt() == null && AccountEmails.reachable(user)) user.setEmailVerifiedAt(java.time.Instant.now());
         audit.record(user.getUserId(), null, AuditAction.PASSWORD_CHANGED, "USER", user.getUserId(), null);
         accountEmails.passwordChanged(user);
+        return jwtUtil.generateToken(user, ctx.organisationId());
     }
 
     /** An existing user asks to join a college with a department join code (membership PENDING). */

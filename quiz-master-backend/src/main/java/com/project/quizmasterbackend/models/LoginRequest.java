@@ -11,7 +11,9 @@ import lombok.Setter;
 @lombok.NoArgsConstructor
 public class LoginRequest {
     @NotBlank
+    @jakarta.validation.constraints.Size(max = 255)
     private String username;
     @NotBlank
+    @jakarta.validation.constraints.Size(max = 255)
     private String password;
 }

@@ -28,6 +28,7 @@ public class RegisterRequest {
 
     @NotBlank
     @Size(min = 8, max = 72, message = "must be 8 to 72 characters")
+    @MaxUtf8Bytes
     private String password;
 
     @Size(max = 20)
