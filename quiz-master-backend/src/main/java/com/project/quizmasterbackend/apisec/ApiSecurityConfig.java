@@ -47,8 +47,9 @@ public class ApiSecurityConfig {
      */
     @Bean
     @ConditionalOnProperty(prefix = "security.api", name = "enabled", havingValue = "true")
-    public FilterRegistrationBean<ApiSecurityFilter> apiSecurityFilterRegistration(ApiSecurityFilter filter) {
-        FilterRegistrationBean<ApiSecurityFilter> registration = new FilterRegistrationBean<>(filter);
+    public FilterRegistrationBean<ApiSecurityFilter> apiSecurityFilterRegistration(org.springframework.beans.factory.ObjectProvider<ApiSecurityFilter> filter) {
+        ApiSecurityFilter instance = filter.getIfAvailable();
+        FilterRegistrationBean<ApiSecurityFilter> registration = instance == null ? new FilterRegistrationBean<>() : new FilterRegistrationBean<>(instance);
         registration.setEnabled(false);
         return registration;
     }

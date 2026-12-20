@@ -2,7 +2,6 @@ package com.project.quizmasterbackend.it;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -21,7 +20,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Phases 16.6 to 16.8 in the default roll-out modes (group 1 enforce, group 2 report-only, spec 12.1): report-only logs what it would refuse and lets the
  * call through (TC-07, TC-23), an admin can tighten it to enforce (TC-28 direction), and a smoke measurement of the cost of 100 sealed exam autosaves.
  */
-@Import(SealTestController.class)
 class ApiSealingReportOnlyIntegrationTest extends SealingTestBase {
 
     @DynamicPropertySource

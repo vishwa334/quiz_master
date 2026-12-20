@@ -1,7 +1,6 @@
 package com.project.quizmasterbackend.it;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -14,7 +13,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  * The Q4 fallback (spec 12.1, {@code security.api.autosave-sign-only=true}): exam autosave routes become sign-only in BOTH directions, every other
  * group 1 route stays locked. The switch is a server setting; an admin screen can only keep it off (TM-4).
  */
-@Import(SealTestController.class)
 class ApiSealingAutosaveFallbackIntegrationTest extends SealingTestBase {
 
     @DynamicPropertySource
@@ -28,7 +26,7 @@ class ApiSealingAutosaveFallbackIntegrationTest extends SealingTestBase {
         signOnly.encrypt = false;
         signOnly.wantEncryptedAnswer = false;
         SealClient.Opened o = call(client, signOnly);
-        assertThat(o.status()).isEqualTo(200);
+        assertThat(o.status()).as(o.text()).isEqualTo(200);
         assertThat(o.verified()).isTrue();
         assertThat(o.encrypted()).isFalse();
         assertThat(o.raw().getContentType()).startsWith("application/json");

@@ -144,18 +144,22 @@ class ApiSecurityKeysIntegrationTest extends LearningTestBase {
 
     @Test
     void theSettingsScreenShowsTheSwitchAndTheEffectiveModes() throws Exception {
-        JsonNode v = get(adminToken, "/api/admin/platform-settings", 200);
-        assertThat(v.get("securityApiEnabled").asBoolean()).isTrue();
-        assertThat(v.get("securityEffectiveModeGroup1").asText()).isEqualTo("enforce");
-        assertThat(v.get("securityEffectiveModeGroup2").asText()).isEqualTo("report-only");
+        // Phase 16.6: the settings screen route is group 1 (sealed), so this test works through the settings service the screen uses
+        assertThat(keys.available()).isTrue();
+        assertThat(settings.effective().modeGroup1()).isEqualTo("enforce");
+        assertThat(settings.effective().modeGroup2()).isEqualTo("report-only");
         // stricter admin value flows into the published key set
-        put(adminToken, "/api/admin/platform-settings", Map.of("securityModeGroup2", "enforce"), 200);
+        settings.update(new SecuritySettings.Update(null, "enforce", null, null, null, null), anyUserId());
         try {
             JsonNode set = json.readTree(mvc.perform(rq("/api/security/keys")).andReturn().getResponse().getContentAsByteArray());
             assertThat(set.at("/modes/group2").asText()).isEqualTo("enforce");
         } finally {
-            put(adminToken, "/api/admin/platform-settings", Map.of("securityModeGroup2", "config"), 200);
+            settings.update(new SecuritySettings.Update(null, "config", null, null, null, null), anyUserId());
         }
+    }
+
+    long anyUserId() {
+        return jdbc.queryForObject("select min(user_id) from users", Long.class);
     }
 
     @Test
@@ -180,11 +184,11 @@ class ApiSecurityKeysIntegrationTest extends LearningTestBase {
 
     @Test
     void whenEveryGroupEnforcesThereIsNothingToWatch() throws Exception {
-        put(adminToken, "/api/admin/platform-settings", Map.of("securityModeGroup2", "enforce"), 200);
+        settings.update(new SecuritySettings.Update(null, "enforce", null, null, null, null), anyUserId());
         try {
             assertThat(watch.check(UNTIL.plusDays(100))).isEqualTo(ReportOnlyWatch.State.NOT_APPLICABLE);
         } finally {
-            put(adminToken, "/api/admin/platform-settings", Map.of("securityModeGroup2", "config"), 200);
+            settings.update(new SecuritySettings.Update(null, "config", null, null, null, null), anyUserId());
         }
     }
 }

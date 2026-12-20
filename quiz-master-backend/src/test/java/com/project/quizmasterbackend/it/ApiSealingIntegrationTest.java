@@ -8,7 +8,6 @@ import com.project.quizmasterbackend.apisec.IdempotencyStore;
 import com.project.quizmasterbackend.apisec.QmSecCrypto;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -31,7 +30,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  * signature before nonce, replay, decryption, downgrade), the response side (sealed and locked answers, errors, files, uploads) and idempotency, end to
  * end through MockMvc with a Java client that holds a real activated device. Threat-model cases are named in the comments (TC-nn).
  */
-@Import(SealTestController.class)
 class ApiSealingIntegrationTest extends SealingTestBase {
 
     @DynamicPropertySource

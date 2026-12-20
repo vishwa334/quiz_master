@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -23,7 +24,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Test-only routes that sit on the paths of the protocol policy table (spec 12.4) but do not exist in the product, so the sealing tests can
  * count how often a handler ran and make it fail on demand. Each path is a literal ("qmtest") that is more specific than the real controller mapping.
  */
+// Exists only in the contexts of the sealing tests (they set qmtest.routes=true); every other test context has no test-only route.
 @RestController
+@ConditionalOnProperty(name = "qmtest.routes", havingValue = "true")
 class SealTestController {
 
     static final AtomicInteger SUBMITS = new AtomicInteger();

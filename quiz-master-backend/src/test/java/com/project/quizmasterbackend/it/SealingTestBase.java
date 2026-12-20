@@ -46,6 +46,7 @@ abstract class SealingTestBase extends LearningTestBase {
                 }
             }
         }
+        registry.add("qmtest.routes", () -> "true");
         registry.add("security.api.enabled", () -> "true");
         registry.add("security.api.key-dir", () -> keyDir.toString());
         registry.add("security.api.allow-test-keys", () -> "true");
