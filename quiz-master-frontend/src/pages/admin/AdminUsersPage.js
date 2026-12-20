@@ -8,6 +8,8 @@ import StatusBadge from "../../components/ui/StatusBadge";
 import ActionMenu from "../../components/ui/ActionMenu";
 import ConfirmModal from "../../components/ui/ConfirmModal";
 import PlatformRoleModal from "../../components/admin/PlatformRoleModal";
+import UserDevicesModal from "../../components/security/UserDevicesModal";
+import useSecurityActive from "../../lib/useSecurityActive";
 import adminServices from "../../services/adminServices";
 import useCursorList from "../../lib/useCursorList";
 import useDebounced from "../../lib/useDebounced";
@@ -25,6 +27,8 @@ const AdminUsersPage = () => {
   const [pending, setPending] = useState(null); // { user, action }
   const [busy, setBusy] = useState(false);
   const [roleUser, setRoleUser] = useState(null);
+  const [devicesUser, setDevicesUser] = useState(null);
+  const securityOn = useSecurityActive();
 
   const run = async () => {
     setBusy(true);
@@ -58,6 +62,7 @@ const AdminUsersPage = () => {
             actions={[
               { key: action, label: u.active ? "Suspend" : "Reactivate", danger: u.active, ariaLabel: `${u.active ? "Suspend" : "Reactivate"} ${u.username}`, onClick: () => setPending({ user: u, action }) },
               { key: "roles", label: "Change platform role", ariaLabel: `Change platform role of ${u.username}`, onClick: () => setRoleUser(u) },
+              ...(securityOn ? [{ key: "devices", label: "View devices", ariaLabel: `View devices of ${u.username}`, onClick: () => setDevicesUser(u) }] : []),
             ]}
           />
         );
@@ -78,6 +83,7 @@ const AdminUsersPage = () => {
       </FilterBar>
       {list.error && <p role="alert" className="mb-qm-3 font-semibold text-qm-danger">{list.error}</p>}
       <CollectionView storageKey="admin-users" caption="Users" columns={columns} items={list.items} getKey={(u) => u.userId} loading={list.loading} hasMore={list.hasMore} onLoadMore={list.loadMore} emptyTitle="No users found" emptyText="Try a different search." />
+      {securityOn && <UserDevicesModal user={devicesUser} onClose={() => setDevicesUser(null)} />}
       <PlatformRoleModal
         user={roleUser}
         onClose={() => setRoleUser(null)}
