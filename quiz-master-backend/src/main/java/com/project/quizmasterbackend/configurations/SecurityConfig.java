@@ -80,6 +80,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.HEAD, "/quiz/*", "/creator/*", "/explore", "/sitemap.xml", "/robots.txt").permitAll()
                 // Phase 16.2: key discovery of the API security layer (public keys, the switch and the server time only; the client needs them before it can sign).
                 .requestMatchers(HttpMethod.GET, "/api/security/keys", "/api/security/time").permitAll()
+                // Phase 16.4: device keys of the API security layer need a sign-in (the admin view is under /api/admin/** below); each call answers SEC_NOT_ENABLED while the layer is off.
+                .requestMatchers("/api/security/devices", "/api/security/devices/**").authenticated()
                 // Phase 11: payments. The gateway's webhook is public (verified by its signature); the DEMO/STRIPE badge is public; buying and reading payments need a login.
                 .requestMatchers(HttpMethod.POST, "/api/payments/stripe/webhook").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/public/payments/config").permitAll()

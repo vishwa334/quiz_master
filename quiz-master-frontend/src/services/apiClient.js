@@ -1,5 +1,6 @@
 import axios from "axios";
 import { clearSession, getToken, updateSession } from "../lib/session";
+import { keepsSession, onRequest as securityOnRequest } from "../security/hooks";
 
 /**
  * The one HTTP helper for the Phase 3 screens.
@@ -32,6 +33,7 @@ const client = () => {
   instance.interceptors.request.use((config) => {
     const token = getToken();
     if (token) config.headers = { ...(config.headers || {}), Authorization: `Bearer ${token}` };
+    securityOnRequest(config); // Phase 16.5: returns at once unless server key pins are configured; never changes the request
     return config;
   });
   instance.interceptors.response.use(
@@ -40,8 +42,11 @@ const client = () => {
       const api = readApi(error);
       error.api = api;
       if (api.status === 401) {
-        clearSession();
-        navigator("/login");
+        // D8 (Phase 16.5): a security answer (code SEC_*) is not "signed out" - only while the security layer is on; otherwise exactly as before.
+        if (!keepsSession(api)) {
+          clearSession();
+          navigator("/login");
+        }
       } else if (api.status === 403 && api.code === "PASSWORD_CHANGE_REQUIRED") {
         updateSession({ mustChangePassword: true });
         navigator("/change-password");

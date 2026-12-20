@@ -53,9 +53,12 @@ public class AdminUserService {
     private final EmailService emails;
     private final MailAfterCommit mail;
     private final String publicBaseUrl;
+    private final com.project.quizmasterbackend.apisec.DeviceService devices;
 
     public AdminUserService(UserRepository users, AuditService audit, TenantLookup lookup, RoleRepository roles, JdbcTemplate jdbc,
-                            EmailService emails, MailAfterCommit mail, @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
+                            EmailService emails, MailAfterCommit mail, @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl,
+                            com.project.quizmasterbackend.apisec.DeviceService devices) {
+        this.devices = devices;
         this.users = users;
         this.audit = audit;
         this.lookup = lookup;
@@ -155,6 +158,8 @@ public class AdminUserService {
         if (!u.isActive()) throw new ConflictException("Account is already suspended");
         u.setActive(false);
         audit.record(actor, null, AuditAction.USER_SUSPENDED, "USER", id, null);
+        // Phase 16.4: a suspended account loses its registered device keys (no effect while the API security layer is off).
+        devices.revokeAllForUser(id, "SYSTEM_ACCOUNT_DISABLED");
         return AdminUserView.from(u);
     }
 

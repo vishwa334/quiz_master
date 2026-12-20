@@ -36,9 +36,11 @@ public class PasswordResetService {
     private final PasswordEncoder encoder;
     private final AuditService audit;
     private final PublicRateLimiter limiter;
+    private final com.project.quizmasterbackend.apisec.DeviceService devices;
 
     public PasswordResetService(UserRepository users, AuthTokenService tokens, AccountEmails accountEmails, PasswordEncoder encoder,
-                                AuditService audit, PublicRateLimiter limiter) {
+                                AuditService audit, PublicRateLimiter limiter, com.project.quizmasterbackend.apisec.DeviceService devices) {
+        this.devices = devices;
         this.users = users;
         this.tokens = tokens;
         this.accountEmails = accountEmails;
@@ -72,6 +74,8 @@ public class PasswordResetService {
         tokens.invalidateOpen(userId, AuthTokenPurpose.PASSWORD_RESET);
         audit.record(userId, null, AuditAction.PASSWORD_RESET, "USER", userId, null);
         accountEmails.passwordChanged(user);
+        // Phase 16.4: a reset switches every registered device key off in the same transaction (no effect while the API security layer is off).
+        devices.revokeAllForUser(userId, "SYSTEM_PASSWORD_CHANGE");
     }
 
     /** Same lookup as signing in: username, else email (case-insensitive). */

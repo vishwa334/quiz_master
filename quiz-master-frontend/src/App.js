@@ -30,6 +30,7 @@ import {
 } from "./pages/public/ContentPages";
 import ChangePasswordPage from "./pages/ChangePasswordPage";
 import ProfilePage from "./pages/ProfilePage";
+import MyDevicesPage from "./pages/account/MyDevicesPage";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
 import AdminUsersPage from "./pages/admin/AdminUsersPage";
 import AdminAuditPage from "./pages/admin/AdminAuditPage";
@@ -164,6 +165,7 @@ const App = () => {
           <Route path="/become-a-creator/start" element={<CreateCreatorPage />} />
           <Route path="/change-password" element={<ChangePasswordPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/my-devices" element={<MyDevicesPage />} />
           <Route path="/quizzes" element={<UserQuizzesPage />} />
           <Route path="/quizzes/browse/*" element={<UserQuizzesPage />} />
           {/* Old address of the learner's quiz list: /quiz and /quiz/ still lead there (a slug after it is the public quiz page) */}

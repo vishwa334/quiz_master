@@ -5,6 +5,8 @@ import { toast } from "react-toastify";
 import Avatar from "./Avatar";
 import Badge from "./Badge";
 import useSession from "../../lib/useSession";
+import { onSignOut as securityOnSignOut } from "../../security/hooks";
+import useSecurityActive from "../../lib/useSecurityActive";
 import { ROLE_LABELS, clearSession, currentRoleKey, dashboardPath, fullName, isCreatorWorkspace, switchableMemberships, updateSession, workspaceTypeLabel } from "../../lib/session";
 import accountServices, { readApiError } from "../../services/accountServices";
 import { USER_LOGOUT } from "../../constants/authConstants";
@@ -16,6 +18,7 @@ const ITEM = "block w-full px-qm-4 py-qm-2 text-left text-sm text-qm-text hover:
 /** Top-right account menu on every logged-in page. Esc closes, arrows move, Tab leaves. */
 const AvatarMenu = ({ onSwitched }) => {
   const { user, memberships, activeOrganisationId, roleKey } = useSession();
+  const securityOn = useSecurityActive();
   const [open, setOpen] = useState(false);
   const [switching, setSwitching] = useState(false);
   const wrapRef = useRef(null);
@@ -80,6 +83,7 @@ const AvatarMenu = ({ onSwitched }) => {
   };
 
   const logout = () => {
+    securityOnSignOut(); // Phase 16.5: revokes this browser's device key; does nothing while the security layer is off
     clearSession();
     dispatch({ type: USER_LOGOUT });
     setOpen(false);
@@ -162,6 +166,7 @@ const AvatarMenu = ({ onSwitched }) => {
             <Link role="menuitem" to={dashboardPath(user, roleKey)} className={ITEM} onClick={() => setOpen(false)}>My dashboard</Link>
             <Link role="menuitem" to="/profile" className={ITEM} onClick={() => setOpen(false)}>Profile</Link>
             <Link role="menuitem" to="/change-password" className={ITEM} onClick={() => setOpen(false)}>Change password</Link>
+            {securityOn && <Link role="menuitem" to="/my-devices" className={ITEM} onClick={() => setOpen(false)}>My devices</Link>}
             <button type="button" role="menuitem" className={ITEM} onClick={logout}>Logout</button>
           </div>
         </div>

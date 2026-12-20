@@ -1,0 +1,9 @@
+Subject: A new device was registered on your Quiz Master account
+
+Hello {{recipientName}},
+
+On {{registeredOn}} a new device, {{deviceLabel}}, was registered for secure requests on your Quiz Master account.
+
+If this was you, nothing more to do. If it was not, open the devices page and switch the device off, then change your password: {{devicesLink}}
+
+Quiz Master

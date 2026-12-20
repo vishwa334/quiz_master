@@ -46,7 +46,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ApiError> api(ApiException e) {
-        return ResponseEntity.status(e.status()).body(ApiError.withData(e.code(), e.getMessage(), e.data()));
+        ResponseEntity.BodyBuilder answer = ResponseEntity.status(e.status());
+        // Phase 16.4: SEC_RATE_LIMITED tells the client when to try again.
+        if (e instanceof com.project.quizmasterbackend.apisec.SecException s && s.retryAfterSeconds() > 0) {
+            answer.header("Retry-After", Integer.toString(s.retryAfterSeconds()));
+        }
+        return answer.body(ApiError.withData(e.code(), e.getMessage(), e.data()));
     }
 
     @ExceptionHandler(GoneException.class)

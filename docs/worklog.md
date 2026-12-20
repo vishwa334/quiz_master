@@ -23,3 +23,4 @@
 | 20261220-0004 | Phase 16.0 audit + proposal | Opus low (agent, owner choice) | 2026-12-20 16:05 | 2026-12-20 16:20 | ~15 min | 0 (Fable launch failed: no credits) |
 | 20261220-0006 | Phase 16.1 protocol spec + threat model | Opus medium (16.1a), Opus low (16.1b, lead) | 2026-12-20 16:35 | 2026-12-20 16:50 | ~35 min | 0 rework; 1 cross-doc alignment (TC-09) |
 | 20261220-0007 | Phase 16.2-16.3 key ring + crypto services | Sonnet high; lead Opus low | 2026-12-20 16:55 | 2026-12-20 18:22 | ~1 h 40 min | 1 test count fix (catalog V20) |
+| 20261220-0008 | Phase 16.4 device keys (server) + 16.5 browser device keys | Sonnet 5.5 high (agent) | 2026-12-20 18:25 | 2026-12-20 20:40 | ~2 h 15 min incl. a network break and a 40 min full backend run | 1 test fix (reset response code 200 not 204), 1 catalog fix (device-new listed only while on), 2 test-file moves (helpers inside __tests__ were run as tests) |
