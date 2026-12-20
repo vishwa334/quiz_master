@@ -6,6 +6,7 @@ import com.project.quizmasterbackend.dto.QuizAssignmentResult;
 import com.project.quizmasterbackend.dto.QuizAssignmentView;
 import com.project.quizmasterbackend.email.EmailRequest;
 import com.project.quizmasterbackend.email.EmailService;
+import com.project.quizmasterbackend.email.MailAfterCommit;
 import com.project.quizmasterbackend.email.NotificationCategory;
 import com.project.quizmasterbackend.email.NotificationService;
 import com.project.quizmasterbackend.exceptions.ApiException;
@@ -81,16 +82,18 @@ public class QuizAssignmentService {
     private final AuditService audit;
     private final QuizActors actors;
     private final NotificationService notifications;
+    private final MailAfterCommit mail;
     private final AssignedStudents students;
     private final ExamNotifications examNotifications;
     private final String publicBaseUrl;
 
     public QuizAssignmentService(QuizManagementService management, QuizAssignmentRepository assignments, DepartmentRepository departments,
                                  MembershipRepository memberships, OrganisationRepository organisations, CatalogViews views,
-                                 EmailService emails, AuditService audit, QuizActors actors, NotificationService notifications,
+                                 EmailService emails, AuditService audit, QuizActors actors, NotificationService notifications, MailAfterCommit mail,
                                  AssignedStudents students, ExamNotifications examNotifications,
                                  @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
         this.notifications = notifications;
+        this.mail = mail;
         this.students = students;
         this.examNotifications = examNotifications;
         this.management = management;
@@ -209,16 +212,18 @@ public class QuizAssignmentService {
         students.forEachPage(list, (a, page) -> {
             // One query for the page: who switched "quiz assigned" emails off. Those get a SKIPPED_PREFERENCE row in the log instead.
             Set<Long> off = notifications.disabledAmong(NotificationCategory.QUIZ_ASSIGNED, page.stream().map(User::getUserId).toList());
-            for (User u : page) queue(quiz, a, u, collegeName, window, link, off);
+            List<Runnable> jobs = new java.util.ArrayList<>(page.size());
+            for (User u : page) queue(jobs, quiz, a, u, collegeName, window, link, off);
+            mail.queue("quiz-assigned", jobs);
         });
     }
 
-    private void queue(Quiz quiz, QuizAssignment a, User u, String collegeName, String window, String link, Set<Long> off) {
+    private void queue(List<Runnable> jobs, Quiz quiz, QuizAssignment a, User u, String collegeName, String window, String link, Set<Long> off) {
         if (!EmailService.isValidAddress(u.getEmail())) return;
         String name = SpecSupport.hasText(u.getFirstName()) ? u.getFirstName().trim() : u.getUsername();
-        notifications.send(NotificationCategory.QUIZ_ASSIGNED, u.getUserId(), off, new EmailRequest("quiz-assigned", Map.of("recipientName", name, "collegeName", collegeName,
+        jobs.add(() -> notifications.send(NotificationCategory.QUIZ_ASSIGNED, u.getUserId(), off, new EmailRequest("quiz-assigned", Map.of("recipientName", name, "collegeName", collegeName,
                 "quizTitle", quiz.getTitle(), "windowText", window, "quizLink", link),
-                u.getEmail(), name, a.getOrganisationId(), a.getAssignedBy(), "assign:" + a.getId() + ":" + u.getUserId()));
+                u.getEmail(), name, a.getOrganisationId(), a.getAssignedBy(), "assign:" + a.getId() + ":" + u.getUserId())));
     }
 
     static String windowText(Quiz quiz) {

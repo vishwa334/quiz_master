@@ -90,6 +90,7 @@ All in `it/MustHaveRegressionIntegrationTest`, on PostgreSQL. The payment cases 
 | Stack traces in errors | None | `SecurityHardeningIntegrationTest` |
 | JWT tampering, expiry, `alg: none` | Refused | `JwtUtilTest`, `SecurityHardeningIntegrationTest` |
 | Rate limits on login, register, forgot, contact, verify | All limited | `AuthAbuseIntegrationTest`, `PublicVerifyRateLimitIntegrationTest`, `EmailNotificationsIntegrationTest` |
+| Every mail is queued after its action commits (learning, exports, member imports, account and password mails, e-mail change, quiz assigned and rescheduled, reminders, contact form, platform role change; done in Phase 14c) | A rolled-back action leaves no mail; a mail problem never fails the action; no direct queue call is left | `MailAfterCommitIntegrationTest`, `NoDirectMailQueueTest` |
 
 ## Not done, and why
 
@@ -98,4 +99,3 @@ All in `it/MustHaveRegressionIntegrationTest`, on PostgreSQL. The payment cases 
 | Rotation of the secret that was once committed (SEC-01) | Owner action; needs the owner's accounts |
 | httpOnly cookie instead of localStorage (SEC-13) | Architecture change; owner decision |
 | Security headers and script CSP on the single-page app's host | Deployment configuration; Phase 15 |
-| Other mails still queued inside their action's transaction: learning item mails, exports, member imports, account mails (password reset and change, e-mail change), quiz assigned or rescheduled, reminders, contact form, platform role change | These are the point of the "email after commit" carry-over; the helper `MailAfterCommit` exists now and the five paths that the must-have cases name (submit, publish, certificate, payment) use it |

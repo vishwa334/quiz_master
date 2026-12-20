@@ -49,19 +49,27 @@ public class MailAfterCommit {
         queue(what, List.of(job));
     }
 
+    /**
+     * All jobs in one transaction (fast path). When any job fails, that transaction is rolled back (a failed repository call marks it so) and
+     * every job is tried again in a transaction of its own, so one bad recipient cannot take the other mails of the same action with it.
+     * Nothing of the failed first try was committed, and the dedupe keys keep a repeat harmless.
+     */
     private void runNow(String what, List<Runnable> jobs) {
         try {
-            own.executeWithoutResult(status -> {
-                for (Runnable job : jobs) {
-                    try {
-                        job.run();
-                    } catch (RuntimeException e) {
-                        log.warn("Mail '{}' was not queued: {}", what, e.getClass().getSimpleName());
-                    }
-                }
-            });
+            own.executeWithoutResult(status -> jobs.forEach(Runnable::run));
+            return;
         } catch (RuntimeException e) {
-            log.warn("Mail '{}' was not queued: {}", what, e.getClass().getSimpleName());
+            if (jobs.size() == 1) {
+                log.warn("Mail '{}' was not queued: {}", what, e.getClass().getSimpleName());
+                return;
+            }
+        }
+        for (Runnable job : jobs) {
+            try {
+                own.executeWithoutResult(status -> job.run());
+            } catch (RuntimeException e) {
+                log.warn("Mail '{}' was not queued: {}", what, e.getClass().getSimpleName());
+            }
         }
     }
 }

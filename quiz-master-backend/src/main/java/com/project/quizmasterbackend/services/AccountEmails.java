@@ -2,6 +2,7 @@ package com.project.quizmasterbackend.services;
 
 import com.project.quizmasterbackend.email.EmailRequest;
 import com.project.quizmasterbackend.email.EmailService;
+import com.project.quizmasterbackend.email.MailAfterCommit;
 import com.project.quizmasterbackend.models.AuthTokenPurpose;
 import com.project.quizmasterbackend.models.User;
 import com.project.quizmasterbackend.support.SpecSupport;
@@ -15,7 +16,7 @@ import java.util.Map;
 
 /**
  * The emails about a person's own account: password reset, email verification, password-changed notice. All are critical (always
- * sent). The link carries the one-time token; the token itself is never stored or logged (the outbox keeps the email text, which
+ * sent). They are queued after the change has committed (see MailAfterCommit). The link carries the one-time token; the token itself is never stored or logged (the outbox keeps the email text, which
  * is cleared once the email is sent, see EmailResultRecorder).
  */
 @Component
@@ -24,11 +25,13 @@ public class AccountEmails {
     private static final ZoneId IST = ZoneId.of("Asia/Kolkata");
 
     private final EmailService emails;
+    private final MailAfterCommit mail;
     private final AuthTokenService tokens;
     private final String publicBaseUrl;
 
-    public AccountEmails(EmailService emails, AuthTokenService tokens, @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
+    public AccountEmails(EmailService emails, MailAfterCommit mail, AuthTokenService tokens, @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
         this.emails = emails;
+        this.mail = mail;
         this.tokens = tokens;
         this.publicBaseUrl = publicBaseUrl.replaceAll("/+$", "");
     }
@@ -47,10 +50,10 @@ public class AccountEmails {
     public boolean passwordReset(User user, String requestedIp) {
         if (!reachable(user)) return false;
         String token = tokens.issue(user.getUserId(), AuthTokenPurpose.PASSWORD_RESET, requestedIp);
-        emails.queue(new EmailRequest("password-reset", Map.of("recipientName", nameOf(user),
+        mail.queue("password-reset", () -> emails.queue(new EmailRequest("password-reset", Map.of("recipientName", nameOf(user),
                 "resetLink", publicBaseUrl + "/reset-password?token=" + token,
                 "expiresInText", AuthTokenPurpose.PASSWORD_RESET.validForText()),
-                user.getEmail(), nameOf(user), null, user.getUserId(), null));
+                user.getEmail(), nameOf(user), null, user.getUserId(), null)));
         return true;
     }
 
@@ -59,10 +62,10 @@ public class AccountEmails {
     public boolean verification(User user, String requestedIp) {
         if (!reachable(user)) return false;
         String token = tokens.issue(user.getUserId(), AuthTokenPurpose.EMAIL_VERIFY, requestedIp);
-        emails.queue(new EmailRequest("email-verify", Map.of("recipientName", nameOf(user),
+        mail.queue("email-verify", () -> emails.queue(new EmailRequest("email-verify", Map.of("recipientName", nameOf(user),
                 "verifyLink", publicBaseUrl + "/verify-email?token=" + token,
                 "expiresInText", AuthTokenPurpose.EMAIL_VERIFY.validForText()),
-                user.getEmail(), nameOf(user), null, user.getUserId(), null));
+                user.getEmail(), nameOf(user), null, user.getUserId(), null)));
         return true;
     }
 
@@ -70,8 +73,8 @@ public class AccountEmails {
     @Transactional
     public void passwordChanged(User user) {
         if (!reachable(user)) return;
-        emails.queue(new EmailRequest("password-changed", Map.of("recipientName", nameOf(user),
+        mail.queue("password-changed", () -> emails.queue(new EmailRequest("password-changed", Map.of("recipientName", nameOf(user),
                 "changedOn", LocalDate.now(IST).toString(), "loginLink", publicBaseUrl + "/login"),
-                user.getEmail(), nameOf(user), null, user.getUserId(), null));
+                user.getEmail(), nameOf(user), null, user.getUserId(), null)));
     }
 }

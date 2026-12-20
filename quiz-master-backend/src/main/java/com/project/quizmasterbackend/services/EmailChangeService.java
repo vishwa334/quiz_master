@@ -2,6 +2,7 @@ package com.project.quizmasterbackend.services;
 
 import com.project.quizmasterbackend.email.EmailRequest;
 import com.project.quizmasterbackend.email.EmailService;
+import com.project.quizmasterbackend.email.MailAfterCommit;
 import com.project.quizmasterbackend.exceptions.ApiException;
 import com.project.quizmasterbackend.exceptions.FieldValidationException;
 import com.project.quizmasterbackend.exceptions.NotFoundException;
@@ -39,18 +40,20 @@ public class EmailChangeService {
     private final UserRepository users;
     private final AuthTokenService tokens;
     private final EmailService emails;
+    private final MailAfterCommit mail;
     private final PasswordEncoder encoder;
     private final PublicRateLimiter limiter;
     private final AuditService audit;
     private final TenantLookup lookup;
     private final String publicBaseUrl;
 
-    public EmailChangeService(UserRepository users, AuthTokenService tokens, EmailService emails, PasswordEncoder encoder,
+    public EmailChangeService(UserRepository users, AuthTokenService tokens, EmailService emails, MailAfterCommit mail, PasswordEncoder encoder,
                               PublicRateLimiter limiter, AuditService audit, TenantLookup lookup,
                               @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
         this.users = users;
         this.tokens = tokens;
         this.emails = emails;
+        this.mail = mail;
         this.encoder = encoder;
         this.limiter = limiter;
         this.audit = audit;
@@ -77,9 +80,9 @@ public class EmailChangeService {
         users.save(user);
         sendLink(user, ip);
         if (oldAddress != null && EmailService.isValidAddress(oldAddress)) {
-            emails.queue(new EmailRequest("email-change-notice", Map.of("recipientName", AccountEmails.nameOf(user),
+            mail.queue("email-change-notice", () -> emails.queue(new EmailRequest("email-change-notice", Map.of("recipientName", AccountEmails.nameOf(user),
                     "newEmailMasked", mask(next), "requestedOn", LocalDate.now(IST).toString(), "loginLink", publicBaseUrl + "/login"),
-                    oldAddress, AccountEmails.nameOf(user), null, userId, null));
+                    oldAddress, AccountEmails.nameOf(user), null, userId, null)));
         }
         audit.record(userId, null, AuditAction.EMAIL_CHANGE_REQUESTED, "USER", userId, "pending until confirmed");
         return next;
@@ -127,10 +130,11 @@ public class EmailChangeService {
 
     private void sendLink(User user, String ip) {
         String token = tokens.issue(user.getUserId(), AuthTokenPurpose.EMAIL_CHANGE, ip);
-        emails.queue(new EmailRequest("email-verify", Map.of("recipientName", AccountEmails.nameOf(user),
+        String pending = user.getPendingEmail();
+        mail.queue("email-verify", () -> emails.queue(new EmailRequest("email-verify", Map.of("recipientName", AccountEmails.nameOf(user),
                 "verifyLink", publicBaseUrl + "/verify-email?token=" + token,
                 "expiresInText", AuthTokenPurpose.EMAIL_CHANGE.validForText()),
-                user.getPendingEmail(), AccountEmails.nameOf(user), null, user.getUserId(), null));
+                pending, AccountEmails.nameOf(user), null, user.getUserId(), null)));
     }
 
     private static ApiException invalid() {

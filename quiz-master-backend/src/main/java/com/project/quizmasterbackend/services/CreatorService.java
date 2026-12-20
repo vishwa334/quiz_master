@@ -16,6 +16,7 @@ import com.project.quizmasterbackend.dto.SlugAvailabilityView;
 import com.project.quizmasterbackend.dto.SlugSuggestionView;
 import com.project.quizmasterbackend.email.EmailRequest;
 import com.project.quizmasterbackend.email.EmailService;
+import com.project.quizmasterbackend.email.MailAfterCommit;
 import com.project.quizmasterbackend.exceptions.ApiException;
 import com.project.quizmasterbackend.exceptions.FieldValidationException;
 import com.project.quizmasterbackend.exceptions.NotFoundException;
@@ -71,6 +72,7 @@ public class CreatorService {
     private final MediaAssetRepository media;
     private final UserRepository users;
     private final EmailService emails;
+    private final MailAfterCommit mail;
     private final AuditService audit;
     private final TenantLookup lookup;
     private final JwtUtil jwtUtil;
@@ -79,7 +81,7 @@ public class CreatorService {
 
     public CreatorService(OrganisationRepository organisations, MembershipRepository memberships,
                           CreatorProfileRepository profiles, CreatorSlugHistoryRepository history,
-                          MediaAssetRepository media, UserRepository users, EmailService emails, AuditService audit,
+                          MediaAssetRepository media, UserRepository users, EmailService emails, MailAfterCommit mail, AuditService audit,
                           TenantLookup lookup, JwtUtil jwtUtil, ObjectMapper json,
                           @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
         this.organisations = organisations;
@@ -89,6 +91,7 @@ public class CreatorService {
         this.media = media;
         this.users = users;
         this.emails = emails;
+        this.mail = mail;
         this.audit = audit;
         this.lookup = lookup;
         this.jwtUtil = jwtUtil;
@@ -165,9 +168,9 @@ public class CreatorService {
     private void queueWelcome(User user, Organisation org, String displayName) {
         if (!EmailService.isValidAddress(user.getEmail())) return; // old accounts may have no email
         String recipient = SpecSupport.hasText(user.getFirstName()) ? user.getFirstName().trim() : displayName;
-        emails.queue(new EmailRequest(WELCOME_TEMPLATE,
+        mail.queue("creator-welcome", () -> emails.queue(new EmailRequest(WELCOME_TEMPLATE,
                 Map.of("recipientName", recipient, "publicLink", publicLink(org.getSlug())),
-                user.getEmail(), recipient, org.getId(), user.getUserId(), "creator-welcome:" + org.getId()));
+                user.getEmail(), recipient, org.getId(), user.getUserId(), "creator-welcome:" + org.getId())));
     }
 
     // ---------------------------------------------------------------- the creator's own profile

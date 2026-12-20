@@ -34,7 +34,7 @@ import java.util.stream.Collectors;
 
 /**
  * The exam emails other than "assigned" and result/certificate: window set or changed, exam cancelled, submission receipt. Each is
- * queued inside the transaction of the change that caused it (so a rollback leaves no email), once per person (dedupe keys), and only to
+ * queued after the change that caused it has committed (so a rollback leaves no email and a mail problem never fails the change), once per person (dedupe keys), and only to
  * active people with an address. All four are non-critical: a person who switched the category off gets a SKIPPED_PREFERENCE row in
  * the log instead. Exam reminders are in {@link ExamReminderService}.
  */
@@ -110,13 +110,15 @@ public class ExamNotifications {
         students.forEachPage(list, (a, page) -> {
             List<User> fresh = page.stream().filter(u -> seen.add(u.getUserId()) && AccountEmails.reachable(u)).toList();
             Set<Long> off = notifications.disabledAmong(NotificationCategory.QUIZ_SCHEDULED, ids(fresh));
+            List<Runnable> jobs = new java.util.ArrayList<>(fresh.size());
             for (User u : fresh) {
                 String name = AccountEmails.nameOf(u);
-                notifications.send(NotificationCategory.QUIZ_SCHEDULED, u.getUserId(), off, new EmailRequest("quiz-scheduled",
+                jobs.add(() -> notifications.send(NotificationCategory.QUIZ_SCHEDULED, u.getUserId(), off, new EmailRequest("quiz-scheduled",
                         Map.of("recipientName", name, "collegeName", college, "quizTitle", quiz.getTitle(), "windowText", now,
                                 "previousWindowText", before, "quizLink", link),
-                        u.getEmail(), name, quiz.getOwnerOrganisationId(), actorUserId, "sched:" + quiz.getQuizId() + ":" + u.getUserId() + ":v" + versionBefore));
+                        u.getEmail(), name, quiz.getOwnerOrganisationId(), actorUserId, "sched:" + quiz.getQuizId() + ":" + u.getUserId() + ":v" + versionBefore)));
             }
+            mail.queue("quiz-scheduled", jobs);
         });
     }
 
@@ -161,13 +163,15 @@ public class ExamNotifications {
                 }
             }
             Set<Long> off = notifications.disabledAmong(NotificationCategory.EXAM_CANCELLED, ids(fresh));
+            List<Runnable> jobs = new java.util.ArrayList<>(fresh.size());
             for (User u : fresh) {
                 if (skip.contains(u.getUserId())) continue;
                 String name = AccountEmails.nameOf(u);
-                notifications.send(NotificationCategory.EXAM_CANCELLED, u.getUserId(), off, new EmailRequest("exam-cancelled",
+                jobs.add(() -> notifications.send(NotificationCategory.EXAM_CANCELLED, u.getUserId(), off, new EmailRequest("exam-cancelled",
                         Map.of("recipientName", name, "collegeName", college, "quizTitle", quiz.getTitle(), "reasonText", reason, "quizLink", link),
-                        u.getEmail(), name, quiz.getOwnerOrganisationId(), actor, "cancel:" + quiz.getQuizId() + ":" + u.getUserId() + ":" + eventKey));
+                        u.getEmail(), name, quiz.getOwnerOrganisationId(), actor, "cancel:" + quiz.getQuizId() + ":" + u.getUserId() + ":" + eventKey)));
             }
+            mail.queue("exam-cancelled", jobs);
         });
     }
 
