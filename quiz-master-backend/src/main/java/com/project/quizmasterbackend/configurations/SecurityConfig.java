@@ -22,7 +22,11 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import com.project.quizmasterbackend.apisec.QmSecHeaders;
+
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.stream.Collectors;
 
 @Configuration
@@ -74,6 +78,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/public/quizzes", "/api/public/quizzes/*", "/api/public/home/quizzes", "/api/categories/tree").permitAll()
                 .requestMatchers(HttpMethod.GET, "/quiz/*", "/creator/*", "/explore", "/sitemap.xml", "/robots.txt").permitAll()
                 .requestMatchers(HttpMethod.HEAD, "/quiz/*", "/creator/*", "/explore", "/sitemap.xml", "/robots.txt").permitAll()
+                // Phase 16.2: key discovery of the API security layer (public keys, the switch and the server time only; the client needs them before it can sign).
+                .requestMatchers(HttpMethod.GET, "/api/security/keys", "/api/security/time").permitAll()
                 // Phase 11: payments. The gateway's webhook is public (verified by its signature); the DEMO/STRIPE badge is public; buying and reading payments need a login.
                 .requestMatchers(HttpMethod.POST, "/api/payments/stripe/webhook").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/public/payments/config").permitAll()
@@ -129,8 +135,14 @@ public class SecurityConfig {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(Arrays.stream(allowedOrigins.split(",")).map(String::trim).filter(o -> !o.isEmpty()).collect(Collectors.toList()));
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type"));
-        config.setExposedHeaders(Arrays.asList("X-Auth-Token"));
+        // Phase 16.2 (protocol spec 4.7): the qm-sec/1 headers are allowed and exposed; custom headers make cross-origin calls pre-flighted (cached for 10 minutes).
+        List<String> allowedHeaders = new ArrayList<>(Arrays.asList("Authorization", "Content-Type"));
+        allowedHeaders.addAll(QmSecHeaders.CORS_ALLOWED);
+        config.setAllowedHeaders(allowedHeaders);
+        List<String> exposedHeaders = new ArrayList<>(Arrays.asList("X-Auth-Token"));
+        exposedHeaders.addAll(QmSecHeaders.CORS_EXPOSED);
+        config.setExposedHeaders(exposedHeaders);
+        config.setMaxAge(600L);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", config);
         return source;

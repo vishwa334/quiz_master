@@ -22,3 +22,4 @@
 | 20261220-0003 | Checklist status clean-up | Opus low | 2026-12-20 16:05 | 2026-12-20 16:15 | ~10 min | 0 |
 | 20261220-0004 | Phase 16.0 audit + proposal | Opus low (agent, owner choice) | 2026-12-20 16:05 | 2026-12-20 16:20 | ~15 min | 0 (Fable launch failed: no credits) |
 | 20261220-0006 | Phase 16.1 protocol spec + threat model | Opus medium (16.1a), Opus low (16.1b, lead) | 2026-12-20 16:35 | 2026-12-20 16:50 | ~35 min | 0 rework; 1 cross-doc alignment (TC-09) |
+| 20261220-0007 | Phase 16.2-16.3 key ring + crypto services | Sonnet high; lead Opus low | 2026-12-20 16:55 | 2026-12-20 18:22 | ~1 h 40 min | 1 test count fix (catalog V20) |
