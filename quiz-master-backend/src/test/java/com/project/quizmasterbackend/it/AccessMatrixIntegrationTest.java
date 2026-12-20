@@ -87,6 +87,9 @@ class AccessMatrixIntegrationTest extends LearningTestBase {
         // ---- public site, public quizzes, creators, verification, SEO pages, learning (reading)
         p("GET /api/public/contact/status", ALL);
         p("POST /api/public/contact", ALL);
+        // Phase 16.2: key discovery of the API security layer, public by design (public keys and the time only)
+        p("GET /api/security/keys", ALL);
+        p("GET /api/security/time", ALL);
         p("GET /api/public/site-content/{page}", ALL);
         p("GET /api/public/media/{key:.+}", ALL);
         p("GET /api/public/creators/{slug}", ALL);
