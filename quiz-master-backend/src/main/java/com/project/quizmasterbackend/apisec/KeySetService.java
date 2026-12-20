@@ -48,8 +48,8 @@ public class KeySetService {
         Map<String, String> modes = new LinkedHashMap<>();
         modes.put("group1", eff.modeGroup1());
         modes.put("group2", eff.modeGroup2());
-        // The policy table (spec 12.4) is written as configuration in 16.4; until then no route is protected and the table is empty.
+        // The policy table of spec 12.4 (Phase 16.4), with the effective autosave switch applied. It is only published while the switch is on.
         return new KeySet(List.of(QmSec.VERSION), true, now, modes, config.reportOnlyUntil().isBlank() ? null : config.reportOnlyUntil().trim(),
-                eff.autosaveSignOnly(), keys.publicKeys(), List.of());
+                eff.autosaveSignOnly(), keys.publicKeys(), PolicyTable.json(eff.autosaveSignOnly()));
     }
 }

@@ -90,6 +90,15 @@ class AccessMatrixIntegrationTest extends LearningTestBase {
         // Phase 16.2: key discovery of the API security layer, public by design (public keys and the time only)
         p("GET /api/security/keys", ALL);
         p("GET /api/security/time", ALL);
+        // Phase 16.4: device keys. Own devices need a sign-in (any role); the per-person view and the revoke of anybody's device are for the platform admin.
+        p("POST /api/security/devices/challenges", AUTH);
+        p("POST /api/security/devices", AUTH);
+        p("POST /api/security/devices/{deviceId}/activate", AUTH);
+        p("POST /api/security/devices/{deviceId}/rotate", AUTH);
+        p("GET /api/security/devices", AUTH);
+        p("DELETE /api/security/devices/{deviceId}", AUTH);
+        p("GET /api/admin/security/devices", PADM);
+        p("DELETE /api/admin/security/devices/{deviceId}", PADM);
         p("GET /api/public/site-content/{page}", ALL);
         p("GET /api/public/media/{key:.+}", ALL);
         p("GET /api/public/creators/{slug}", ALL);

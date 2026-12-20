@@ -89,6 +89,9 @@ public class EmailTemplateCatalog {
         p("expiresInText", "How long the link works", "60 minutes");
         p("changedOn", "The date the password changed (YYYY-MM-DD)", "2026-12-19");
         p("loginLink", "Link to the sign-in page", "https://quiz.example/login");
+        p("deviceLabel", "The name of the new device, for example Chrome on Windows", "Chrome on Windows");
+        p("registeredOn", "The date the device was registered (YYYY-MM-DD)", "2026-12-20");
+        p("devicesLink", "Link to the person's devices page", "https://quiz.example/my-devices");
         p("senderName", "Name typed in the contact form", "Ravi Kumar");
         p("senderEmail", "Email typed in the contact form", "ravi@example.com");
         p("contactSubject", "Subject typed in the contact form", "Question about plans");
@@ -129,18 +132,27 @@ public class EmailTemplateCatalog {
         p("earningsLink", "Link to the creator's earnings page", "https://quiz.example/creator/earnings");
     }
 
-    private final EmailTemplates templates;
+    /** Phase 16.4: listed (and editable) only while the API security layer is on, so nothing new shows while it is off. */
+    private static final Entry DEVICE_NEW = new Entry("device-new", "New device registered",
+            "Security notice when a new browser or device is registered for secure requests.", NotificationCategory.SECURITY_NOTICE);
 
-    public EmailTemplateCatalog(EmailTemplates templates) {
+    private final EmailTemplates templates;
+    private final boolean securityLayerOn;
+
+    public EmailTemplateCatalog(EmailTemplates templates, @org.springframework.beans.factory.annotation.Value("${security.api.enabled:false}") boolean securityLayerOn) {
         this.templates = templates;
+        this.securityLayerOn = securityLayerOn;
     }
 
     public List<Entry> entries() {
-        return new ArrayList<>(ENTRIES.values());
+        List<Entry> all = new ArrayList<>(ENTRIES.values());
+        if (securityLayerOn) all.add(DEVICE_NEW);
+        return all;
     }
 
     public Entry entry(String key) {
-        return key == null ? null : ENTRIES.get(key);
+        if (key == null) return null;
+        return securityLayerOn && DEVICE_NEW.key().equals(key) ? DEVICE_NEW : ENTRIES.get(key);
     }
 
     /** The placeholders the template may use: every {{name}} of its built-in subject, HTML and text, which is all the sending code supplies. */

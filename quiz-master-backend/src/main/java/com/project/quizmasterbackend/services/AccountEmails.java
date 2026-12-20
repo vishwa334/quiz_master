@@ -69,6 +69,15 @@ public class AccountEmails {
         return true;
     }
 
+    /** Phase 16.4: "a new device was registered" notice, queued after commit when a person's first key set of a device is activated (API security layer on only). */
+    @Transactional
+    public void newDevice(User user, String deviceLabel, java.time.Instant registeredAt) {
+        if (!reachable(user)) return;
+        mail.queue("device-new", () -> emails.queue(new EmailRequest("device-new", Map.of("recipientName", nameOf(user), "deviceLabel", deviceLabel,
+                "registeredOn", registeredAt.atZone(IST).toLocalDate().toString(), "devicesLink", publicBaseUrl + "/my-devices"),
+                user.getEmail(), nameOf(user), null, user.getUserId(), null)));
+    }
+
     /** The security notice after a password changed (by the person or by a reset). */
     @Transactional
     public void passwordChanged(User user) {

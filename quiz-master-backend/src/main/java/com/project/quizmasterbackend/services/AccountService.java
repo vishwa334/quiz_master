@@ -38,11 +38,13 @@ public class AccountService {
     private final MediaUrls mediaUrls;
     private final AccountEmails accountEmails;
     private final PublicRateLimiter limiter;
+    private final com.project.quizmasterbackend.apisec.DeviceService devices;
 
     public AccountService(UserRepository users, MembershipRepository memberships, MembershipService membershipService,
                           PasswordEncoder encoder, JwtUtil jwtUtil, AuditService audit, TenantLookup lookup, MediaUrls mediaUrls,
-                          AccountEmails accountEmails, PublicRateLimiter limiter) {
+                          AccountEmails accountEmails, PublicRateLimiter limiter, com.project.quizmasterbackend.apisec.DeviceService devices) {
         this.limiter = limiter;
+        this.devices = devices;
         this.accountEmails = accountEmails;
         this.mediaUrls = mediaUrls;
         this.users = users;
@@ -77,6 +79,8 @@ public class AccountService {
         if (wasTemporary && user.getEmailVerifiedAt() == null && AccountEmails.reachable(user)) user.setEmailVerifiedAt(java.time.Instant.now());
         audit.record(user.getUserId(), null, AuditAction.PASSWORD_CHANGED, "USER", user.getUserId(), null);
         accountEmails.passwordChanged(user);
+        // Phase 16.4: a new password switches every registered device key off in the same transaction (no effect while the API security layer is off).
+        devices.revokeAllForUser(user.getUserId(), "SYSTEM_PASSWORD_CHANGE");
         return jwtUtil.generateToken(user, ctx.organisationId());
     }
 
