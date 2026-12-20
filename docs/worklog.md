@@ -20,3 +20,4 @@
 | 20261220-0001 | Phase 14 security, integration, performance | Opus low (lead); Sonnet high (14b, 14c, 14d), medium (14e) | 2026-12-20 01:20 | 2026-12-20 15:35 | ~14 h incl. long agent runs | 14b: 0 rework. 14c: 1 re-brief (Hindi shaping, reminder retry). 14d: 0. 14e: 1 re-brief (12 E2E selectors wrong before first run; no app bugs) |
 | 20261220-0002 | Phase 15 reduced to environment files (owner) | Opus low | 2026-12-20 15:45 | 2026-12-20 15:55 | ~10 min | 0 |
 | 20261220-0003 | Checklist status clean-up | Opus low | 2026-12-20 16:05 | 2026-12-20 16:15 | ~10 min | 0 |
+| 20261220-0004 | Phase 16.0 audit + proposal | Opus low (agent, owner choice) | 2026-12-20 16:05 | 2026-12-20 16:20 | ~15 min | 0 (Fable launch failed: no credits) |
