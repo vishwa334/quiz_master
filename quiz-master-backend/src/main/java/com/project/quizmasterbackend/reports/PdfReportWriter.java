@@ -41,6 +41,7 @@ final class PdfReportWriter implements ReportWriter {
     private PdfPTable table;
     private List<ReportColumn> columns;
     private PdfFonts.Style body;
+    private PdfFonts.Context fonts;
     private int rows;
     private int pending;
 
@@ -54,10 +55,11 @@ final class PdfReportWriter implements ReportWriter {
         try {
             doc = new Document(PageSize.A4.rotate(), 28, 28, 32, 36);
             writer = PdfWriter.getInstance(doc, out);
+            fonts = PdfFonts.context(writer);
             writer.setPageEvent(new PageNumbers());
             doc.open();
-            doc.add(new Paragraph(PdfFonts.phrase(safe(title), 16, true, INDIGO)));
-            doc.add(new Paragraph(SMALL.phrase(safe(filtersLine))));
+            doc.add(new Paragraph(PdfFonts.style(16, true, INDIGO).phrase(safe(title), fonts)));
+            doc.add(new Paragraph(SMALL.phrase(safe(filtersLine), fonts)));
             doc.add(new Paragraph(SMALL.phrase("Generated " + ReportWriter.DATE_TIME.format(LocalDateTime.now(ReportFilters.IST)) + " IST")));
             doc.add(new Paragraph(SMALL.phrase(" ")));
 
@@ -76,7 +78,7 @@ final class PdfReportWriter implements ReportWriter {
             table.setSplitLate(false);
             PdfFonts.Style head = PdfFonts.style(7, true, Color.WHITE);
             for (ReportColumn c : columns) {
-                PdfPCell cell = new PdfPCell(head.phrase(safe(c.label())));
+                PdfPCell cell = new PdfPCell(head.phrase(safe(c.label()), fonts));
                 cell.setBackgroundColor(INDIGO);
                 cell.setPadding(3);
                 table.addCell(cell);
@@ -93,7 +95,7 @@ final class PdfReportWriter implements ReportWriter {
         Color bg = rows++ % 2 == 1 ? STRIPE : null;
         for (int i = 0; i < columns.size(); i++) {
             ReportColumn c = columns.get(i);
-            PdfPCell cell = new PdfPCell(body.phrase(safe(ReportWriter.text(values.get(i), c.type()))));
+            PdfPCell cell = new PdfPCell(body.phrase(safe(ReportWriter.text(values.get(i), c.type())), fonts));
             cell.setPadding(2.5f);
             if (bg != null) cell.setBackgroundColor(bg);
             boolean number = c.type() != ReportColumn.Type.TEXT && c.type() != ReportColumn.Type.DATE && c.type() != ReportColumn.Type.DATETIME;

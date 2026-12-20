@@ -86,14 +86,22 @@ class UnicodePdfTest {
         assertThat(pdf.length).isLessThan(250_000);
         Set<String> names = new HashSet<>();
         try (PDDocument doc = Loader.loadPDF(pdf)) {
-            for (var page : doc.getPages()) {
-                for (var key : page.getResources().getFontNames()) {
-                    PDFont font = page.getResources().getFont(key);
-                    names.add(font.getName());
-                    assertThat(font.isEmbedded()).as(font.getName()).isTrue();
-                }
-            }
+            for (var page : doc.getPages()) fonts(page.getResources(), names);
         }
         assertThat(names).anyMatch(n -> n.contains("NotoSans-")).anyMatch(n -> n.contains("NotoSansDevanagari"));
+    }
+
+    /** The fonts of a resource set and, since shaped Hindi words live in form XObjects, of the forms inside it. */
+    static void fonts(org.apache.pdfbox.pdmodel.PDResources res, Set<String> names) throws Exception {
+        for (var key : res.getFontNames()) {
+            PDFont font = res.getFont(key);
+            names.add(font.getName());
+            assertThat(font.isEmbedded()).as(font.getName()).isTrue();
+        }
+        for (var key : res.getXObjectNames()) {
+            if (res.getXObject(key) instanceof org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject form && form.getResources() != null) {
+                fonts(form.getResources(), names);
+            }
+        }
     }
 }

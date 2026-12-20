@@ -35,8 +35,10 @@ public final class ResultCardPdf {
     public static byte[] render(ResultCardView card, PdfImages images) {
         ByteArrayOutputStream out = new ByteArrayOutputStream(32 * 1024);
         Document doc = new Document(PageSize.A4, 40, 40, 138, 165);
+        PdfFonts.Scope fonts = null;
         try {
             PdfWriter writer = PdfWriter.getInstance(doc, out);
+            fonts = PdfFonts.open(writer);
             doc.addTitle("Result card - " + safe(card.exam().title()));
             doc.addAuthor("Quiz Master");
             doc.addCreator("Quiz Master");
@@ -51,6 +53,7 @@ public final class ResultCardPdf {
             throw new IllegalStateException("Could not build the result card PDF", e);
         } finally {
             if (doc.isOpen()) doc.close();
+            if (fonts != null) fonts.close();
         }
         return out.toByteArray();
     }

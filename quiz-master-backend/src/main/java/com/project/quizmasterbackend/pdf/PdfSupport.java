@@ -11,7 +11,6 @@ import com.lowagie.text.Font;
 import com.lowagie.text.Image;
 import com.lowagie.text.Phrase;
 import com.lowagie.text.Rectangle;
-import com.lowagie.text.pdf.ColumnText;
 import com.lowagie.text.pdf.PdfContentByte;
 import com.lowagie.text.pdf.PdfPCell;
 
@@ -61,9 +60,9 @@ final class PdfSupport {
         return PdfFonts.width(safe(text), size, bold);
     }
 
-    /** One line of text at (x, y) on the baseline, aligned to x. Call it outside beginText/endText: it opens and closes the text object itself. */
+    /** One line of text at (x, y) on the baseline, aligned to x. Call it outside beginText/endText: it draws with its own text objects. */
     static void text(PdfContentByte cb, int align, String text, float size, boolean bold, Color color, float x, float y, float rotation) {
-        ColumnText.showTextAligned(cb, align, PdfFonts.phrase(safe(text), size, bold, color), x, y, rotation);
+        PdfFonts.drawLine(cb, align, safe(text), size, bold, color, x, y, rotation);
     }
 
     static String dateTime(Instant at) {

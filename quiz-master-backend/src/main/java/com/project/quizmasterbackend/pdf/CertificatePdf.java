@@ -30,8 +30,10 @@ public final class CertificatePdf {
     public static byte[] render(Data d, PdfImages images) {
         ByteArrayOutputStream out = new ByteArrayOutputStream(32 * 1024);
         Document doc = new Document(PageSize.A4.rotate(), 36, 36, 36, 36);
+        PdfFonts.Scope fonts = null;
         try {
             PdfWriter writer = PdfWriter.getInstance(doc, out);
+            fonts = PdfFonts.open(writer);
             doc.addTitle("Certificate - " + safe(d.studentName()));
             doc.addAuthor("Quiz Master");
             doc.addCreator("Quiz Master");
@@ -43,6 +45,7 @@ public final class CertificatePdf {
             throw new IllegalStateException("Could not build the certificate PDF", e);
         } finally {
             if (doc.isOpen()) doc.close();
+            if (fonts != null) fonts.close();
         }
         return out.toByteArray();
     }

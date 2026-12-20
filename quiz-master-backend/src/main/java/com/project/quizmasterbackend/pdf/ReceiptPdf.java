@@ -36,8 +36,10 @@ public final class ReceiptPdf {
     public static byte[] render(Receipt r) {
         ByteArrayOutputStream out = new ByteArrayOutputStream(16 * 1024);
         Document doc = new Document(PageSize.A4, 40, 40, 138, 80);
+        PdfFonts.Scope fonts = null;
         try {
             PdfWriter writer = PdfWriter.getInstance(doc, out);
+            fonts = PdfFonts.open(writer);
             doc.addTitle("Receipt " + safe(r.ref()));
             doc.addAuthor("Quiz Master");
             doc.addCreator("Quiz Master");
@@ -51,6 +53,7 @@ public final class ReceiptPdf {
             throw new IllegalStateException("Could not build the receipt PDF", e);
         } finally {
             if (doc.isOpen()) doc.close();
+            if (fonts != null) fonts.close();
         }
         return out.toByteArray();
     }
