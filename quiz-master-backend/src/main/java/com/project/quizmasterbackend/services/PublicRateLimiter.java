@@ -32,7 +32,8 @@ public class PublicRateLimiter {
         this(perMinute, System::currentTimeMillis);
     }
 
-    PublicRateLimiter(int perMinute, LongSupplier clock) {
+    /** For tests: an injected clock. */
+    public PublicRateLimiter(int perMinute, LongSupplier clock) {
         this.perMinute = perMinute;
         this.clock = clock;
     }
@@ -56,6 +57,28 @@ public class PublicRateLimiter {
         if (count(key, length, clock.getAsLong()) > max) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED", "Too many requests. Please wait a while and try again.");
         }
+    }
+
+    /**
+     * For limits on failures: throws 429 when the key already has {@code max} failures in its current window, without counting this
+     * request. Pair it with {@link #hit} after a failure and {@link #forget} after a success.
+     */
+    public void ensureBelow(String key, int max, java.time.Duration window) {
+        if (max <= 0) return;
+        Window w = windows.get(key);
+        if (w != null && clock.getAsLong() - w.start() < window.toMillis() && w.count() >= max) {
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED", "Too many attempts. Please wait a while and try again.");
+        }
+    }
+
+    /** Counts one failure of the key (the first one of a window starts it). */
+    public void hit(String key, java.time.Duration window) {
+        count(key, window.toMillis(), clock.getAsLong());
+    }
+
+    /** Forgets the key (a successful sign-in clears the failures of that person and address). */
+    public void forget(String key) {
+        windows.remove(key);
     }
 
     private int count(String key, long length, long now) {
