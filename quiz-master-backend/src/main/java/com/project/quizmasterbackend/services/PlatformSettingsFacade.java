@@ -1,5 +1,6 @@
 package com.project.quizmasterbackend.services;
 
+import com.project.quizmasterbackend.apisec.SecuritySettings;
 import com.project.quizmasterbackend.dto.NotificationSettingsView;
 import com.project.quizmasterbackend.dto.PlatformSettingsView;
 import com.project.quizmasterbackend.email.MailIdentity;
@@ -27,24 +28,30 @@ public class PlatformSettingsFacade {
     private final PlatformSettings notifications;
     private final LearningSettings learning;
     private final AuditService audit;
+    private final SecuritySettings security;
 
     public PlatformSettingsFacade(MailIdentity identity, CommissionService commission, PlatformSettings notifications,
-                                  LearningSettings learning, AuditService audit) {
+                                  LearningSettings learning, AuditService audit, SecuritySettings security) {
         this.identity = identity;
         this.commission = commission;
         this.notifications = notifications;
         this.learning = learning;
         this.audit = audit;
+        this.security = security;
     }
 
     @Transactional(readOnly = true)
     public PlatformSettingsView view() {
         NotificationSettingsView n = notifications.view();
         LearningSettings.View l = learning.view();
+        SecuritySettings.View s = security.view();
+        SecuritySettings.Effective e = security.effective();
         return new PlatformSettingsView(identity.fromName(), identity.fromAddress(), commission.defaultRate(),
                 n.requireVerifiedEmailToAttempt(), n.examReminderOffsets(), n.contactFormEnabled(),
                 l.requireReviewForPublic(), l.requireLoginForNoteDownload(), l.learningNoteMaxMb(), l.collegeMediaQuotaMb(),
-                learning.homeRowsVisible());
+                learning.homeRowsVisible(),
+                s.modeGroup1(), s.modeGroup2(), s.autosaveSignOnly(), s.deviceLimit(), s.clientKeyLifetimeDays(), s.retiringGraceHours(),
+                security.enabled(), e.modeGroup1(), e.modeGroup2());
     }
 
     @Transactional
@@ -52,6 +59,15 @@ public class PlatformSettingsFacade {
         if (r == null) throw new FieldValidationException("settings", "Settings are required");
         PlatformSettingsView now = view();
         List<String> changed = new ArrayList<>();
+
+        // Phase 16.2: the security settings go first, so a refused weaker value (422 SEC_SETTING_WEAKER) stops the whole save before anything is written.
+        // Each changed value gets its own security audit row (TC-28); the refusal itself is audited even though this transaction rolls back.
+        SecuritySettings.Update securityRequest = new SecuritySettings.Update(r.securityModeGroup1(), r.securityModeGroup2(), r.securityAutosaveSignOnly(),
+                r.securityDeviceLimit(), r.securityClientKeyLifetimeDays(), r.securityRetiringGraceHours());
+        if (!securityRequest.isEmpty()) {
+            SecuritySettings.View before = security.view();
+            if (!before.equals(security.update(securityRequest, actorUserId))) changed.add("security");
+        }
 
         if ((r.senderName() != null && !r.senderName().trim().equals(now.senderName()))
                 || (r.senderAddress() != null && !r.senderAddress().trim().equals(now.senderAddress()))) {
