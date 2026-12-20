@@ -142,6 +142,12 @@ class AccessMatrixIntegrationTest extends LearningTestBase {
         p("GET /api/reports", AUTH);
         p("GET /api/reports/{key}", AUTH);
         p("GET /api/reports/{key}/export", AUTH);
+        // the pick lists of the report filters: every signed-in person may ask; the service scopes each list like the reports (ReportLookupsIntegrationTest)
+        p("GET /api/reports/lookups/organisations", AUTH);
+        p("GET /api/reports/lookups/departments", AUTH);
+        p("GET /api/reports/lookups/teachers", AUTH);
+        p("GET /api/reports/lookups/quizzes", AUTH);
+        p("GET /api/reports/lookups/students", AUTH);
         p("GET /api/exports", AUTH);
         p("GET /api/exports/{id}", AUTH);
         p("GET /api/exports/{id}/download", AUTH);
