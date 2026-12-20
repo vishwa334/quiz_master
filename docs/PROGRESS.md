@@ -1,8 +1,8 @@
 # Quiz Master: Progress
 
-Last updated: 2026-12-20 15:35 IST
+Last updated: 2026-12-20 15:55 IST
 
-**Overall status:** Phases 0–14 done, verified (real PostgreSQL 18, real build, browser) and merged to local `devp` (nothing pushed). Schema at Flyway V19. Backend 660 tests, frontend 434 tests, Playwright 21 pass (1 opt-in skip), k6 500 students pass. Master checklist: quiz-master-audit/REQUIREMENTS_COVERAGE.md. Next: Phase 15 (deployment & monitoring) plan.
+**Overall status:** Phases 0–14 done, verified (real PostgreSQL 18, real build, browser) and merged to local `devp` (nothing pushed). Schema at Flyway V19. Backend 660 tests, frontend 434 tests, Playwright 21 pass (1 opt-in skip), k6 500 students pass. Master checklist: quiz-master-audit/REQUIREMENTS_COVERAGE.md. Phase 15 deployment skipped by owner for now (environment example files only). Next: Phase 16 (API security layer), starting with the 16.0 audit.
 
 ## Phase status
 | Phase | Name | Status | Notes |
@@ -22,7 +22,7 @@ Last updated: 2026-12-20 15:35 IST
 | 12 | LMS | Done | V17; tutorials, blogs, PDF notes, review, visibility, /learn pages |
 | 13 | Dashboards, reports, exports | Done | V18; role dashboards + charts (5-min cache, refresh), 11 reports with filters, CSV/Excel/PDF exports (background over 5,000 rows), platform settings, platform roles with safeguards, admin directories, change email, cover removal |
 | 14 | Security, integration, performance testing | Done | V19; access matrix over every endpoint, sign-in limits, JWT hardening, headers, dependency upgrades, mail after commit everywhere, Hindi PDFs, filter pick lists + URL filters, indexes + N+1 fixes, Playwright 22 journeys, k6 500 students |
-| 15 | Deployment & monitoring | Not started | |
+| 15 | Deployment & monitoring | Skipped for now (owner, 2026-12-20) | Only environment example files made: backend .env.example / .env.test.example / .env.production.example, frontend .env.example. Docker, CI, monitoring, backups wait until the owner decides to deploy |
 
 ## Day index
 | Date | Log |
@@ -35,7 +35,8 @@ Last updated: 2026-12-20 15:35 IST
 | # | Step | Owner | Status |
 |---|---|---|---|
 | 1 | Rotate the MySQL password committed in git history | Product owner | Open (urgent) |
-| 2 | Phase 15 plan (deployment & monitoring) | Opus / low | Next, needs approval |
+| 2 | Phase 16.0 security audit + architecture proposal | Opus / low | Next, needs approval |
+| 11 | Deployment (Docker, CI, hosting, monitoring, backups) when ready | Product owner | Deferred |
 | 10 | Decide: optional fast-save setting for exam answers (EXAM_AUTOSAVE_ASYNC_COMMIT, off by default); move sign-in token to httpOnly cookie; move off Create React App (15 build-tool advisories); Spring Boot 4 for 3 remaining advisories | Product owner | Open (Phase 15) |
 | 9 | PDF non-Latin, bookmarkable filters, pickers | Done in Phase 14 | Closed |
 | 7 | Stripe test keys (+ Connect, webhook with 8 events) to run real test-mode payments | Product owner | Open |
