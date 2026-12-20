@@ -28,3 +28,4 @@ export { default as CollectionView } from "./CollectionView";
 export { default as QuizCard } from "./QuizCard";
 export { default as Tabs, TabPanel } from "./Tabs";
 export { default as SecureImage } from "./SecureImage";
+export { default as AsyncPicker } from "./AsyncPicker";

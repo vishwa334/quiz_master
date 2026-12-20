@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import PageHeader from "../../components/ui/PageHeader";
 import Button from "../../components/ui/Button";
@@ -15,7 +15,7 @@ import useSession from "../../lib/useSession";
 import useDepartmentOptions from "../../lib/useDepartmentOptions";
 import useCategoryOptions from "../../lib/useCategoryOptions";
 import { saveBlob } from "../../lib/download";
-import { activeFilters, apiMessage, FORMATS, formatCell, rowsToItems } from "../../lib/reportRules";
+import { activeFilters, apiMessage, DEPENDENT_FILTERS, FILTER_ORDER, filtersFromQuery, FORMATS, formatCell, rowsToItems } from "../../lib/reportRules";
 import usePageMeta from "../../lib/usePageMeta";
 
 const useCatalog = () => {
@@ -59,7 +59,14 @@ export const ReportPage = () => {
   const entry = useMemo(() => entries.find((e) => e.key === key) || null, [entries, key]);
   usePageMeta(entry ? entry.title : "Report");
 
-  const [draft, setDraft] = useState({});
+  // The filters live in the address (?from=2026-12-01&quizId=7&l.quizId=Maths), so a report can be bookmarked,
+  // the back button steps through filter changes, and a reload restores them with the names shown in the pickers.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const queryText = searchParams.toString();
+  const { values: draft, labels } = useMemo(() => {
+    const allowed = entry ? FILTER_ORDER.filter((f) => (entry.filters || []).includes(f)) : FILTER_ORDER;
+    return filtersFromQuery(new URLSearchParams(queryText), allowed);
+  }, [queryText, entry]);
   const applied = useDebounced(draft);
   const errors = {};
   if (draft.from && draft.to && draft.from > draft.to) errors.to = "The end date must not be before the start date.";
@@ -124,7 +131,16 @@ export const ReportPage = () => {
     );
   }
 
-  const change = (name, value) => setDraft((d) => ({ ...d, [name]: value }));
+  const change = (name, value, label) => {
+    const next = new URLSearchParams(searchParams);
+    const put = (n, v, l) => {
+      if (v) { next.set(n, v); if (l) next.set(`l.${n}`, l); else next.delete(`l.${n}`); } else { next.delete(n); next.delete(`l.${n}`); }
+    };
+    put(name, value, label);
+    if (name === "organisationId") DEPENDENT_FILTERS.forEach((n) => put(n, ""));
+    setSearchParams(next);
+  };
+  const clearAll = () => setSearchParams(new URLSearchParams());
   return (
     <div>
       <PageHeader
@@ -144,7 +160,7 @@ export const ReportPage = () => {
         </p>
       )}
       {exportError && <p role="alert" className="mb-qm-4 font-semibold text-qm-danger">{exportError}</p>}
-      <ReportFilters entry={entry} values={draft} onChange={change} errors={errors} departments={departments} categories={categories} onClear={Object.keys(activeFilters(draft)).length ? () => setDraft({}) : undefined} />
+      <ReportFilters entry={entry} values={draft} labels={labels} roleKey={roleKey} onChange={change} errors={errors} departments={departments} categories={categories} onClear={Object.keys(activeFilters(draft)).length ? clearAll : undefined} />
       <CollectionView
         storageKey={`report-${key}`}
         caption={entry.title}
