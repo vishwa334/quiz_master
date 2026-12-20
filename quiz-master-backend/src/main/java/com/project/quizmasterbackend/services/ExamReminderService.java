@@ -127,6 +127,10 @@ public class ExamReminderService {
         String link = publicBaseUrl + "/my-exams";
         String key = "reminder:" + quizId + ":%d:" + due + ":" + quiz.getStartsAt().getEpochSecond();
         AtomicInteger count = new AtomicInteger();
+        // The marker above says "done" before the mails exist (they are queued after this transaction commits). When a mail cannot be queued the
+        // marker is taken back, so the next tick does the quiz again; mails that did get through are skipped by their dedupe keys.
+        Runnable undo = () -> jdbc.update("delete from exam_reminder_run where quiz_id = ? and reminder = ? and starts_at = ?",
+                quizId, due.toString(), java.sql.Timestamp.from(quiz.getStartsAt()));
         Set<Long> seen = new HashSet<>();
         students.forEachPage(list, (a, page) -> {
             List<User> fresher = page.stream().filter(u -> seen.add(u.getUserId()) && AccountEmails.reachable(u)).toList();
@@ -144,7 +148,7 @@ public class ExamReminderService {
                         u.getEmail(), name, quiz.getOwnerOrganisationId(), null, key.formatted(u.getUserId()))));
                 if (!off.contains(u.getUserId())) count.incrementAndGet();
             }
-            mail.queue("exam-reminder", jobs);
+            mail.queue("exam-reminder", jobs, undo);
         });
         jdbc.update("update exam_reminder_run set queued = ? where quiz_id = ? and reminder = ? and starts_at = ?",
                 count.get(), quizId, due.toString(), java.sql.Timestamp.from(quiz.getStartsAt()));

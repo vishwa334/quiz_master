@@ -12,7 +12,6 @@ import com.project.quizmasterbackend.learning.LearningItemRepository;
 import com.project.quizmasterbackend.models.User;
 import com.project.quizmasterbackend.services.AccountEmails;
 import com.project.quizmasterbackend.services.ContactService;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.SpyBean;
@@ -47,7 +46,7 @@ import static org.mockito.Mockito.reset;
         "app.payments.stripe.secret-key=sk_test_fake_key_for_regression_tests_only",
         "app.payments.stripe.webhook-secret=whsec_fake_secret_for_regression_tests_only"
 })
-class MailAfterCommitIntegrationTest extends LearningTestBase {
+class MailAfterCommitIntegrationTest extends ReportsTestBase {
 
     @Autowired PlatformTransactionManager txManager;
     @Autowired AccountEmails accountEmails;
@@ -55,20 +54,9 @@ class MailAfterCommitIntegrationTest extends LearningTestBase {
     @Autowired LearningItemRepository items;
     @Autowired ContactService contact;
     @Autowired MailAfterCommit mailAfterCommit;
+    @Autowired com.project.quizmasterbackend.services.ExamReminderService reminders;
     @SpyBean NotificationService notificationSpy;
     @SpyBean EmailService emailSpy;
-
-    java.sql.Timestamp mailsFrom;
-
-    @BeforeAll
-    void markMailStart() {
-        mailsFrom = jdbc.queryForObject("select now()", java.sql.Timestamp.class);
-    }
-
-    @org.junit.jupiter.api.AfterAll
-    void removeQueuedMails() {
-        jdbc.update("delete from email_outbox where status = 'QUEUED' and created_at >= ?", mailsFrom);
-    }
 
     private TransactionTemplate tx() {
         return new TransactionTemplate(txManager);
@@ -228,6 +216,75 @@ class MailAfterCommitIntegrationTest extends LearningTestBase {
         } finally {
             reset(notificationSpy, emailSpy);
         }
+    }
+
+    // ------------------------------------------------------------------ a reminder whose mail failed is retried
+
+    private long reminderQuiz(College c, long dept) throws Exception {
+        long quiz = quiz(c.admin().token(), List.of(dept), Map.of());
+        // the exam opens in 23 hours and was published days ago: the 24 hour reminder is due now
+        jdbc.update("update quizzes set starts_at = now() + interval '23 hours', ends_at = now() + interval '30 hours', published_at = now() - interval '3 days' where quiz_id = ?", quiz);
+        return quiz;
+    }
+
+    private int reminderMails(long quiz) {
+        return count("select count(*) from email_outbox where template = 'exam-reminder' and dedupe_key like ?", "reminder:" + quiz + ":%");
+    }
+
+    @Test
+    void aReminderWhoseMailsCouldNotBeQueuedIsDoneAgainOnTheNextTickWithoutDuplicates() throws Exception {
+        College c = newCollege();
+        long d = dept(c, "Remind");
+        Member s1 = member(c, "STUDENT", d), s2 = member(c, "STUDENT", d);
+        long quiz = reminderQuiz(c, d);
+        java.time.Instant now = java.time.Instant.now();
+        try {
+            doThrow(new IllegalStateException("mail system down")).when(notificationSpy).send(any(), anyLong(), any(), any());
+            reminders.runOnce(now);
+        } finally {
+            reset(notificationSpy, emailSpy);
+        }
+        assertThat(reminderMails(quiz)).as("the mail system was down").isZero();
+        assertThat(count("select count(*) from exam_reminder_run where quiz_id = ?", quiz)).as("so the marker was taken back").isZero();
+
+        reminders.runOnce(now.plusSeconds(300)); // the next tick
+        assertThat(reminderMails(quiz)).isEqualTo(2);
+        assertThat(mails("exam-reminder", emailOf(s1.username()))).isEqualTo(1);
+        assertThat(count("select count(*) from exam_reminder_run where quiz_id = ?", quiz)).isEqualTo(1);
+
+        reminders.runOnce(now.plusSeconds(600)); // done: nothing more
+        assertThat(reminderMails(quiz)).isEqualTo(2);
+        assertThat(mails("exam-reminder", emailOf(s2.username()))).isEqualTo(1);
+    }
+
+    @Test
+    void aReminderThatFailedForOnePersonIsRetriedAndOnlyThatPersonGetsItLater() throws Exception {
+        College c = newCollege();
+        long d = dept(c, "Remind");
+        Member s1 = member(c, "STUDENT", d), s2 = member(c, "STUDENT", d);
+        long quiz = reminderQuiz(c, d);
+        java.time.Instant now = java.time.Instant.now();
+        try {
+            doThrow(new IllegalStateException("one mailbox failed")).when(notificationSpy)
+                    .send(any(), org.mockito.ArgumentMatchers.eq(s1.id()), any(), any());
+            reminders.runOnce(now);
+        } finally {
+            reset(notificationSpy, emailSpy);
+        }
+        assertThat(reminderMails(quiz)).as("the other student's mail got through").isEqualTo(1);
+        assertThat(mails("exam-reminder", emailOf(s2.username()))).isEqualTo(1);
+        assertThat(count("select count(*) from exam_reminder_run where quiz_id = ?", quiz)).isZero();
+
+        reminders.runOnce(now.plusSeconds(300));
+        assertThat(reminderMails(quiz)).isEqualTo(2);
+        assertThat(mails("exam-reminder", emailOf(s1.username()))).isEqualTo(1);
+        assertThat(mails("exam-reminder", emailOf(s2.username()))).as("no duplicate").isEqualTo(1);
+        reminders.runOnce(now.plusSeconds(600));
+        assertThat(reminderMails(quiz)).isEqualTo(2);
+    }
+
+    private String emailOf(String username) {
+        return username + "@example.test";
     }
 
     private void enableContactForm() throws Exception {

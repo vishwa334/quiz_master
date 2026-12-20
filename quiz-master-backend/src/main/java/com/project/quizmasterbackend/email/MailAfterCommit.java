@@ -31,17 +31,26 @@ public class MailAfterCommit {
 
     /** Runs the jobs (each one queues one mail) after the surrounding transaction commits, all in one new transaction. */
     public void queue(String what, List<Runnable> jobs) {
+        queue(what, jobs, null);
+    }
+
+    /**
+     * Same, and when a job could not be queued {@code onFailure} runs afterwards in a transaction of its own (it must not throw; a problem
+     * in it is only logged). The jobs that did get through stay queued: a caller that retries later relies on the dedupe keys to skip them.
+     * It is how a job that marks its work as done (the exam reminders) takes the mark back when its mail did not make it.
+     */
+    public void queue(String what, List<Runnable> jobs, Runnable onFailure) {
         if (jobs == null || jobs.isEmpty()) return;
         List<Runnable> copy = List.copyOf(jobs);
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    runNow(what, copy);
+                    runNow(what, copy, onFailure);
                 }
             });
         } else {
-            runNow(what, copy);
+            runNow(what, copy, onFailure);
         }
     }
 
@@ -49,27 +58,42 @@ public class MailAfterCommit {
         queue(what, List.of(job));
     }
 
+    private void runNow(String what, List<Runnable> jobs, Runnable onFailure) {
+        if (!tryAll(what, jobs) && onFailure != null) {
+            try {
+                own.executeWithoutResult(status -> onFailure.run());
+            } catch (RuntimeException e) {
+                log.warn("Follow-up of failed mail '{}' did not run: {}", what, e.getClass().getSimpleName());
+            }
+        }
+    }
+
     /**
      * All jobs in one transaction (fast path). When any job fails, that transaction is rolled back (a failed repository call marks it so) and
      * every job is tried again in a transaction of its own, so one bad recipient cannot take the other mails of the same action with it.
      * Nothing of the failed first try was committed, and the dedupe keys keep a repeat harmless.
+     *
+     * @return true when every job was queued
      */
-    private void runNow(String what, List<Runnable> jobs) {
+    private boolean tryAll(String what, List<Runnable> jobs) {
         try {
             own.executeWithoutResult(status -> jobs.forEach(Runnable::run));
-            return;
+            return true;
         } catch (RuntimeException e) {
             if (jobs.size() == 1) {
                 log.warn("Mail '{}' was not queued: {}", what, e.getClass().getSimpleName());
-                return;
+                return false;
             }
         }
+        boolean all = true;
         for (Runnable job : jobs) {
             try {
                 own.executeWithoutResult(status -> job.run());
             } catch (RuntimeException e) {
+                all = false;
                 log.warn("Mail '{}' was not queued: {}", what, e.getClass().getSimpleName());
             }
         }
+        return all;
     }
 }
