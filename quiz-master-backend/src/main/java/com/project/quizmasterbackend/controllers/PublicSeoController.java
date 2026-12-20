@@ -81,7 +81,9 @@ public class PublicSeoController {
             return ResponseEntity.status(HttpStatus.MOVED_PERMANENTLY).header(HttpHeaders.LOCATION, page.redirectTo())
                     .cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic()).build();
         }
-        ResponseEntity.BodyBuilder b = ResponseEntity.status(page.status()).contentType(HTML);
+        // A page that runs the web app: it may not be framed, load plugins or change its base address; scripts and styles stay as the app needs them.
+        ResponseEntity.BodyBuilder b = ResponseEntity.status(page.status()).contentType(HTML)
+                .header("Content-Security-Policy", "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'");
         b.cacheControl(page.status() == 200 ? CacheControl.maxAge(Duration.ofSeconds(60)).cachePublic() : CacheControl.noStore());
         return b.body(page.html());
     }
