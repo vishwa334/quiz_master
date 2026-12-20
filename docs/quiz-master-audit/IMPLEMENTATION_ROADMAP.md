@@ -102,6 +102,7 @@ Role dashboards (Admin 15 metrics, college, teacher, creator, student); filters;
 Full security regression (SECURITY_AUDIT matrix), load test of submit/autosave, N+1 query review, index review.
 
 ### Phase 15: Deployment
+**Status 2026-12-20: SKIPPED for now (owner).** Only environment example files made (dev, test, production). The rest waits until deployment is decided.
 Dockerfiles, compose for dev, CI pipeline (build, tests, dependency scan), `dev/test/prod` profiles, `devp → test → main` flow, health checks, log aggregation, DB backups.
 
 ### Phase 16: Application-level API security (owner request 2026-12-18; starts after Phases 0–15)
