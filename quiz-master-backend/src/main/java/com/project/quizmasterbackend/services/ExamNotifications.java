@@ -1,6 +1,7 @@
 package com.project.quizmasterbackend.services;
 
 import com.project.quizmasterbackend.email.EmailRequest;
+import com.project.quizmasterbackend.email.MailAfterCommit;
 import com.project.quizmasterbackend.email.NotificationCategory;
 import com.project.quizmasterbackend.email.NotificationService;
 import com.project.quizmasterbackend.models.AttemptStatus;
@@ -43,6 +44,7 @@ public class ExamNotifications {
     private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.of("Asia/Kolkata"));
 
     private final NotificationService notifications;
+    private final MailAfterCommit mail;
     private final AssignedStudents students;
     private final QuizAssignmentRepository assignments;
     private final QuizAttemptRepository attempts;
@@ -51,10 +53,11 @@ public class ExamNotifications {
     private final UserRepository users;
     private final String publicBaseUrl;
 
-    public ExamNotifications(NotificationService notifications, AssignedStudents students, QuizAssignmentRepository assignments,
+    public ExamNotifications(NotificationService notifications, MailAfterCommit mail, AssignedStudents students, QuizAssignmentRepository assignments,
                              QuizAttemptRepository attempts, MembershipRepository memberships, OrganisationRepository organisations,
                              UserRepository users, @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
         this.notifications = notifications;
+        this.mail = mail;
         this.students = students;
         this.assignments = assignments;
         this.attempts = attempts;
@@ -184,10 +187,10 @@ public class ExamNotifications {
                 : "Some answers are marked by your examiner. You will get another email when your result is published.";
         String name = AccountEmails.nameOf(u);
         Instant at = attempt.getSubmittedAt() == null ? Instant.now() : attempt.getSubmittedAt();
-        notifications.send(NotificationCategory.ATTEMPT_RECEIPT, u.getUserId(), new EmailRequest("attempt-submitted",
+        mail.queue("attempt-submitted", () -> notifications.send(NotificationCategory.ATTEMPT_RECEIPT, u.getUserId(), new EmailRequest("attempt-submitted",
                 Map.of("recipientName", name, "quizTitle", quiz.getTitle(), "submittedAtText", whenText(at), "resultsNote", note,
                         "resultsLink", publicBaseUrl + "/my-exams"),
-                u.getEmail(), name, attempt.getOrganisationId(), null, "receipt:" + attempt.getId()));
+                u.getEmail(), name, attempt.getOrganisationId(), null, "receipt:" + attempt.getId())));
     }
 
     // ---------------------------------------------------------------- helpers

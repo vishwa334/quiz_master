@@ -3,6 +3,7 @@ package com.project.quizmasterbackend.payments;
 import com.project.quizmasterbackend.email.EmailAttachmentRef;
 import com.project.quizmasterbackend.email.EmailRequest;
 import com.project.quizmasterbackend.email.EmailService;
+import com.project.quizmasterbackend.email.MailAfterCommit;
 import com.project.quizmasterbackend.models.User;
 import com.project.quizmasterbackend.repository.UserRepository;
 import com.project.quizmasterbackend.services.AccountEmails;
@@ -25,11 +26,13 @@ public class PaymentEmails {
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneId.of("Asia/Kolkata"));
 
     private final EmailService emails;
+    private final MailAfterCommit mail;
     private final UserRepository users;
     private final String baseUrl;
 
-    public PaymentEmails(EmailService emails, UserRepository users, @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
+    public PaymentEmails(EmailService emails, MailAfterCommit mail, UserRepository users, @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
         this.emails = emails;
+        this.mail = mail;
         this.users = users;
         this.baseUrl = publicBaseUrl.replaceAll("/+$", "");
     }
@@ -39,32 +42,32 @@ public class PaymentEmails {
         User u = buyer(p);
         if (u == null) return;
         String demo = p.getGateway() == GatewayType.DEMO ? "This was a demo payment: no money was charged." : "";
-        emails.queue(new EmailRequest("payment-succeeded", Map.of("recipientName", AccountEmails.nameOf(u), "quizTitle", quizTitle,
+        mail.queue("payment-succeeded", () -> emails.queue(new EmailRequest("payment-succeeded", Map.of("recipientName", AccountEmails.nameOf(u), "quizTitle", quizTitle,
                 "paymentRef", p.getPublicRef(), "amountText", Money.text(p.getAmountPaise(), p.getCurrency()),
                 "paidOn", DAY.format(p.getPaidAt()), "demoNote", demo, "purchasesLink", baseUrl + "/my-purchases"),
                 u.getEmail(), AccountEmails.nameOf(u), null, u.getUserId(), "payment-succeeded:" + p.getId())
-                .withAttachments(java.util.List.of(EmailAttachmentRef.paymentReceipt(p.getId(), "receipt-" + p.getPublicRef() + ".pdf"))));
+                .withAttachments(java.util.List.of(EmailAttachmentRef.paymentReceipt(p.getId(), "receipt-" + p.getPublicRef() + ".pdf")))));
     }
 
     @Transactional
     public void failed(Payment p, String quizTitle, String reason) {
         User u = buyer(p);
         if (u == null) return;
-        emails.queue(new EmailRequest("payment-failed", Map.of("recipientName", AccountEmails.nameOf(u), "quizTitle", quizTitle,
+        mail.queue("payment-failed", () -> emails.queue(new EmailRequest("payment-failed", Map.of("recipientName", AccountEmails.nameOf(u), "quizTitle", quizTitle,
                 "paymentRef", p.getPublicRef(), "amountText", Money.text(p.getAmountPaise(), p.getCurrency()),
                 "reasonText", reason == null || reason.isBlank() ? "The payment did not go through." : reason,
                 "purchasesLink", baseUrl + "/my-purchases"),
-                u.getEmail(), AccountEmails.nameOf(u), null, u.getUserId(), "payment-failed:" + p.getId()));
+                u.getEmail(), AccountEmails.nameOf(u), null, u.getUserId(), "payment-failed:" + p.getId())));
     }
 
     @Transactional
     public void refundProcessed(Payment p, Refund r, String quizTitle) {
         User u = buyer(p);
         if (u == null) return;
-        emails.queue(new EmailRequest("refund-processed", Map.of("recipientName", AccountEmails.nameOf(u), "quizTitle", quizTitle,
+        mail.queue("refund-processed", () -> emails.queue(new EmailRequest("refund-processed", Map.of("recipientName", AccountEmails.nameOf(u), "quizTitle", quizTitle,
                 "paymentRef", p.getPublicRef(), "refundAmountText", Money.text(r.getAmountPaise(), p.getCurrency()),
                 "purchasesLink", baseUrl + "/my-purchases"),
-                u.getEmail(), AccountEmails.nameOf(u), null, u.getUserId(), "refund-processed:" + r.getId()));
+                u.getEmail(), AccountEmails.nameOf(u), null, u.getUserId(), "refund-processed:" + r.getId())));
     }
 
     @Transactional
@@ -72,18 +75,18 @@ public class PaymentEmails {
         User u = buyer(p);
         if (u == null) return;
         String note = r.getDecisionNote() == null || r.getDecisionNote().isBlank() ? "No reason was given." : r.getDecisionNote();
-        emails.queue(new EmailRequest("refund-rejected", Map.of("recipientName", AccountEmails.nameOf(u), "quizTitle", quizTitle,
+        mail.queue("refund-rejected", () -> emails.queue(new EmailRequest("refund-rejected", Map.of("recipientName", AccountEmails.nameOf(u), "quizTitle", quizTitle,
                 "paymentRef", p.getPublicRef(), "noteText", note, "purchasesLink", baseUrl + "/my-purchases"),
-                u.getEmail(), AccountEmails.nameOf(u), null, u.getUserId(), "refund-rejected:" + r.getId()));
+                u.getEmail(), AccountEmails.nameOf(u), null, u.getUserId(), "refund-rejected:" + r.getId())));
     }
 
     @Transactional
     public void payoutReady(long sellerUserId, boolean demo) {
         User u = users.findById(sellerUserId).orElse(null);
         if (!AccountEmails.reachable(u)) return;
-        emails.queue(new EmailRequest("payout-account-ready", Map.of("recipientName", AccountEmails.nameOf(u),
+        mail.queue("payout-account-ready", () -> emails.queue(new EmailRequest("payout-account-ready", Map.of("recipientName", AccountEmails.nameOf(u),
                 "demoNote", demo ? "This is a demo payout account: no real money moves." : "", "earningsLink", baseUrl + "/creator/earnings"),
-                u.getEmail(), AccountEmails.nameOf(u), null, u.getUserId(), "payout-ready:" + sellerUserId + ":" + System.currentTimeMillis()));
+                u.getEmail(), AccountEmails.nameOf(u), null, u.getUserId(), "payout-ready:" + sellerUserId + ":" + System.currentTimeMillis())));
     }
 
     private User buyer(Payment p) {

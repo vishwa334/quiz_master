@@ -6,6 +6,7 @@ import com.project.quizmasterbackend.dto.CursorPage;
 import com.project.quizmasterbackend.email.EmailAttachmentRef;
 import com.project.quizmasterbackend.email.EmailRequest;
 import com.project.quizmasterbackend.email.EmailService;
+import com.project.quizmasterbackend.email.MailAfterCommit;
 import com.project.quizmasterbackend.exceptions.ApiException;
 import com.project.quizmasterbackend.exceptions.FieldValidationException;
 import com.project.quizmasterbackend.exceptions.NotFoundException;
@@ -65,12 +66,13 @@ public class CertificateService {
     private final ResultCardService cards;
     private final AuditService audit;
     private final EmailService emails;
+    private final MailAfterCommit mail;
     private final TenantLookup lookup;
     private final String publicBaseUrl;
 
     public CertificateService(CertificateRepository certificates, QuizAttemptRepository attempts, QuizRepository quizzes,
                               OrganisationRepository organisations, UserRepository users, AttemptStaffScope scopes, AttemptReadAccess access,
-                              ResultCardService cards, AuditService audit, EmailService emails, TenantLookup lookup,
+                              ResultCardService cards, AuditService audit, EmailService emails, MailAfterCommit mail, TenantLookup lookup,
                               @Value("${app.public-base-url:http://localhost:3000}") String publicBaseUrl) {
         this.certificates = certificates;
         this.attempts = attempts;
@@ -81,6 +83,7 @@ public class CertificateService {
         this.access = access;
         this.cards = cards;
         this.audit = audit;
+        this.mail = mail;
         this.emails = emails;
         this.lookup = lookup;
         this.publicBaseUrl = publicBaseUrl.replaceAll("/+$", "");
@@ -182,11 +185,11 @@ public class CertificateService {
                 "attempt=" + a.getId() + ", quiz=" + a.getQuizId() + ", code=" + c.getVerificationCode());
         if (student != null && student.isActive() && EmailService.isValidAddress(student.getEmail())) {
             String name = SpecSupport.hasText(student.getFirstName()) ? student.getFirstName().trim() : student.getUsername();
-            emails.queue(new EmailRequest("certificate-issued", Map.of("recipientName", name, "quizTitle", quiz.getTitle(),
+            mail.queue("certificate-issued", () -> emails.queue(new EmailRequest("certificate-issued", Map.of("recipientName", name, "quizTitle", quiz.getTitle(),
                     "ownerName", cards.ownerName(owner), "verificationCode", c.getVerificationCode(),
                     "certificatesLink", publicBaseUrl + "/certificates"),
                     student.getEmail(), name, c.getOrganisationId(), c.getIssuedBy(), "cert:" + c.getId())
-                    .withAttachments(List.of(EmailAttachmentRef.certificate(c.getId(), "certificate-" + c.getVerificationCode() + ".pdf"))));
+                    .withAttachments(List.of(EmailAttachmentRef.certificate(c.getId(), "certificate-" + c.getVerificationCode() + ".pdf")))));
         }
     }
 

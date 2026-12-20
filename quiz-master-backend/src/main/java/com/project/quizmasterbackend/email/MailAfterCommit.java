@@ -1,0 +1,67 @@
+package com.project.quizmasterbackend.email;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import java.util.List;
+
+/**
+ * Queues the mail of a business action only after that action has committed, in a transaction of its own, and never lets a mail problem
+ * undo or fail the action: a student's submission, a published result or a confirmed payment must stand even when the mail system is down.
+ * A failure is logged (type of the error only, never the recipient or the content) and the mail is simply not queued.
+ * Called outside a transaction, the job runs at once. A rolled-back action sends nothing.
+ */
+@Component
+public class MailAfterCommit {
+
+    private static final Logger log = LoggerFactory.getLogger(MailAfterCommit.class);
+
+    private final TransactionTemplate own;
+
+    public MailAfterCommit(PlatformTransactionManager txManager) {
+        this.own = new TransactionTemplate(txManager);
+        this.own.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+    }
+
+    /** Runs the jobs (each one queues one mail) after the surrounding transaction commits, all in one new transaction. */
+    public void queue(String what, List<Runnable> jobs) {
+        if (jobs == null || jobs.isEmpty()) return;
+        List<Runnable> copy = List.copyOf(jobs);
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    runNow(what, copy);
+                }
+            });
+        } else {
+            runNow(what, copy);
+        }
+    }
+
+    public void queue(String what, Runnable job) {
+        queue(what, List.of(job));
+    }
+
+    private void runNow(String what, List<Runnable> jobs) {
+        try {
+            own.executeWithoutResult(status -> {
+                for (Runnable job : jobs) {
+                    try {
+                        job.run();
+                    } catch (RuntimeException e) {
+                        log.warn("Mail '{}' was not queued: {}", what, e.getClass().getSimpleName());
+                    }
+                }
+            });
+        } catch (RuntimeException e) {
+            log.warn("Mail '{}' was not queued: {}", what, e.getClass().getSimpleName());
+        }
+    }
+}
