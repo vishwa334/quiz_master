@@ -4,7 +4,7 @@ module.exports = function (app) {
   app.use(
     "/api",
     createProxyMiddleware({
-      target: "http://127.0.0.1:8081",
+      target: process.env.API_PROXY_TARGET || "http://127.0.0.1:8081",
       changeOrigin: true,
     })
   );
