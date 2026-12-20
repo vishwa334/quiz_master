@@ -229,7 +229,9 @@ public class ReportCatalog {
                 + "round(avg(" + PCT + ") filter (where " + FINAL + "), 2), round(max(" + PCT + ") filter (where " + FINAL + "), 2), "
                 + "round(min(" + PCT + ") filter (where " + FINAL + "), 2), " + PASS_RATE + ", count(*) filter (where a.status = 'SUBMITTED')";
         return new Built("q.quiz_id", select, ATTEMPT_FROM + " left join categories c on c.cat_id = q.category_cat_id", w.where(),
-                "q.quiz_id, q.title, o.name, c.title", w.args());
+                "q.quiz_id, q.title, o.name, c.title", w.args(),
+                // platform-wide the database can walk the quiz ids in order and stop early; in one college it must pick them by one hash aggregate
+                s.kind() == Kind.ADMIN ? null : new ReportDef.KeyPage("a.quiz_id", "quiz_attempt a join quizzes q on q.quiz_id = a.quiz_id", null));
     }
 
     private Built byDepartment(ReportScope s, ReportFilters f) {
@@ -254,7 +256,10 @@ public class ReportCatalog {
                 + "join quizzes q on q.quiz_id = a.quiz_id join users u on u.user_id = a.user_id";
         String select = "o.name, d.name, count(distinct a.user_id), count(*) filter (where " + FINAL + "), "
                 + "round(avg(" + PCT + ") filter (where " + FINAL + "), 2), " + PASS_RATE;
-        return new Built("d.id", select, from, w.where(), "d.id, d.name, o.name", w.args());
+        return new Built("d.id", select, from, w.where(), "d.id, d.name, o.name", w.args(), new ReportDef.KeyPage("d.id",
+                "department d join membership m on m.organisation_id = d.organisation_id and m.role = 'STUDENT' "
+                        + "join membership_department md on md.membership_id = m.id and md.department_id = d.id "
+                        + "join quiz_attempt a on a.user_id = m.user_id and a.organisation_id = d.organisation_id join quizzes q on q.quiz_id = a.quiz_id", "department"));
     }
 
     private Built byTeacher(ReportScope s, ReportFilters f) {
@@ -266,7 +271,9 @@ public class ReportCatalog {
         String select = name("t") + ", string_agg(distinct o.name, ', '), count(distinct q.quiz_id), count(*) filter (where " + FINAL + "), count(distinct a.user_id), "
                 + "round(avg(" + PCT + ") filter (where " + FINAL + "), 2), " + PASS_RATE;
         String from = ATTEMPT_FROM + " join users t on t.user_id = q.created_by";
-        return new Built("t.user_id", select, from, w.where(), "t.user_id, t.first_name, t.last_name, t.username", w.args());
+        return new Built("t.user_id", select, from, w.where(), "t.user_id, t.first_name, t.last_name, t.username", w.args(),
+                s.kind() == Kind.ADMIN ? new ReportDef.KeyPage("q.created_by", "quiz_attempt a", "quizzes q", "a.quiz_id = q.quiz_id")
+                        : new ReportDef.KeyPage("q.created_by", "quiz_attempt a join quizzes q on q.quiz_id = a.quiz_id", null));
     }
 
     private Built studentHistory(ReportScope s, ReportFilters f) {

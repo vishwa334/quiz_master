@@ -86,11 +86,8 @@ public class ReportService {
     }
 
     private List<Row> fetch(ReportDef def, Built b, Long cursor, int limit) {
-        List<Object> args = new ArrayList<>(b.args());
-        if (cursor != null) args.add(cursor);
-        args.add(limit);
         List<ReportColumn> cols = def.columns();
-        return jdbc.query(b.pageSql(cursor != null), (rs, i) -> mapRow(rs, cols), args.toArray());
+        return jdbc.query(b.pageSql(cursor != null), (rs, i) -> mapRow(rs, cols), b.pageArgs(cursor, limit).toArray());
     }
 
     private static Row mapRow(ResultSet rs, List<ReportColumn> cols) throws SQLException {
