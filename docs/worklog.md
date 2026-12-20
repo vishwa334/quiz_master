@@ -17,3 +17,4 @@
 | 20261219-0014 | Phase 11 payments & monetisation | Opus low (lead); Sonnet high (11b), medium (11c) | 2026-12-19 17:30 | 2026-12-19 18:50 | ~1 h 20 min | 11b: 0 rework. 11c: 0 defects in browser check |
 | 20261219-0015 | Phase 12 LMS | Opus low (lead); Sonnet high (12b), medium (12c) | 2026-12-19 19:10 | 2026-12-19 23:00 | ~3 h 50 min incl. usage-limit wait | 12b: 0 rework. 12c: 0 defects in browser check |
 | 20261219-0016 | Phase 13 dashboards, reports, exports | Opus low (lead); Sonnet high (13b), medium (13c) | 2026-12-19 22:54 | 2026-12-20 01:05 | ~2 h 10 min | 13b: 0 rework. 13c: 0 defects in browser check |
+| 20261220-0001 | Phase 14 security, integration, performance | Opus low (lead); Sonnet high (14b, 14c, 14d), medium (14e) | 2026-12-20 01:20 | 2026-12-20 15:35 | ~14 h incl. long agent runs | 14b: 0 rework. 14c: 1 re-brief (Hindi shaping, reminder retry). 14d: 0. 14e: 1 re-brief (12 E2E selectors wrong before first run; no app bugs) |

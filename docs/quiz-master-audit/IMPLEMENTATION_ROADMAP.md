@@ -98,6 +98,7 @@ Category tree, tutorials, blogs (rich text sanitised server-side), PDF notes wit
 Role dashboards (Admin 15 metrics, college, teacher, creator, student); filters; CSV/Excel (Apache POI)/PDF exports; cursor pagination; tenant isolation tests.
 
 ### Phase 14: Testing & performance
+**Status 2026-12-20: DONE** (V19; backend 660, frontend 434, Playwright 21+1 skip, k6 500 students pass; merged to local devp). Reports: SECURITY_RECHECK.md, DEPENDENCY_SCAN.md, PERFORMANCE_REPORT.md.
 Full security regression (SECURITY_AUDIT matrix), load test of submit/autosave, N+1 query review, index review.
 
 ### Phase 15: Deployment
