@@ -21,3 +21,8 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Playwright end-to-end tests: generated test accounts and passwords stay local
+/e2e/.auth/
+/test-results/
+/playwright-report/

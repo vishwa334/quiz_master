@@ -52,7 +52,7 @@ export const deleteQuiz = async (dispatch, quizId, token) => {
 
 export const updateQuiz = async (dispatch, quiz, token) => {
   dispatch({ type: quizzesConstants.UPDATE_QUIZ_REQUEST });
-  const { data, isUpdated, error } = await quizzesServices.updateQuiz(
+  const { data, isUpdated, error, message } = await quizzesServices.updateQuiz(
     quiz,
     token
   );
@@ -65,6 +65,7 @@ export const updateQuiz = async (dispatch, quiz, token) => {
     return dispatch({
       type: quizzesConstants.UPDATE_QUIZ_FAILURE,
       payload: error,
+      message,
     });
   }
 };

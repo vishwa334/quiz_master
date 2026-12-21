@@ -1,0 +1,10 @@
+
+/* Print: the result card alone on an A4 page (no menus, buttons or shadows). */
+@media print {
+  @page { size: A4 portrait; margin: 14mm; }
+  header.sticky, aside, nav, .no-print, .qm-skip-link, .Toastify { display: none !important; }
+  body, .bg-qm-bg { background: #fff !important; }
+  main#qm-main { padding: 0 !important; }
+  .qm-result-card { box-shadow: none !important; border: 1px solid #999 !important; max-width: 100% !important; break-inside: avoid; }
+  .qm-print-hide { display: none !important; }
+}

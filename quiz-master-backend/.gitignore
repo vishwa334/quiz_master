@@ -31,3 +31,11 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Local secrets ###
+.env
+
+setup-postgres.local.sql
+
+### Uploaded media (MEDIA_DIR) ###
+media/

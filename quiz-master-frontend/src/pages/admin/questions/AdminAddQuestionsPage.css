@@ -1,13 +1,5 @@
 .adminAddQuestionPage__container {
-    display: flex;
-}
-
-.adminAddQuestionPage__sidebar {
-    position: sticky;
-    top: 0;
-    flex: 0.01;
-    height: 100vh;
-
+    display: block;
 }
 
 .adminAddQuestionPage__content {
@@ -20,6 +12,6 @@
     display: block;
     width: 20%;
     margin: 20px auto;
-    background-color: rgb(68 177 49);
+    background-color: var(--qm-accent-700);
     color:white;
 }

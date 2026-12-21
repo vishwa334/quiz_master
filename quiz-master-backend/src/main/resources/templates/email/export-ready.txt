@@ -1,0 +1,11 @@
+Subject: Your {{reportTitle}} report is ready
+
+Hello {{recipientName}},
+
+The {{reportTitle}} report ({{formatText}}, {{rowCountText}}) you asked for is ready to download.
+
+It stays available until {{expiresOn}}.
+
+Your exports: {{exportsLink}}
+
+Quiz Master

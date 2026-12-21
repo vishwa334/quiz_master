@@ -1,24 +1,23 @@
 package com.project.quizmasterbackend.controllers;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
+import com.project.quizmasterbackend.models.Category;
+import com.project.quizmasterbackend.services.CategoryService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.project.quizmasterbackend.models.Category;
-import com.project.quizmasterbackend.services.CategoryService;
-
-@CrossOrigin
 @RestController
 @RequestMapping("/api/category")
-
 public class CategoryController {
 
-    @Autowired
-    private CategoryService categoryService;
+    private final CategoryService categoryService;
+
+    public CategoryController(CategoryService categoryService) {
+        this.categoryService = categoryService;
+    }
 
     @PostMapping("/")
-    public ResponseEntity<?> addCategory(@RequestBody Category category) {
+    public ResponseEntity<?> addCategory(@Valid @RequestBody Category category) {
         return ResponseEntity.ok(categoryService.addCategory(category));
     }
 
@@ -33,11 +32,8 @@ public class CategoryController {
     }
 
     @PutMapping("/{categoryId}")
-    public ResponseEntity<?> updateCategory(@PathVariable Long categoryId, @RequestBody Category category) {
-        if (categoryService.getCategory(categoryId) != null) {
-            return ResponseEntity.ok(categoryService.updateCategory(category));
-        }
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Category with id : " + String.valueOf(categoryId) + ", doesn't exists");
+    public ResponseEntity<?> updateCategory(@PathVariable Long categoryId, @Valid @RequestBody Category category) {
+        return ResponseEntity.ok(categoryService.updateCategory(categoryId, category));
     }
 
     @DeleteMapping("/{categoryId}")

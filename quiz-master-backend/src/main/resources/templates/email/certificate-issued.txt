@@ -1,0 +1,13 @@
+Subject: Your certificate is ready: {{quizTitle}}
+
+Hello {{recipientName}},
+
+{{ownerName}} has issued you a certificate for the quiz "{{quizTitle}}".
+
+Verification code: {{verificationCode}}
+
+A PDF copy of your certificate is attached.
+
+Download it from your certificates page: {{certificatesLink}}
+
+Quiz Master

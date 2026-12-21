@@ -1,0 +1,13 @@
+Subject: Your Quiz Master platform access was changed
+
+Hello {{recipientName}},
+
+A platform administrator changed the platform roles of your Quiz Master account on {{changedOn}}.
+
+Now: {{rolesText}}
+
+Reason given: {{reasonText}}
+
+If you did not expect this, please contact your administrator. Sign in: {{loginLink}}
+
+Quiz Master

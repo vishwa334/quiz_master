@@ -1,91 +1,58 @@
-import axios from "axios";
+import { get, post, put, del } from "./apiClient";
 
-const fetchQuestionsByQuiz = async (quizId, token) => {
+// Phase 16.5: these four calls now go through the shared apiClient (bearer token added there, so the signed layer of 16.6 covers them too).
+// The return shapes, the console messages and the "failure becomes a value" behaviour are the same as before.
+const statusText = (error) => (error && error.response ? error.response.statusText : undefined);
+
+const fetchQuestionsByQuiz = async (quizId) => {
   try {
-    const config = {
-      headers: { Authorization: `Bearer ${token}` },
-    };
-    const { data } = await axios.get(
-      `/api/question/?quizId=${quizId}`,
-      config
-    );
-    console.log("questionsServices:fetchQuestionsByQuiz() Success: ", data);
-    return data;
+    return await get("/api/question/", { quizId });
   } catch (error) {
-    console.error(
-      "questionsServices:fetchQuestionsByQuiz() Error: ",
-      error.response.statusText
-    );
-    return error.response.statusText;
+    console.error("questionsServices:fetchQuestionsByQuiz() Error: ", statusText(error));
+    return statusText(error);
   }
 };
 
-const addQuestion = async (question, token) => {
+const addQuestion = async (question) => {
   try {
-    const config = {
-      headers: { Authorization: `Bearer ${token}` },
-    };
-
-    const { data } = await axios.post("/api/question/", question, config);
-    console.log("questionsServices:addQuestion()  Success: ", data);
+    const data = await post("/api/question/", question);
     return { data: data, isAdded: true, error: null };
   } catch (error) {
-    console.error(
-      "questionsServices:addQuestion()  Error: ",
-      error.response.statusText
-    );
-    return { data: null, isAdded: false, error: error.response.statusText };
+    console.error("questionsServices:addQuestion()  Error: ", statusText(error));
+    return { data: null, isAdded: false, error: statusText(error) };
   }
 };
 
-const deleteQuestion = async (quesId, token) => {
+const deleteQuestion = async (quesId) => {
   try {
-    const config = {
-      headers: { Authorization: `Bearer ${token}` },
-    };
-    const { data } = await axios.delete(`/api/question/${quesId}`, config);
-    console.log("questionsServices:deleteQuestion() Success: ", data);
+    await del(`/api/question/${quesId}`);
     return {
       isDeleted: true,
       error: null,
     };
   } catch (error) {
-    console.error(
-      "questionsServices:deleteQuestion() Error: ",
-      error.response.statusText
-    );
+    console.error("questionsServices:deleteQuestion() Error: ", statusText(error));
     return {
       isDeleted: false,
-      error: error.response.statusText,
+      error: statusText(error),
     };
   }
 };
 
-const updateQuestion = async (question, token) => {
+const updateQuestion = async (question) => {
   try {
-    const config = {
-      headers: { Authorization: `Bearer ${token}` },
-    };
-    const { data } = await axios.put(
-      `/api/question/${question.quesId}`,
-      question,
-      config
-    );
-    console.log("questionsServices:updateQuestion() Success: ", data);
+    const data = await put(`/api/question/${question.quesId}`, question);
     return {
       data: data,
       isUpdated: true,
       error: null,
     };
   } catch (error) {
-    console.error(
-      "questionsServices:updateQuestion() Error: ",
-      error.response.statusText
-    );
+    console.error("questionsServices:updateQuestion() Error: ", statusText(error));
     return {
       data: null,
       isUpdated: false,
-      error: error.response.statusText,
+      error: statusText(error),
     };
   }
 };

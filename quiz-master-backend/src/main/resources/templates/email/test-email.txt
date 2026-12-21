@@ -1,0 +1,10 @@
+Subject: Quiz Master test email
+
+Hello,
+
+This is a test email from Quiz Master, queued by {{requestedBy}} on {{sentOn}}.
+Active provider when it was queued: {{provider}}.
+
+If you can read this, the email queue and provider are working.
+
+Quiz Master

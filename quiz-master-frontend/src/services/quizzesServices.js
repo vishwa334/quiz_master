@@ -14,7 +14,6 @@ const fetchQuizzes = async (token, catId) => {
       const { data } = await axios.get(`/api/quiz/?catId=${catId}`, config);
       quizzes = data;
     }
-    console.log("quizzesServices:fetchQuizzes() Success: ", quizzes);
     return quizzes;
   } catch (error) {
     console.error(
@@ -31,7 +30,6 @@ const addQuiz = async (quiz, token) => {
       headers: { Authorization: `Bearer ${token}` },
     };
     const { data } = await axios.post("/api/quiz/", quiz, config);
-    console.log("quizzesServices:addQuiz()  Success: ", data);
     return { data: data, isAdded: true, error: null };
   } catch (error) {
     console.error(
@@ -47,8 +45,7 @@ const deleteQuiz = async (quizId, token) => {
     const config = {
       headers: { Authorization: `Bearer ${token}` },
     };
-    const { data } = await axios.delete(`/api/quiz/${quizId}/`, config);
-    console.log("quizzesServices:deleteQuiz()  Success: ", data);
+    await axios.delete(`/api/quiz/${quizId}`, config);
     return {
       isDeleted: true,
       error: null,
@@ -66,13 +63,11 @@ const deleteQuiz = async (quizId, token) => {
 };
 
 const updateQuiz = async (quiz, token) => {
-  console.log(quiz);
   try {
     const config = {
       headers: { Authorization: `Bearer ${token}` },
     };
-    const { data } = await axios.put(`/api/quiz/${quiz.quizId}/`, quiz, config);
-    console.log("quizzesServices:updateQuiz()  Success: ", data);
+    const { data } = await axios.put(`/api/quiz/${quiz.quizId}`, quiz, config);
     return {
       data: data,
       isUpdated: true,
@@ -87,6 +82,8 @@ const updateQuiz = async (quiz, token) => {
       data: null,
       isUpdated: false,
       error: error.response.statusText,
+      // the server's own explanation (for example QUIZ_HAS_ATTEMPTS), shown to the person instead of a bare status
+      message: error.response.data && error.response.data.error ? error.response.data.error.message : null,
     };
   }
 };

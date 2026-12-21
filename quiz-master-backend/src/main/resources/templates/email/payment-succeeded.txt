@@ -1,0 +1,11 @@
+Subject: Payment received for {{quizTitle}} ({{paymentRef}})
+
+Hello {{recipientName}},
+
+Thank you. We received your payment of {{amountText}} for "{{quizTitle}}" on {{paidOn}}. Your receipt ({{paymentRef}}) is attached as a PDF, and you can start the quiz now.
+
+{{demoNote}}
+
+See all your purchases: {{purchasesLink}}
+
+Quiz Master

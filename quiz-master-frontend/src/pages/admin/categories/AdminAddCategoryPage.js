@@ -4,7 +4,6 @@ import { Button, Form } from "react-bootstrap";
 import { useDispatch } from "react-redux";
 import * as categoriesConstants from "../../../constants/categoriesConstants";
 import FormContainer from "../../../components/FormContainer";
-import Sidebar from "../../../components/Sidebar";
 import {
   addCategory,
   fetchCategories,
@@ -35,9 +34,6 @@ const AdminAddCategoryPage = () => {
 
   return (
     <div className="adminAddCategoryPage__container">
-      <div className="adminAddCategoryPage__sidebar">
-        <Sidebar />
-      </div>
       <div className="adminAddCategoryPage__content">
         <FormContainer>
           <h2>Add Category</h2>

@@ -1,31 +1,24 @@
 package com.project.quizmasterbackend.controllers;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
+import com.project.quizmasterbackend.dto.LegacyQuestionRequest;
+import com.project.quizmasterbackend.services.QuestionService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.project.quizmasterbackend.models.Question;
-import com.project.quizmasterbackend.models.Quiz;
-import com.project.quizmasterbackend.services.QuestionService;
-import com.project.quizmasterbackend.services.QuizService;
-
-import java.util.List;
-import java.util.Set;
-
-@CrossOrigin
+/** The old question endpoints (unchanged JSON). Admins see the correct answer; everyone else gets the question without it. */
 @RestController
 @RequestMapping("/api/question")
 public class QuestionController {
 
-    @Autowired
-    private QuestionService questionService;
+    private final QuestionService questionService;
 
-    @Autowired
-    private QuizService quizService;
+    public QuestionController(QuestionService questionService) {
+        this.questionService = questionService;
+    }
 
     @PostMapping("/")
-    public ResponseEntity<?> addQuestion(@RequestBody Question question) {
+    public ResponseEntity<?> addQuestion(@Valid @RequestBody LegacyQuestionRequest question) {
         return ResponseEntity.ok(questionService.addQuestion(question));
     }
 
@@ -41,17 +34,12 @@ public class QuestionController {
 
     @GetMapping(value = "/", params = "quizId")
     public ResponseEntity<?> getQuestionsByQuiz(@RequestParam Long quizId) {
-        Quiz quiz = quizService.getQuiz(quizId);
-        Set<Question> questions = quiz.getQuestions();
-        return ResponseEntity.ok(questions);
+        return ResponseEntity.ok(questionService.getQuestionsByQuiz(quizId));
     }
 
     @PutMapping("/{questionId}")
-    public ResponseEntity<?> updateQuestion(@PathVariable Long questionId, @RequestBody Question question) {
-        if (questionService.getQuestion(questionId) != null) {
-            return ResponseEntity.ok(questionService.updateQuestion(question));
-        }
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Question with id : " + String.valueOf(questionId) + ", doesn't exists");
+    public ResponseEntity<?> updateQuestion(@PathVariable Long questionId, @Valid @RequestBody LegacyQuestionRequest question) {
+        return ResponseEntity.ok(questionService.updateQuestion(questionId, question));
     }
 
     @DeleteMapping("/{questionId}")

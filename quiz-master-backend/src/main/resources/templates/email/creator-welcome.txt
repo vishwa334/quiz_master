@@ -1,0 +1,12 @@
+Subject: Your Quiz Master creator profile is live
+
+Hello {{recipientName}},
+
+Your creator profile on Quiz Master is ready. Anyone can find you at:
+
+{{publicLink}}
+
+Add a photo, a short bio and your subjects from the Profile page after you sign in, so learners know who you are.
+You can change this link once every 30 days; the old link keeps pointing to your new one.
+
+Quiz Master

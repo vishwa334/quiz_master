@@ -1,78 +1,74 @@
-import React, { useEffect, useState } from "react";
-import SidebarUser from "../../components/SidebarUser";
-import "./UserQuizResultPage.css";
-import { useDispatch, useSelector } from "react-redux";
+import React from "react";
+import PageHeader from "../../components/ui/PageHeader";
+import Button from "../../components/ui/Button";
+import CollectionView from "../../components/ui/CollectionView";
+import ResultState from "../../components/exam/ResultState";
+import ActionMenu from "../../components/ui/ActionMenu";
+import resultServices from "../../services/resultServices";
+import { downloadWithToast, pct } from "../../lib/resultRules";
+import examServices from "../../services/examServices";
+import useCursorList from "../../lib/useCursorList";
+import { fmtDateTime } from "../../lib/format";
+import { resumeLink } from "../../lib/resumeLink";
+import usePageMeta from "../../lib/usePageMeta";
 import { useNavigate } from "react-router-dom";
-import { fetchQuizResult } from "../../actions/quizResultActions";
-import * as quizResultConstants from "../../constants/quizResultConstants";
-import Message from "../../components/Message";
-import { Link } from "react-router-dom";
-import { Table } from "react-bootstrap";
+import { isLoggedIn } from "../../lib/session";
 
-const UserQuizResultPage = () => {
-  const dispatch = useDispatch();
+/** A running attempt can be resumed until its deadline passes (then the server closes it). */
+const resumable = (a) => a.status === "IN_PROGRESS" && (!a.deadlineAt || new Date(a.deadlineAt).getTime() > Date.now());
+
+/** Resume while running; once published: result card, PDF, answer review and the certificate (if staff issued one). */
+const AttemptActions = ({ a }) => {
   const navigate = useNavigate();
+  if (resumable(a)) return <Button size="sm" to={resumeLink(a.quizId, a.quizTitle, a.id)} aria-label={`Resume ${a.quizTitle}`}>Resume</Button>;
+  if (a.resultState !== "PUBLISHED") return null;
+  const actions = [
+    { key: "card", label: "View result card", ariaLabel: `View result card of ${a.quizTitle}`, onClick: () => navigate(`/results/${a.id}`) },
+    { key: "pdf", label: "Download PDF", ariaLabel: `Download PDF of ${a.quizTitle}`, onClick: () => downloadWithToast(() => resultServices.cardPdf(a.id), `result-card-${a.id}.pdf`, "Could not download the PDF.") },
+    { key: "review", label: "Review answers", ariaLabel: `Review answers of ${a.quizTitle}`, onClick: () => navigate(`/results/${a.id}/review`) },
+  ];
+  if (a.certificateId) actions.push({ key: "cert", label: "Download certificate", ariaLabel: `Download certificate of ${a.quizTitle}`, onClick: () => downloadWithToast(() => resultServices.certificatePdf(a.certificateId), `certificate-${a.certificateId}.pdf`, "Could not download the certificate.") });
+  return <ActionMenu label={`Actions for ${a.quizTitle}`} actions={actions} />;
+};
 
-  const quizResultReducer = useSelector((state) => state.quizResultReducer);
-  const [quizResults, setQuizResults] = useState(null);
-  const token = JSON.parse(localStorage.getItem("jwtToken"));
-  const user = JSON.parse(localStorage.getItem("user"));
-  const userId = user ? user.userId : null;
+/** My results (/quizResults): every attempt with its state: In progress, Awaiting evaluation, Results held, or the score with Pass / Fail once published. */
+const UserQuizResultPage = () => {
+  usePageMeta("My results");
+  const navigate = useNavigate();
+  const list = useCursorList(examServices.myAttempts, {}, { limit: 20 });
 
-  useEffect(() => {
-    if (quizResults == null)
-      fetchQuizResult(dispatch, userId, token).then((data) => {
-        if (data.type === quizResultConstants.FETCH_QUIZ_RESULT_SUCCESS) {
-          setQuizResults(data.payload);
-        }
-      });
-  }, []);
+  React.useEffect(() => {
+    if (!isLoggedIn()) navigate("/");
+  }, [navigate]);
 
-  useEffect(() => {
-    if (!localStorage.getItem("jwtToken")) navigate("/");
-  }, []);
+  const columns = [
+    { key: "quiz", header: "Quiz", render: (a) => <span className="font-semibold">{a.quizTitle}</span> },
+    { key: "attempt", header: "Attempt", render: (a) => `#${a.attemptNo}` },
+    { key: "result", header: "Result", render: (a) => <ResultState attempt={a} /> },
+    { key: "grade", header: "Percentage / grade", render: (a) => (a.percentage !== null && a.percentage !== undefined ? `${pct(a.percentage)}${a.grade ? ` / ${a.grade}` : ""}` : "-") },
+    { key: "started", header: "Started", render: (a) => fmtDateTime(a.startedAt) },
+    { key: "submitted", header: "Submitted", render: (a) => fmtDateTime(a.submittedAt) },
+    { key: "actions", header: "Actions", render: (a) => <AttemptActions a={a} /> },
+  ];
 
   return (
-    <div className="userQuizResultPage__container">
-      <div className="userQuizResultPage__sidebar">
-        <SidebarUser />
-      </div>
-
-      <div className="userQuizResultPage__content">
-        { 
-        quizResults && quizResults.length !== 0 ? (
-          <Table bordered className="userQuizResultPage__content--table">
-            <thead>
-              <tr>
-                <th>Quiz Id</th>
-                <th>Quiz Name</th>
-                <th>Category Name</th>
-                <th>Obtained Marks</th>
-                <th>Total Marks</th>
-                <th>Date</th>
-              </tr>
-            </thead>
-            {quizResults.map((r, index) => {
-              return (
-                <tbody key={index}>
-                  <tr>
-                    <td>{r.quiz.quizId}</td>
-                    <td>{r.quiz.title}</td>
-                    <td>{r.quiz.category.title}</td>
-                    <td>{r.totalObtainedMarks}</td>
-                    <td>{r.quiz.maxMarks}</td>
-                    <td>{r.attemptDatetime}</td>
-                  </tr>
-                </tbody>
-              );
-            })}
-          </Table>
-        ) : (
-          <Message>
-            No results to display. Attemp any <Link to="/quizzes">Quiz.</Link>
-          </Message>
-        )}
-      </div>
+    <div>
+      <PageHeader title="My results" subtitle="Your quiz attempts." />
+      <CollectionView
+        storageKey="student-results"
+        defaultView="grid"
+        caption="My results"
+        columns={columns}
+        items={list.items}
+        getKey={(a) => a.id}
+        loading={list.loading}
+        error={list.error}
+        hasMore={list.hasMore}
+        onLoadMore={list.loadMore}
+        emptyTitle="No results to display"
+        emptyText="Attempt any quiz and your result will show up here."
+        emptyAction={<Button to="/quizzes">Browse quizzes</Button>}
+      />
     </div>
   );
 };

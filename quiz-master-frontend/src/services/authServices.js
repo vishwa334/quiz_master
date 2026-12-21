@@ -1,15 +1,11 @@
 import axios from "axios";
 import { toast } from "react-toastify";
+import { saveSession } from "../lib/session";
 
 const register = async (user) => {
   try {
     const { data } = await axios.post("/api/register", user);
     if (data && data.userId) {
-      console.log(
-        "authService:register() Success: ",
-        user.username,
-        " successfully registerd."
-      );
       toast.success("User registered successfully",{
         position: "top-center"
       });
@@ -23,8 +19,12 @@ const register = async (user) => {
 
     }
   } catch (error) {
-    console.error("authService:register() Error: ", error.response.statusText);
-    return { isRegistered: false, error: error.response.statusText };
+    // Show the server's reason (e.g. username taken, password too short) instead of a generic failure.
+    const apiError = error.response && error.response.data && error.response.data.error;
+    const fields = apiError && apiError.fields ? Object.entries(apiError.fields).map(([f, m]) => `${f} ${m}`).join(", ") : "";
+    const message = apiError ? `${apiError.message}${fields ? ": " + fields : ""}` : "User registration failed";
+    toast.error(message, { position: "top-center" });
+    return { isRegistered: false, error: message };
   }
 };
 
@@ -36,17 +36,16 @@ const login = async (username, password) => {
     });
 
     if (data && data.jwtToken.length) {
-      localStorage.setItem("user", JSON.stringify(data.user));
-      localStorage.setItem("jwtToken", JSON.stringify(data.jwtToken));
-      console.log("authService:login() Success: ", data.user);
+      saveSession(data);
       return data;
     } else {
       console.error("authService:login() Error: ", data);
       return data;
     }
   } catch (error) {
-    console.error("authService:login() Error: ", error.response.statusText);
-    return error.response.statusText;
+    const status = error.response ? error.response.statusText || String(error.response.status) : "Network error";
+    console.error("authService:login() Error: ", status);
+    return status;
   }
 };
 

@@ -1,0 +1,11 @@
+Subject: Confirm your email address for Quiz Master
+
+Hello {{recipientName}},
+
+Please confirm that this is your email address so we can reach you about your quizzes, results and certificates.
+
+Confirm it here: {{verifyLink}}
+
+This link works once and expires in {{expiresInText}}. You can keep using Quiz Master meanwhile.
+
+Quiz Master

@@ -1,0 +1,13 @@
+Subject: Exam time updated: {{quizTitle}}
+
+Hello {{recipientName}},
+
+{{collegeName}} has set or changed the exam window of a quiz assigned to you.
+
+Quiz: {{quizTitle}}
+New exam window: {{windowText}}
+Earlier: {{previousWindowText}}
+
+Open your exams here: {{quizLink}}
+
+Quiz Master

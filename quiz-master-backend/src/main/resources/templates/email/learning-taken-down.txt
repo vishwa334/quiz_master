@@ -1,0 +1,13 @@
+Subject: Your {{itemKindLabel}} "{{itemTitle}}" was taken down
+
+Hello {{recipientName}},
+
+Your {{itemKindLabel}} "{{itemTitle}}" is no longer visible to readers.
+
+Reason from our team: {{reasonText}}
+
+Your learning studio: {{studioLink}}
+
+If you think this is a mistake, please contact us.
+
+Quiz Master

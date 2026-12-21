@@ -1,0 +1,11 @@
+Subject: Your {{itemKindLabel}} "{{itemTitle}}" needs changes
+
+Hello {{recipientName}},
+
+Your {{itemKindLabel}} "{{itemTitle}}" was not approved.
+
+Reason from our team: {{reasonText}}
+
+Make the changes and submit it again from your learning studio: {{studioLink}}
+
+Quiz Master

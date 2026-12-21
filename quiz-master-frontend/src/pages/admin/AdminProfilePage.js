@@ -2,11 +2,11 @@ import React, { useEffect } from "react";
 import { Table } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import Sidebar from "../../components/Sidebar";
 import "./AdminProfilePage.css";
 import Image from "react-bootstrap/Image";
 import { fetchCategories } from "../../actions/categoriesActions";
 import { fetchQuizzes } from "../../actions/quizzesActions";
+import NotificationPreferences from "../../components/account/NotificationPreferences";
 
 const AdminProfilePage = () => {
   const dispatch = useDispatch();
@@ -29,9 +29,6 @@ const AdminProfilePage = () => {
 
   return (
     <div className="adminProfilePage__container">
-      <div className="adminProfilePage__sidebar">
-        <Sidebar />
-      </div>
       <div className="adminProfilePage__content">
         <div className="w-[100%] flex justify-center items-center">
         <Image
@@ -67,6 +64,7 @@ const AdminProfilePage = () => {
             </tr>
           </tbody>
         </Table>
+        <NotificationPreferences />
       </div>
     </div>
   );

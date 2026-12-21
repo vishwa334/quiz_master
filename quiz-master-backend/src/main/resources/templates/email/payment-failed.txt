@@ -1,0 +1,11 @@
+Subject: Your payment for {{quizTitle}} did not go through
+
+Hello {{recipientName}},
+
+Your payment of {{amountText}} for "{{quizTitle}}" ({{paymentRef}}) did not go through.
+
+Reason: {{reasonText}}
+
+Nothing was charged for a failed payment. You can try again from the quiz page. Your purchases: {{purchasesLink}}
+
+Quiz Master

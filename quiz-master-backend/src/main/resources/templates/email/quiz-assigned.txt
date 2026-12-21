@@ -1,0 +1,12 @@
+Subject: New quiz assigned to you: {{quizTitle}}
+
+Hello {{recipientName}},
+
+{{collegeName}} has assigned you a quiz on Quiz Master.
+
+Quiz: {{quizTitle}}
+Exam window: {{windowText}}
+
+Open your exams here: {{quizLink}}
+
+Quiz Master

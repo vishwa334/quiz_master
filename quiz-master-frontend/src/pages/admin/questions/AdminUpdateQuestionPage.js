@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { Button, Form } from "react-bootstrap";
 import swal from "sweetalert";
 import FormContainer from "../../../components/FormContainer";
-import Sidebar from "../../../components/Sidebar";
 import * as questionsConstants from "../../../constants/questionsConstants";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -85,9 +84,6 @@ const AdminUpdateQuestionPage = () => {
 
   return (
     <div className="adminAddQuestionPage__container">
-      <div className="adminAddQuestionPage__sidebar">
-        <Sidebar />
-      </div>
       <div className="adminAddQuestionPage__content">
         <FormContainer>
           <h2>Update Question</h2>

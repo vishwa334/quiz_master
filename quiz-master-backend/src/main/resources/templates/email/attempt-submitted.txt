@@ -1,0 +1,11 @@
+Subject: Submission received: {{quizTitle}}
+
+Hello {{recipientName}},
+
+Your attempt at "{{quizTitle}}" was submitted on {{submittedAtText}}.
+
+{{resultsNote}}
+
+Your exams: {{resultsLink}}
+
+Quiz Master
