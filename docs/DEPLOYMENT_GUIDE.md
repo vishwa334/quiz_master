@@ -178,6 +178,33 @@ After the first update with Phase 14 code, everyone must sign in again once (tok
 3. Backend (Git Bash): `cd quiz-master-backend && set -a && . ./.env && set +a && ./mvnw spring-boot:run` → http://localhost:8081
 4. Frontend: `cd quiz-master-frontend && npm install && npm start` → http://localhost:3000 (calls to `/api` go to 8081 automatically).
 
+## Uploads on Render: Cloudflare R2
+
+Render's disk is wiped on every restart and deploy, so images, PDF notes and report exports saved to a folder (`MEDIA_DIR`) would disappear. Keep them in Cloudflare R2 instead (S3-compatible, no egress fee). The database (Neon) only stores the file names; the bytes live in the bucket.
+
+1. In the Cloudflare dashboard open R2 and create a bucket (for example `quizmaster-uploads`). Leave public access off: the backend serves every file itself and applies the access rules.
+2. Note your Account ID (R2 overview page, right side).
+3. R2 > Manage API tokens > Create API token. Permission: **Object Read & Write**. Under "Specify bucket(s)" choose only that bucket. Create it and copy the Access Key ID and Secret Access Key now (the secret is shown once).
+4. In Render open the backend service > Environment and add:
+
+| Variable | Value |
+|---|---|
+| `STORAGE_TYPE` | `r2` |
+| `R2_ACCOUNT_ID` | your Cloudflare account ID |
+| `R2_ACCESS_KEY_ID` | from step 3 |
+| `R2_SECRET_ACCESS_KEY` | from step 3 |
+| `R2_BUCKET` | the bucket name |
+
+   `R2_ENDPOINT` is optional (only for a bucket in an EU/FedRAMP jurisdiction, for example `https://<account>.eu.r2.cloudflarestorage.com`). `MEDIA_DIR` is not used when `STORAGE_TYPE=r2`.
+5. Save; Render redeploys. If one of the four required settings is missing, the backend refuses to start and names it in the log.
+6. Check: upload an image in Admin > Media, restart the service from Render, and open the image again. It must still load.
+
+Notes:
+- Files already saved on local disk are **not** migrated. Re-upload them, or copy the files in the old folder into the bucket under the same names (for example with `rclone`) before switching.
+- Leaving `STORAGE_TYPE` unset (or `local`) keeps the current behaviour: files go to `MEDIA_DIR`.
+- Report exports expire after 7 days; the hourly clean-up removes the objects too. You can also add an R2 lifecycle rule if you want a second safety net.
+- Never commit the access keys. Rotate them in Cloudflare if they leak.
+
 ## Known limits at this version
 
 - Phase 16 API encryption layer: parts 16.2–16.3 are built but switched off; the rest is not built. Leave `SECURITY_API_ENABLED` off.
