@@ -3,6 +3,7 @@ package com.project.quizmasterbackend.storage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ import java.util.Optional;
 
 /** Stores media files in one folder: env MEDIA_DIR (default ./media). Keys are validated, so no path can escape it. */
 @Service
+@ConditionalOnExpression("'${app.storage.type:local}'.trim().isEmpty() or '${app.storage.type:local}'.trim().equalsIgnoreCase('local')")
 public class LocalDiskStorageService implements StorageService {
 
     private static final Logger log = LoggerFactory.getLogger(LocalDiskStorageService.class);
