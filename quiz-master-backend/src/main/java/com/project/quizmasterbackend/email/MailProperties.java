@@ -29,6 +29,7 @@ public class MailProperties {
     private Map<String, Integer> dailyLimit = new HashMap<>();
 
     private final Gmail gmail = new Gmail();
+    private final Brevo brevo = new Brevo();
     private final Ses ses = new Ses();
     private final Sendgrid sendgrid = new Sendgrid();
     private final Cloudflare cloudflare = new Cloudflare();
@@ -43,8 +44,15 @@ public class MailProperties {
     public static class Gmail {
         private String username = "";
         private String appPassword = "";
-        private String host = "smtp.gmail.com";
+        private String host = "";
         private int port = 587;
+    }
+
+    @Getter
+    @Setter
+    public static class Brevo{
+        private String apiKey = "";
+        private String baseUrl = "";
     }
 
     @Getter

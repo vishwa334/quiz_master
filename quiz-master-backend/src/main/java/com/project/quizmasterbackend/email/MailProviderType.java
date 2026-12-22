@@ -8,6 +8,7 @@ public enum MailProviderType {
     GMAIL("GMAIL_USERNAME and GMAIL_APP_PASSWORD"),
     SES("AWS_REGION (plus AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, or another AWS credential source)"),
     SENDGRID("SENDGRID_API_KEY"),
+    BREVO("BREVO_API_KEY"),
     /** Cloudflare Email Service (REST). Built in Phase 11; needs the owner's credentials, so it is off until they are set. */
     CLOUDFLARE("CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN");
 
@@ -28,7 +29,7 @@ public enum MailProviderType {
         try {
             return valueOf(value.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            throw new IllegalStateException(settingName + "=" + value.trim() + " is not a known provider (use DEV, GMAIL, SES, SENDGRID or CLOUDFLARE)");
+            throw new IllegalStateException(settingName + "=" + value.trim() + " is not a known provider (use DEV, GMAIL,BREVO, SES, SENDGRID or CLOUDFLARE)");
         }
     }
 }

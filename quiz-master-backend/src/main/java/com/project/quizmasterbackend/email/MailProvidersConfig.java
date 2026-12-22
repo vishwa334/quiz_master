@@ -1,10 +1,6 @@
 package com.project.quizmasterbackend.email;
 
-import com.project.quizmasterbackend.email.provider.CloudflareProvider;
-import com.project.quizmasterbackend.email.provider.DevMailboxProvider;
-import com.project.quizmasterbackend.email.provider.GmailSmtpProvider;
-import com.project.quizmasterbackend.email.provider.SendGridProvider;
-import com.project.quizmasterbackend.email.provider.SesProvider;
+import com.project.quizmasterbackend.email.provider.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -36,6 +32,11 @@ public class MailProvidersConfig {
     @RequiresSettings("app.mail.sendgrid.api-key")
     public EmailProvider sendgridProvider(MailProperties properties) {
         return SendGridProvider.create(properties.getSendgrid());
+    }
+    @Bean
+    @RequiresSettings("app.mail.brevo.api-key")
+    public EmailProvider brevoProvider(MailProperties properties) {
+        return BrevoProvider.create(properties.getBrevo());
     }
 
     @Bean
